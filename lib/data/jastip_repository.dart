@@ -12,6 +12,9 @@ class JastipRepository extends ChangeNotifier {
   List<JastipEvent> _events = [];
   List<Order> _orders = [];
 
+  /// Semua pesanan di semua bazaar, urut id (lama ke baru).
+  List<Order> get allOrders => List.unmodifiable(_orders);
+
   List<JastipEvent> get events => List.unmodifiable(_events);
 
   Future<void> load() async {

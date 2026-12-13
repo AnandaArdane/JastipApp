@@ -48,9 +48,12 @@ class ToastController extends ChangeNotifier {
 
 /// Tampilan toast; letakkan di dalam Stack layar.
 class AppToast extends StatelessWidget {
-  const AppToast({super.key, required this.controller});
+  const AppToast({super.key, required this.controller, this.bottom = 100});
 
   final ToastController controller;
+
+  /// Jarak dari tepi bawah (di atas tab bar atau tombol simpan).
+  final double bottom;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +64,7 @@ class AppToast extends StatelessWidget {
         return Positioned(
           left: 16,
           right: 16,
-          bottom: 100 + MediaQuery.paddingOf(context).bottom,
+          bottom: bottom + MediaQuery.paddingOf(context).bottom,
           child: IgnorePointer(
             ignoring: t == null,
             child: AnimatedOpacity(

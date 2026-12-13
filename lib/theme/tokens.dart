@@ -59,6 +59,13 @@ abstract final class AppColors {
   static const danger = Color(0xFFB42318);
   static const dangerBg = Color(0xFFFDECEA);
 
+  /// Avatar kontak yang belum pernah titip.
+  static const avatar = Color(0xFFD9D2C5);
+
+  /// Penanda "Pernah titip".
+  static const knownInk = Color(0xFF1E4FBF);
+  static const knownBg = Color(0xFFE3EBFD);
+
   /// Scrim di belakang sheet.
   static const scrim = Color(0x731D1B18);
 }
