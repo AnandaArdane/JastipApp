@@ -1,143 +1,234 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../data/jastip_repository.dart';
 import '../../theme/tokens.dart';
 import '../../theme/typography.dart';
-import '../../data/jastip_repository.dart';
+import '../../widgets/app_sheet.dart';
+import '../../widgets/app_toast.dart';
+import '../../widgets/main_tab_bar.dart';
+import 'format.dart';
 import 'order.dart';
+import 'widgets/order_card.dart';
+import 'widgets/order_detail_sheet.dart';
 import 'widgets/order_header.dart';
-import 'widgets/order_tab_bar.dart';
-import 'widgets/order_tag.dart';
+import 'widgets/price_sheet.dart';
 
-/// Layar daftar pesanan satu event (tab "Pesanan" di mockup v1):
-/// cari, filter status, dan kartu-kartu label pesanan.
+/// Titipan di satu bazaar (layar 2 opsi A): header + chip filter, kartu
+/// titipan, lembar detail (ubah status), lembar "Isi harga dulu", dan toast
+/// dengan Urungkan.
 class OrderListScreen extends StatefulWidget {
   const OrderListScreen({
     super.key,
     required this.repository,
     required this.event,
+    this.launcher = launchUrl,
   });
 
   final JastipRepository repository;
   final JastipEvent event;
 
+  /// Pembuka tautan (WhatsApp). Bisa diganti di test.
+  final Future<bool> Function(Uri uri, {LaunchMode mode}) launcher;
+
   @override
   State<OrderListScreen> createState() => _OrderListScreenState();
 }
 
-class _OrderListScreenState extends State<OrderListScreen> {
-  OrderStatus? _filter;
-  String _query = '';
+enum _Sheet { detail, price }
 
-  List<Order> _rows(List<Order> all) {
-    final q = _query.trim().toLowerCase();
-    return [
-      for (final o in all)
-        if ((_filter == null || o.status == _filter) &&
-            (q.isEmpty ||
-                [
-                  o.name,
-                  o.brand,
-                  o.customer,
-                  o.size,
-                  o.variant,
-                ].join(' ').toLowerCase().contains(q)))
-          o,
-    ];
+class _OrderListScreenState extends State<OrderListScreen> {
+  final _toast = ToastController();
+  OrderStatus? _filter;
+  int? _selectedId;
+  _Sheet _sheet = _Sheet.detail;
+  bool _priceHint = false;
+
+  JastipRepository get _repo => widget.repository;
+
+  @override
+  void dispose() {
+    _toast.dispose();
+    super.dispose();
+  }
+
+  void _open(Order o) => setState(() {
+    _selectedId = o.id;
+    _sheet = _Sheet.detail;
+    _priceHint = false;
+  });
+
+  void _close() => setState(() {
+    _selectedId = null;
+    _priceHint = false;
+  });
+
+  /// Ubah status. Dibeli butuh harga dan fee; kalau kosong, buka lembar isi harga.
+  Future<void> _changeStatus(Order o, OrderStatus s) async {
+    if (o.status == s) return;
+    if (s == OrderStatus.dibeli && o.needsPrice) {
+      setState(() {
+        _selectedId = o.id;
+        _sheet = _Sheet.price;
+      });
+      return;
+    }
+    final prev = o;
+    await _repo.saveOrder(o.withStatus(s));
+    _toast.show('${o.name}: ${s.label}', onUndo: () => _repo.saveOrder(prev));
+  }
+
+  Future<void> _confirmPrice(Order o, int price, int fee) async {
+    final prev = o;
+    await _repo.saveOrder(
+      o.copyWith(price: price, fee: fee).withStatus(OrderStatus.dibeli),
+    );
+    setState(() {
+      _selectedId = null;
+      _sheet = _Sheet.detail;
+      _priceHint = false;
+    });
+    _toast.show(
+      '${o.name}: ${OrderStatus.dibeli.label}',
+      onUndo: () => _repo.saveOrder(prev),
+    );
+  }
+
+  Future<void> _chatWa(Order o) async {
+    final number = waNumber(o.wa);
+    if (number.isEmpty) {
+      _toast.show('Nomor WA ${o.customer} belum ada');
+      return;
+    }
+    final ok = await widget.launcher(
+      Uri.parse('https://wa.me/$number'),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!ok) _toast.show('WhatsApp tidak bisa dibuka');
+  }
+
+  Future<void> _delete(Order o) async {
+    await _repo.deleteOrder(o.id);
+    _close();
+    _toast.show('Titipan dihapus', onUndo: () => _repo.saveOrder(o));
   }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: widget.repository,
-      builder: (context, _) =>
-          _buildBody(context, widget.repository.ordersOf(widget.event.id)),
-    );
-  }
+      listenable: _repo,
+      builder: (context, _) {
+        final orders = _repo.ordersOf(widget.event.id);
+        final rows = [
+          for (final o in orders)
+            if (_filter == null || o.status == _filter) o,
+        ];
+        final selected = _selectedId == null
+            ? null
+            : _repo.orderById(_selectedId!);
+        final open = selected != null;
+        final bottomInset = MediaQuery.paddingOf(context).bottom;
 
-  Widget _buildBody(BuildContext context, List<Order> orders) {
-    final rows = _rows(orders);
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
-
-    return Scaffold(
-      body: Column(
-        children: [
-          OrderHeader(
-            event: widget.event,
-            orders: orders,
-            filter: _filter,
-            onFilter: (s) => setState(() => _filter = s),
-            onQuery: (q) => setState(() => _query = q),
-          ),
-          Expanded(
-            child: Stack(
+        return PopScope(
+          canPop: !open,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _close();
+          },
+          child: Scaffold(
+            body: Stack(
               children: [
-                if (orders.isEmpty)
-                  const _Empty(
-                    'Belum ada titipan',
-                    'Ketuk tombol oranye untuk mencatat pesanan pertama di event ini.',
-                  )
-                else if (rows.isEmpty)
-                  const _Empty(
-                    'Nggak ketemu',
-                    'Coba kata kunci atau filter lain.',
-                  )
-                else
-                  ListView.separated(
-                    padding: EdgeInsets.fromLTRB(
-                      AppSpace.listH,
-                      AppSpace.x5,
-                      AppSpace.listH,
-                      AppSpace.listBottom + bottomInset,
+                Column(
+                  children: [
+                    OrderHeader(
+                      event: widget.event,
+                      orders: orders,
+                      filter: _filter,
+                      onFilter: (s) => setState(() => _filter = s),
                     ),
-                    itemCount: rows.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpace.listGap),
-                    itemBuilder: (_, i) =>
-                        OrderTag(key: ValueKey(rows[i].id), order: rows[i]),
-                  ),
+                    Expanded(
+                      child: rows.isEmpty
+                          ? _Empty(
+                              orders.isEmpty
+                                  ? 'Belum ada titipan. Ketuk tombol + untuk mencatat.'
+                                  : 'Tidak ada titipan dengan status ini.',
+                            )
+                          : ListView.separated(
+                              padding: EdgeInsets.fromLTRB(
+                                16,
+                                12,
+                                16,
+                                AppSpace.listBottom + bottomInset,
+                              ),
+                              itemCount: rows.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: AppSpace.x4),
+                              itemBuilder: (_, i) => OrderCard(
+                                key: ValueKey(rows[i].id),
+                                order: rows[i],
+                                onTap: () => _open(rows[i]),
+                              ),
+                            ),
+                    ),
+                  ],
+                ),
                 const Positioned(
                   left: 0,
                   right: 0,
                   bottom: 0,
-                  child: OrderTabBar(current: OrderTab.orders),
+                  child: MainTabBar(current: MainTab.orders),
                 ),
+                AppSheet(
+                  open: open,
+                  onClose: _close,
+                  child: selected == null
+                      ? null
+                      : _sheet == _Sheet.price
+                      ? PriceSheet(
+                          key: ValueKey('price-${selected.id}'),
+                          order: selected,
+                          onConfirm: (p, f) => _confirmPrice(selected, p, f),
+                          onCancel: () => setState(() {
+                            _sheet = _Sheet.detail;
+                            _priceHint = true;
+                          }),
+                        )
+                      : OrderDetailSheet(
+                          order: selected,
+                          showPriceHint: _priceHint,
+                          onStatus: (s) => _changeStatus(selected, s),
+                          onPaid: (v) =>
+                              _repo.saveOrder(selected.copyWith(paid: v)),
+                          onChatWa: () => _chatWa(selected),
+                          onFillPrice: () =>
+                              setState(() => _sheet = _Sheet.price),
+                          onDelete: () => _delete(selected),
+                          onClose: _close,
+                        ),
+                ),
+                AppToast(controller: _toast),
               ],
             ),
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
 
 class _Empty extends StatelessWidget {
-  const _Empty(this.title, this.body);
-  final String title;
-  final String body;
+  const _Empty(this.text);
+  final String text;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 60),
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: ui(16, weight: FontWeight.w700, height: 1.5),
-            ),
-            const SizedBox(height: AppSpace.x2),
-            Text(
-              body,
-              textAlign: TextAlign.center,
-              style: ui(14, color: AppColors.ink2, height: 1.5),
-            ),
-          ],
-        ),
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topCenter,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(36, 40, 36, 0),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: ui(14, color: AppColors.ink2),
       ),
-    );
-  }
+    ),
+  );
 }

@@ -1,55 +1,69 @@
-// Design tokens yang diambil dari mockup v1 (catatan-jastip-v1.html).
-// Semua nilai di sini harus sama persis dengan CSS mockup. Kalau mockup
-// berubah, ubah di sini dulu, jangan hardcode warna/ukuran di widget.
+// Design tokens opsi A (kanvas "Catatan Jastip, desain ulang", baris pertama;
+// spesifikasi: mockup/opsi-a-spec.md). Jangan hardcode warna/ukuran di widget,
+// ubah di sini.
 
 import 'package:flutter/animation.dart';
 
-/// Warna, dari CSS custom properties `:root` di mockup v1.
+/// Warna.
 abstract final class AppColors {
-  /// --surface: latar layar.
-  static const surface = Color(0xFFF4F4F1);
+  /// Latar layar dan sheet.
+  static const surface = Color(0xFFF5F1EA);
 
-  /// --tag: latar kartu/label pesanan, input, chip.
+  /// Latar kartu, input, chip tidak aktif.
   static const tag = Color(0xFFFFFFFF);
 
-  /// --ink: teks utama, chip aktif.
-  static const ink = Color(0xFF141414);
+  /// Teks utama, chip aktif, tombol utama.
+  static const ink = Color(0xFF1D1B18);
 
-  /// --ink-2: teks sekunder.
-  static const ink2 = Color(0xFF6B6B66);
+  /// Teks sekunder.
+  static const ink2 = Color(0xFF6B655C);
 
-  /// --ink-3: teks tersier, placeholder.
-  static const ink3 = Color(0xFFA3A39D);
+  /// Label form (sedikit lebih gelap dari ink2).
+  static const label = Color(0xFF5E584F);
 
-  /// --line: garis/border.
-  static const line = Color(0xFFE2E2DC);
+  /// Teks tersier, garis putus status "Belum dicek", border status Batal.
+  static const ink3 = Color(0xFFA39C90);
 
-  /// --brand: aksen utama.
-  static const brand = Color(0xFFFF4F1F);
+  /// Garis/border kartu dan input.
+  static const line = Color(0xFFE4DED3);
 
-  /// Status "Sudah dicek (barang ada)".
-  static const ada = Color(0xFF1D5BFF);
+  /// Garis tipis antar baris dalam daftar.
+  static const rowLine = Color(0xFFEEE9E0);
 
-  /// Status "Beli barang".
-  static const beli = Color(0xFF0E8A4F);
+  /// Latar tombol/chip netral (Ganti, chip fee, tombol tutup).
+  static const chip = Color(0xFFECE6DC);
 
-  /// Status "Barang tidak ada".
-  static const kosong = Color(0xFFE5A100);
+  /// Pegangan sheet.
+  static const grab = Color(0xFFCFC7B9);
 
-  /// Teks di atas latar [kosong].
+  /// Aksen oranye bata, hanya untuk tombol tambah.
+  static const brand = Color(0xFFC2410C);
+
+  /// Status Ada.
+  static const ada = Color(0xFF1E56D0);
+
+  /// Status Dibeli (juga angka fee).
+  static const beli = Color(0xFF127A45);
+
+  /// Status Kosong.
+  static const kosong = Color(0xFFF6C344);
+
+  /// Teks di atas latar [kosong] dan banner peringatan.
   static const kosongInk = Color(0xFF3A2900);
 
-  /// Status "Nggak jadi dibeli".
-  static const batal = Color(0xFF9A9A94);
+  /// Peringatan lembut (latar "Harga belum", banner).
+  static const warnBg = Color(0xFFFFF4D1);
+  static const warnInk = Color(0xFF8A6A00);
 
-  /// Aksi berbahaya (hapus, dsb).
-  static const danger = Color(0xFFD92D20);
+  /// Bahaya.
+  static const danger = Color(0xFFB42318);
+  static const dangerBg = Color(0xFFFDECEA);
 
-  /// Latar kartu saat ditekan (.tag:active).
-  static const tagPressed = Color(0xFFFAFAF8);
+  /// Scrim di belakang sheet.
+  static const scrim = Color(0x731D1B18);
 }
 
-/// Jarak (padding/gap/margin) yang dipakai di mockup v1.
+/// Jarak.
 abstract final class AppSpace {
   static const double x1 = 2;
   static const double x2 = 4;
@@ -61,50 +75,47 @@ abstract final class AppSpace {
   static const double x8 = 16;
   static const double x9 = 18;
 
-  /// Padding horizontal layar (header, search, chips).
+  /// Padding horizontal layar.
   static const double screenH = 16;
 
-  /// Padding horizontal list (.scroll).
-  static const double listH = 12;
-
-  /// Jarak antar kartu di list.
-  static const double listGap = 6;
-
-  /// Ruang bawah list supaya tidak ketutup tab bar/FAB.
+  /// Ruang bawah list supaya tidak ketutup tab bar.
   static const double listBottom = 110;
 }
 
 /// Radius sudut.
 abstract final class AppRadius {
-  /// .size badge.
-  static const double xs = 4;
-
-  /// Tombol ukuran, chip, input kecil.
-  static const double sm = 8;
-
-  /// Kartu pesanan (.tag), search, stats.
-  static const double md = 10;
-
-  /// Kartu besar, textarea, panel.
-  static const double lg = 12;
+  static const double xs = 5;
+  static const double badge = 7;
+  static const double chip = 10;
+  static const double input = 12;
+  static const double box = 14;
+  static const double card = 16;
+  static const double button = 16;
+  static const double sheet = 24;
 }
 
-/// Tinggi komponen.
+/// Tinggi komponen (target sentuh minimal 44).
 abstract final class AppSize {
-  static const double search = 40;
-  static const double chip = 32;
-  static const double sizeButton = 40;
-  static const double sizeButtonMinW = 44;
-  static const double inputSmall = 38;
+  static const double chip = 34;
+  static const double input = 46;
+  static const double inputLarge = 50;
+  static const double buttonPrimary = 54;
+  static const double buttonSecondary = 52;
   static const double tapMin = 44;
+  static const double tab = 50;
+  static const double add = 50;
+  static const double addWidth = 60;
 }
 
-/// Durasi & kurva animasi dari mockup.
+/// Gerak.
 abstract final class AppMotion {
-  /// Transisi kartu saat di-swipe: cubic-bezier(.2,.9,.3,1) .22s.
-  static const tagSlide = Duration(milliseconds: 220);
-  static const tagCurve = Cubic(0.2, 0.9, 0.3, 1);
+  /// Tombol mengecil saat ditekan: .12s ease.
+  static const press = Duration(milliseconds: 120);
 
-  /// Ringkasan header buka/tutup: .25s ease.
-  static const expand = Duration(milliseconds: 250);
+  /// Sheet naik: .32s cubic-bezier(.2,.9,.25,1).
+  static const sheet = Duration(milliseconds: 320);
+  static const sheetCurve = Cubic(0.2, 0.9, 0.25, 1);
+
+  /// Stiker status "menampar" saat berubah.
+  static const slap = Duration(milliseconds: 180);
 }

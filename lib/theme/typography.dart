@@ -1,6 +1,6 @@
-// Tipografi dari mockup v1.
+// Tipografi opsi A.
 // --ui   : "Plus Jakarta Sans" (variable font, sumbu wght 200–800)
-// --mono : "IBM Plex Mono" (angka, harga, ukuran; tabular-nums)
+// --mono : "JetBrains Mono" (angka uang, ukuran, nomor)
 
 import 'package:flutter/widgets.dart';
 
@@ -8,7 +8,7 @@ import 'tokens.dart';
 
 abstract final class AppFonts {
   static const ui = 'PlusJakartaSans';
-  static const mono = 'IBMPlexMono';
+  static const mono = 'JetBrainsMono';
 }
 
 /// Buat TextStyle UI. Plus Jakarta Sans adalah variable font, jadi berat
@@ -32,10 +32,10 @@ TextStyle ui(
   );
 }
 
-/// Buat TextStyle mono (harga, ukuran, angka). Tersedia 400/500/600.
+/// Buat TextStyle mono (harga, ukuran, angka). Tersedia 500/600.
 TextStyle mono(
   double size, {
-  FontWeight weight = FontWeight.w400,
+  FontWeight weight = FontWeight.w500,
   Color color = AppColors.ink,
   double? letterSpacingEm,
   double? height,
@@ -51,74 +51,66 @@ TextStyle mono(
   );
 }
 
-/// Gaya teks bernama, dipetakan 1:1 ke class di mockup v1.
+/// Gaya teks bernama, mengikuti papan opsi A.
 abstract final class AppText {
-  /// .sum .t — judul header.
-  static final title = ui(17, weight: FontWeight.w800, letterSpacingEm: -.02);
+  /// Judul header (nama bazaar).
+  static final title = ui(18, weight: FontWeight.w800, letterSpacingEm: -.02);
 
-  /// .grp h3 — judul grup (uppercase).
-  static final groupTitle = ui(
-    12,
+  /// Judul layar/sheet besar.
+  static final sheetTitle = ui(
+    22,
     weight: FontWeight.w800,
+    letterSpacingEm: -.02,
+  );
+
+  /// Label bagian (huruf kapital kecil).
+  static final section = ui(
+    11.5,
+    weight: FontWeight.w800,
+    color: AppColors.ink2,
     letterSpacingEm: .1,
   );
 
-  /// .brand — brand di kartu (uppercase).
+  /// Brand di kartu.
   static final brand = ui(
-    10.5,
+    11,
     weight: FontWeight.w800,
     color: AppColors.ink2,
-    letterSpacingEm: .09,
+    letterSpacingEm: .08,
   );
 
-  /// .name — nama barang di kartu.
+  /// Nama barang di kartu.
   static final itemName = ui(
-    15,
-    weight: FontWeight.w600,
+    16,
+    weight: FontWeight.w700,
     letterSpacingEm: -.01,
-    height: 1.3,
   );
 
-  /// .price — harga di kartu.
-  static final price = mono(
-    17,
+  /// Harga di kartu.
+  static final price = mono(16, weight: FontWeight.w600);
+
+  /// Badge ukuran.
+  static final sizeBadge = mono(
+    11.5,
     weight: FontWeight.w600,
-    letterSpacingEm: -.02,
-    height: 1.3,
+    height: 17 / 11.5,
   );
 
-  /// .size — badge ukuran.
-  static final sizeBadge = mono(11, weight: FontWeight.w600, height: 16 / 11);
+  /// Baris info kartu (variasi · pelanggan).
+  static final meta = ui(13, color: AppColors.ink2);
 
-  /// .meta — baris info (nama customer, variasi).
-  static final meta = ui(12.5, color: AppColors.ink2);
+  /// Chip filter.
+  static final chip = ui(13, weight: FontWeight.w700, color: AppColors.label);
+  static final chipCount = mono(13, weight: FontWeight.w500);
 
-  /// .chip — filter chip.
-  static final chip = ui(12.5, weight: FontWeight.w700, color: AppColors.ink2);
-
-  /// .chip .n — angka di chip.
-  static final chipCount = mono(11.5, weight: FontWeight.w500);
-
-  /// .search input.
-  static final search = ui(14.5);
-
-  /// .stats b / span.
-  static final statValue = mono(14, weight: FontWeight.w600);
-  static final statLabel = ui(
-    10.5,
-    weight: FontWeight.w600,
-    color: AppColors.ink2,
+  /// Label kolom form.
+  static final fieldLabel = ui(
+    12,
+    weight: FontWeight.w700,
+    color: AppColors.label,
   );
 
-  /// .rp-hero .big — angka besar di laporan.
-  static final reportBig = mono(
-    34,
-    weight: FontWeight.w600,
-    letterSpacingEm: -.03,
-    height: 1.1,
-  );
-
-  /// Teks body umum.
+  /// Teks isi.
   static final body = ui(14);
-  static final bodySecondary = ui(13, color: AppColors.ink2);
+  static final bodySecondary = ui(13.5, color: AppColors.label, height: 1.45);
 }

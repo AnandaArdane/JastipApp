@@ -44,6 +44,24 @@ void main() {
     expect(repo.orderById(3), isNull);
   });
 
+  test('status Dibeli otomatis menandai sudah bayar', () async {
+    expect(repo.orderById(3)!.paid, isFalse);
+    await repo.setStatus(3, OrderStatus.dibeli);
+    expect(repo.orderById(3)!.paid, isTrue);
+  });
+
+  test('Dibeli butuh harga dan fee dua-duanya', () {
+    const o = Order(
+      name: 'x',
+      brand: 'b',
+      size: 'M',
+      customer: 'c',
+      price: 100000,
+    );
+    expect(o.needsPrice, isTrue);
+    expect(o.copyWith(fee: 20000).needsPrice, isFalse);
+  });
+
   test('hapus event ikut menghapus pesanannya', () async {
     await repo.deleteEvent('e1');
     expect(repo.events, isEmpty);

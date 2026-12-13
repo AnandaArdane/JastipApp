@@ -10,10 +10,9 @@ Future<void> loadAppFonts() async {
 
   final ui = FontLoader('PlusJakartaSans')
     ..addFont(bytes('assets/fonts/PlusJakartaSans.ttf'));
-  final mono = FontLoader('IBMPlexMono')
-    ..addFont(bytes('assets/fonts/IBMPlexMono-Regular.ttf'))
-    ..addFont(bytes('assets/fonts/IBMPlexMono-Medium.ttf'))
-    ..addFont(bytes('assets/fonts/IBMPlexMono-SemiBold.ttf'));
+  final mono = FontLoader('JetBrainsMono')
+    ..addFont(bytes('assets/fonts/JetBrainsMono-Medium.ttf'))
+    ..addFont(bytes('assets/fonts/JetBrainsMono-SemiBold.ttf'));
   await ui.load();
   await mono.load();
 }
