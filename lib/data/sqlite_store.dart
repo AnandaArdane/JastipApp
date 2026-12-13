@@ -40,7 +40,7 @@ class SqliteStore implements JastipStore {
   static Future<SqliteStore> open() async {
     final db = await openDatabase(
       p.join(await getDatabasesPath(), 'jastip.db'),
-      version: 3,
+      version: 4,
       onUpgrade: (db, from, _) async {
         if (from < 2) await _createCosts(db);
         if (from < 3) {
@@ -48,6 +48,15 @@ class SqliteStore implements JastipStore {
             'ALTER TABLE orders ADD COLUMN info_sent_at INTEGER',
           );
           await _createPayment(db);
+        }
+        if (from < 4) {
+          await db.execute(
+            'ALTER TABLE orders ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0',
+          );
+          // Dibeli selalu didahului transfer: rapikan data lama.
+          await db.execute(
+            "UPDATE orders SET paid = 1 WHERE status = 'dibeli'",
+          );
         }
       },
       onCreate: (db, _) async {
@@ -76,7 +85,8 @@ class SqliteStore implements JastipStore {
             status TEXT NOT NULL,
             paid INTEGER NOT NULL DEFAULT 0,
             refunded INTEGER NOT NULL DEFAULT 0,
-            info_sent_at INTEGER
+            info_sent_at INTEGER,
+            hidden INTEGER NOT NULL DEFAULT 0
           )''');
         await db.execute('CREATE INDEX orders_event ON orders(event_id)');
         await _createCosts(db);
@@ -123,6 +133,7 @@ class SqliteStore implements JastipStore {
           status: OrderStatus.values.byName(r['status'] as String),
           paid: (r['paid'] as int) == 1,
           refunded: (r['refunded'] as int) == 1,
+          hidden: (r['hidden'] as int) == 1,
           infoSentAt: r['info_sent_at'] == null
               ? null
               : DateTime.fromMillisecondsSinceEpoch(r['info_sent_at'] as int),
@@ -144,6 +155,7 @@ class SqliteStore implements JastipStore {
     'paid': o.paid ? 1 : 0,
     'refunded': o.refunded ? 1 : 0,
     'info_sent_at': o.infoSentAt?.millisecondsSinceEpoch,
+    'hidden': o.hidden ? 1 : 0,
   };
 
   @override

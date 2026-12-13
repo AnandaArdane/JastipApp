@@ -25,14 +25,12 @@ class PaymentScreen extends StatefulWidget {
     required this.event,
     this.contacts = const DeviceContactsSource(),
     this.launcher = launchUrl,
-    this.now = DateTime.now,
   });
 
   final JastipRepository repository;
   final JastipEvent event;
   final ContactsSource contacts;
   final Future<bool> Function(Uri uri, {LaunchMode mode}) launcher;
-  final DateTime Function() now;
 
   @override
   State<PaymentScreen> createState() => _PaymentScreenState();
@@ -74,20 +72,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
           : 'Dikembalikan ke menunggu transfer',
       onUndo: paid ? () => _repo.saveOrder(prev) : null,
     );
-  }
-
-  String _sentText(Order o) {
-    final t = o.infoSentAt;
-    if (t == null) {
-      return 'Barang ada. Pelanggan belum dikabari harga dan rekening.';
-    }
-    final hm =
-        '${t.hour.toString().padLeft(2, '0')}.${t.minute.toString().padLeft(2, '0')}';
-    final n = widget.now();
-    final sameDay = t.year == n.year && t.month == n.month && t.day == n.day;
-    final prefix = o.paid ? 'Transfer masuk' : 'Dikirim';
-    if (sameDay) return '$prefix $hm';
-    return '$prefix ${t.day} ${monthShort(t.month)} $hm';
   }
 
   @override
@@ -201,7 +185,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                             children: [
                               for (final (tab, label, n) in [
                                 (_Tab.wait, 'Menunggu transfer', wait.length),
-                                (_Tab.unsent, 'Belum dikirim', unsent.length),
+                                (_Tab.unsent, 'Belum dikabari', unsent.length),
                                 (_Tab.paid, 'Sudah bayar', paid.length),
                               ]) ...[
                                 PressScale(
@@ -305,7 +289,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
                         for (final o in shown) ...[
                           _PayCard(
                             order: o,
-                            info: _sentText(o),
                             tab: _tab,
                             onRemind: () => _remind(o),
                             onPaid: () => _setPaid(o, true),
@@ -348,7 +331,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
 class _PayCard extends StatelessWidget {
   const _PayCard({
     required this.order,
-    required this.info,
     required this.tab,
     required this.onRemind,
     required this.onPaid,
@@ -358,7 +340,6 @@ class _PayCard extends StatelessWidget {
   });
 
   final Order order;
-  final String info;
   final _Tab tab;
   final VoidCallback onRemind;
   final VoidCallback onPaid;
@@ -435,14 +416,20 @@ class _PayCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(info, style: AppText.meta),
           const SizedBox(height: 10),
           switch (tab) {
             _Tab.wait => Row(
               children: [
                 Expanded(
-                  flex: 10,
+                  child: _Act(
+                    'Sudah transfer',
+                    onPaid,
+                    AppColors.beli,
+                    const Color(0xFFFFFFFF),
+                  ),
+                ),
+                const SizedBox(width: AppSpace.x4),
+                Expanded(
                   child: _Act(
                     'Ingatkan',
                     onRemind,
@@ -451,9 +438,11 @@ class _PayCard extends StatelessWidget {
                     border: true,
                   ),
                 ),
-                const SizedBox(width: AppSpace.x4),
+              ],
+            ),
+            _Tab.unsent => Row(
+              children: [
                 Expanded(
-                  flex: 13,
                   child: _Act(
                     'Sudah transfer',
                     onPaid,
@@ -461,18 +450,21 @@ class _PayCard extends StatelessWidget {
                     const Color(0xFFFFFFFF),
                   ),
                 ),
+                const SizedBox(width: AppSpace.x4),
+                Expanded(
+                  child: _Act(
+                    'Kirim info',
+                    onSend,
+                    AppColors.tag,
+                    AppColors.ink,
+                    border: true,
+                  ),
+                ),
               ],
-            ),
-            _Tab.unsent => _Act(
-              'Kirim info harga dan transfer',
-              onSend,
-              AppColors.ink,
-              const Color(0xFFFFFFFF),
             ),
             _Tab.paid => Row(
               children: [
                 Expanded(
-                  flex: 10,
                   child: _Act(
                     'Urungkan',
                     onUndo,
@@ -483,7 +475,6 @@ class _PayCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpace.x4),
                 Expanded(
-                  flex: 13,
                   child: _Act(
                     'Beli di Mode belanja',
                     onShop,

@@ -4,8 +4,8 @@ import '../../../theme/tokens.dart';
 import '../../../theme/typography.dart';
 import '../../../widgets/press_scale.dart';
 import '../../../widgets/svg_icon.dart';
+import '../../orders/format.dart';
 import '../../orders/order.dart';
-import '../../orders/widgets/status_badge.dart';
 
 /// Header gelap: "N barang dicari" dan progres.
 class ShopHeader extends StatelessWidget {
@@ -116,7 +116,7 @@ class ShopHeader extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '$done dari $total sudah selesai',
+            '$done dari $total sudah selesai · dikelompokkan per brand',
             style: ui(
               12.5,
               weight: FontWeight.w600,
@@ -129,234 +129,490 @@ class ShopHeader extends StatelessWidget {
   }
 }
 
-/// Satu brand: judul + progres, lalu kartu-kartu barangnya.
-class BrandGroup extends StatelessWidget {
-  const BrandGroup({
+/// Judul brand yang menempel di atas daftar: nama besar, jumlah yang masih
+/// dicari, dan progres. Tanpa bayangan.
+class BrandHeader extends StatelessWidget {
+  const BrandHeader({
     super.key,
     required this.brand,
-    required this.orders,
-    required this.onAda,
-    required this.onKosong,
-    required this.onBought,
-    required this.onRedo,
-    this.onSendInfo,
+    required this.todo,
+    required this.percent,
   });
 
   final String brand;
-  final List<Order> orders;
-  final ValueChanged<Order> onAda;
-  final ValueChanged<Order> onKosong;
-  final ValueChanged<Order> onBought;
-  final ValueChanged<Order> onRedo;
-  final ValueChanged<Order>? onSendInfo;
+  final int todo;
+  final int percent;
+
+  /// Tinggi total (termasuk jarak atas dan bawah) untuk header yang menempel.
+  static const extent = 82.0;
 
   @override
   Widget build(BuildContext context) {
-    final done = orders
-        .where(
-          (o) =>
-              o.status == OrderStatus.dibeli || o.status == OrderStatus.kosong,
-        )
-        .length;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  brand.toUpperCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ui(
-                    13,
-                    weight: FontWeight.w800,
-                    color: AppColors.ink,
-                    letterSpacingEm: .08,
-                  ),
-                ),
-              ),
-              Text(
-                '$done/${orders.length}',
-                style: mono(12.5, color: AppColors.ink2),
-              ),
-            ],
-          ),
+    return Container(
+      color: AppColors.surface,
+      padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: AppColors.tag,
+          border: Border.all(color: AppColors.ink, width: 1.5),
+          borderRadius: BorderRadius.circular(AppRadius.card),
         ),
-        for (final o in orders) ...[
-          ShopCard(
-            key: ValueKey(o.id),
-            order: o,
-            onAda: () => onAda(o),
-            onKosong: () => onKosong(o),
-            onBought: () => onBought(o),
-            onRedo: () => onRedo(o),
-            onSendInfo: onSendInfo == null ? null : () => onSendInfo!(o),
-          ),
-          const SizedBox(height: AppSpace.x4),
-        ],
-      ],
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    brand,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ui(
+                      20,
+                      weight: FontWeight.w800,
+                      letterSpacingEm: -.01,
+                    ),
+                  ),
+                  Text(
+                    todo > 0 ? '$todo dicari' : 'beres semua',
+                    style: ui(
+                      14,
+                      weight: FontWeight.w600,
+                      color: AppColors.label,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(
+              width: 56,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text('$percent%', style: mono(13, weight: FontWeight.w600)),
+                  const SizedBox(height: 5),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(3),
+                    child: Container(
+                      height: 6,
+                      color: AppColors.line,
+                      alignment: Alignment.centerLeft,
+                      child: FractionallySizedBox(
+                        widthFactor: percent / 100,
+                        child: Container(color: AppColors.beli),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
 
+/// Pembungkus untuk header brand yang menempel (sliver persistent header).
+class BrandHeaderDelegate extends SliverPersistentHeaderDelegate {
+  BrandHeaderDelegate({
+    required this.brand,
+    required this.todo,
+    required this.percent,
+  });
+
+  final String brand;
+  final int todo;
+  final int percent;
+
+  @override
+  double get minExtent => BrandHeader.extent;
+  @override
+  double get maxExtent => BrandHeader.extent;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) => BrandHeader(brand: brand, todo: todo, percent: percent);
+
+  @override
+  bool shouldRebuild(BrandHeaderDelegate old) =>
+      old.brand != brand || old.todo != todo || old.percent != percent;
+}
+
+/// Kartu barang di Mode belanja. Baris aksi selalu dua tombol sama lebar:
+/// [aksi utama | Kosong] (atau [Selesai | Urungkan] kalau sudah beres).
 class ShopCard extends StatelessWidget {
   const ShopCard({
     super.key,
     required this.order,
     required this.onAda,
     required this.onKosong,
+    required this.onFillPrice,
+    required this.onMarkPaid,
     required this.onBought,
+    required this.onSendInfo,
+    required this.onToggleHidden,
     required this.onRedo,
-    this.onSendInfo,
   });
 
   final Order order;
   final VoidCallback onAda;
   final VoidCallback onKosong;
+  final VoidCallback onFillPrice;
+  final VoidCallback onMarkPaid;
   final VoidCallback onBought;
+  final VoidCallback onSendInfo;
+  final VoidCallback onToggleHidden;
   final VoidCallback onRedo;
-  final VoidCallback? onSendInfo;
 
   @override
   Widget build(BuildContext context) {
     final o = order;
     final finished =
         o.status == OrderStatus.dibeli || o.status == OrderStatus.kosong;
-    final info = [if (o.variant.isNotEmpty) o.variant, o.customer].join(' · ');
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.tag,
-        border: Border.all(color: AppColors.line),
-        borderRadius: BorderRadius.circular(AppRadius.card),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  o.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.itemName.copyWith(
-                    decoration: o.status == OrderStatus.kosong
-                        ? TextDecoration.lineThrough
-                        : null,
+    final meta = [
+      if (o.variant.isNotEmpty) o.variant,
+      o.customer,
+      if (o.fee > 0) 'fee ${rk(o.fee)}',
+    ].join(' · ');
+    final ada = o.status == OrderStatus.tersedia;
+    return Opacity(
+      opacity: finished ? .7 : 1,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(
+          color: AppColors.tag,
+          border: Border.all(color: AppColors.line),
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: AppColors.ink, width: 1.5),
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
                   ),
-                ),
-              ),
-              const SizedBox(width: AppSpace.x4),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.ink, width: 1.5),
-                  borderRadius: BorderRadius.circular(AppRadius.xs),
-                ),
-                child: Text(o.size, style: AppText.sizeBadge),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpace.x3),
-          Text(
-            info,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppText.meta,
-          ),
-          const SizedBox(height: AppSpace.x6),
-          if (finished)
-            Row(
-              children: [
-                StatusBadge(o.status),
-                const Spacer(),
-                _Action(label: 'Urungkan', onTap: onRedo, quiet: true),
-              ],
-            )
-          else
-            Row(
-              children: [
-                Expanded(
-                  child: o.status == OrderStatus.baru
-                      ? _Action(label: 'Ada', onTap: onAda, fill: AppColors.ada)
-                      : _Action(
-                          label: 'Sudah dibeli',
-                          onTap: onBought,
-                          fill: AppColors.beli,
-                        ),
+                  child: Text(o.size, style: AppText.sizeBadge),
                 ),
                 const SizedBox(width: AppSpace.x4),
                 Expanded(
-                  child: _Action(
-                    label: 'Kosong',
-                    onTap: onKosong,
-                    kosong: true,
+                  child: Text(
+                    o.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.itemName.copyWith(
+                      decoration: o.status == OrderStatus.kosong
+                          ? TextDecoration.lineThrough
+                          : null,
+                    ),
                   ),
                 ),
+                const SizedBox(width: AppSpace.x4),
+                if (o.price > 0)
+                  Text(rk(o.price), style: AppText.price)
+                else
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.warnBg,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      'Harga belum',
+                      style: ui(
+                        12,
+                        weight: FontWeight.w700,
+                        color: AppColors.warnInk,
+                      ),
+                    ),
+                  ),
               ],
             ),
-          if (o.status == OrderStatus.tersedia && onSendInfo != null) ...[
-            const SizedBox(height: AppSpace.x4),
-            _Action(
-              label: o.paid
-                  ? 'Sudah transfer · kirim ulang info'
-                  : o.infoSentAt == null
-                  ? 'Kirim info harga dan transfer'
-                  : 'Menunggu transfer · kirim ulang',
-              onTap: onSendInfo!,
-              quiet: true,
+            const SizedBox(height: AppSpace.x3),
+            Text(
+              meta,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.meta,
             ),
+            if (ada) ...[
+              const SizedBox(height: AppSpace.x5),
+              _PayRow(order: o, onSendInfo: onSendInfo),
+            ],
+            const SizedBox(height: AppSpace.x5),
+            _actions(o, finished),
           ],
-        ],
+        ),
       ),
+    );
+  }
+
+  Widget _actions(Order o, bool finished) {
+    if (finished) {
+      final done = o.status == OrderStatus.dibeli;
+      return Row(
+        children: [
+          Expanded(
+            child: _Action(
+              onTap: onToggleHidden,
+              bg: done ? const Color(0xFFE2F4EC) : AppColors.warnBg,
+              fg: done ? const Color(0xFF0A6B46) : AppColors.kosongInk,
+              leading: _Tick(on: o.hidden),
+              label: 'Selesai',
+              semantics: 'Centang selesai',
+            ),
+          ),
+          const SizedBox(width: AppSpace.x4),
+          Expanded(
+            child: _Action(
+              onTap: onRedo,
+              bg: AppColors.tag,
+              fg: AppColors.ink,
+              border: AppColors.line,
+              label: 'Urungkan',
+            ),
+          ),
+        ],
+      );
+    }
+    final primary = switch (o.status) {
+      OrderStatus.tersedia when o.needsPrice => _Action(
+        onTap: onFillPrice,
+        bg: AppColors.ink,
+        fg: const Color(0xFFFFFFFF),
+        label: 'Isi harga dulu',
+      ),
+      OrderStatus.tersedia when !o.paid => _Action(
+        onTap: onMarkPaid,
+        bg: const Color(0xFFE0A800),
+        fg: AppColors.kosongInk,
+        label: 'Sudah transfer',
+      ),
+      OrderStatus.tersedia => _Action(
+        onTap: onBought,
+        bg: AppColors.beli,
+        fg: const Color(0xFFFFFFFF),
+        label: 'Sudah dibeli',
+      ),
+      _ => _Action(
+        onTap: onAda,
+        bg: AppColors.ada,
+        fg: const Color(0xFFFFFFFF),
+        label: 'Ada',
+      ),
+    };
+    return Row(
+      children: [
+        Expanded(child: primary),
+        const SizedBox(width: AppSpace.x4),
+        Expanded(
+          child: _Action(
+            onTap: onKosong,
+            bg: AppColors.warnBg,
+            fg: AppColors.kosongInk,
+            border: const Color(0xFFE0A800),
+            label: 'Kosong',
+          ),
+        ),
+      ],
     );
   }
 }
 
-class _Action extends StatelessWidget {
-  const _Action({
-    required this.label,
-    required this.onTap,
-    this.fill,
-    this.kosong = false,
-    this.quiet = false,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-  final Color? fill;
-  final bool kosong;
-  final bool quiet;
+/// Baris status pembayaran barang Ada: pil di kiri, ikon WA di kanan.
+class _PayRow extends StatelessWidget {
+  const _PayRow({required this.order, required this.onSendInfo});
+  final Order order;
+  final VoidCallback onSendInfo;
 
   @override
   Widget build(BuildContext context) {
-    final bg = quiet
-        ? AppColors.chip
-        : kosong
-        ? AppColors.kosong
-        : fill!;
-    final fg = quiet
-        ? AppColors.ink
-        : kosong
-        ? AppColors.kosongInk
-        : const Color(0xFFFFFFFF);
+    final o = order;
+    final stage = o.payStage;
+    final (label, bg, fg) = o.needsPrice && stage == PayStage.none
+        ? ('Harga belum diisi', AppColors.chip, AppColors.label)
+        : switch (stage) {
+            PayStage.paid => (
+              'Sudah transfer',
+              const Color(0xFFE2F4EC),
+              const Color(0xFF0A6B46),
+            ),
+            PayStage.waiting => (
+              'Menunggu transfer',
+              AppColors.warnBg,
+              const Color(0xFF7A5600),
+            ),
+            PayStage.none => (
+              'Belum transfer',
+              AppColors.chip,
+              AppColors.label,
+            ),
+          };
+    final canSend = stage != PayStage.paid && !o.needsPrice;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Container(
+          height: 30,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: ui(11.5, weight: FontWeight.w800, color: fg),
+              ),
+            ],
+          ),
+        ),
+        if (canSend)
+          PressScale(
+            onTap: onSendInfo,
+            semanticLabel: 'Kirim info ke WhatsApp',
+            child: SizedBox(
+              width: 48,
+              height: 40,
+              child: Center(
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 36,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE7F5E1),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const SvgIcon(
+                        Icons24.whatsapp,
+                        size: 22,
+                        color: Color(0xFF0F5A2F),
+                        strokeWidth: 2.2,
+                      ),
+                    ),
+                    if (o.infoSentAt != null)
+                      Positioned(
+                        top: -4,
+                        right: -4,
+                        child: Container(
+                          width: 16,
+                          height: 16,
+                          decoration: BoxDecoration(
+                            color: AppColors.beli,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: AppColors.tag, width: 2),
+                          ),
+                          child: const SvgIcon(
+                            Icons24.check,
+                            size: 10,
+                            color: Color(0xFFFFFFFF),
+                            strokeWidth: 4,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _Tick extends StatelessWidget {
+  const _Tick({required this.on});
+  final bool on;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 22,
+    height: 22,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: AppColors.tag,
+      border: Border.all(color: const Color(0xFF3A3731), width: 2),
+      borderRadius: BorderRadius.circular(7),
+    ),
+    child: on
+        ? const SvgIcon(
+            Icons24.check,
+            size: 14,
+            color: AppColors.ink,
+            strokeWidth: 3.2,
+          )
+        : null,
+  );
+}
+
+class _Action extends StatelessWidget {
+  const _Action({
+    required this.onTap,
+    required this.bg,
+    required this.fg,
+    required this.label,
+    this.border,
+    this.leading,
+    this.semantics,
+  });
+
+  final VoidCallback onTap;
+  final Color bg;
+  final Color fg;
+  final String label;
+  final Color? border;
+  final Widget? leading;
+  final String? semantics;
+
+  @override
+  Widget build(BuildContext context) {
     return PressScale(
       onTap: onTap,
+      semanticLabel: semantics,
       child: Container(
         height: 46,
-        padding: quiet ? const EdgeInsets.symmetric(horizontal: 16) : null,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(AppRadius.chip),
+          border: border == null
+              ? null
+              : Border.all(color: border!, width: 1.5),
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: Text(
-          label,
-          style: ui(14.5, weight: FontWeight.w800, color: fg),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (leading != null) ...[leading!, const SizedBox(width: 10)],
+            Text(
+              label,
+              style: ui(14, weight: FontWeight.w800, color: fg),
+            ),
+          ],
         ),
       ),
     );

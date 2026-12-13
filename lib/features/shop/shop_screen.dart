@@ -7,7 +7,9 @@ import '../../theme/tokens.dart';
 import '../../theme/typography.dart';
 import '../../widgets/app_sheet.dart';
 import '../../widgets/app_toast.dart';
+import '../../widgets/dashed_border.dart';
 import '../../widgets/main_tab_bar.dart';
+import '../../widgets/press_scale.dart';
 import '../orders/order.dart';
 import '../orders/widgets/price_sheet.dart';
 import 'shop_nav.dart';
@@ -36,6 +38,7 @@ class ShopScreen extends StatefulWidget {
 class _ShopScreenState extends State<ShopScreen> {
   final _toast = ToastController();
   int? _priceFor;
+  bool _showHidden = false;
 
   JastipRepository get _repo => widget.repository;
 
@@ -45,36 +48,52 @@ class _ShopScreenState extends State<ShopScreen> {
     super.dispose();
   }
 
-  Future<void> _set(Order o, OrderStatus s, {bool undoable = true}) async {
+  Future<void> _set(Order o, OrderStatus s) async {
     final prev = o;
     await _repo.saveOrder(o.withStatus(s));
+    _toast.show('${o.name}: ${s.label}', onUndo: () => _repo.saveOrder(prev));
+  }
+
+  Future<void> _markPaid(Order o) async {
+    final prev = o;
+    await _repo.saveOrder(o.copyWith(paid: true));
     _toast.show(
-      '${o.name}: ${s.label}',
-      onUndo: undoable ? () => _repo.saveOrder(prev) : null,
+      '${o.name}: sudah transfer, sekarang bisa dibeli',
+      onUndo: () => _repo.saveOrder(prev),
     );
   }
 
   void _bought(Order o) {
-    if (o.needsPrice) {
+    // Dibeli hanya setelah transfer dan dengan harga + fee terisi.
+    if (!o.paid) {
+      _toast.show('Belum transfer. Tandai Sudah transfer dulu.');
+    } else if (o.needsPrice) {
       setState(() => _priceFor = o.id);
     } else {
       _set(o, OrderStatus.dibeli);
     }
   }
 
-  Future<void> _confirmPrice(Order o, int price, int fee) async {
+  Future<void> _savePrice(Order o, int price, int fee) async {
     final prev = o;
-    await _repo.saveOrder(
-      o.copyWith(price: price, fee: fee).withStatus(OrderStatus.dibeli),
-    );
+    await _repo.saveOrder(o.copyWith(price: price, fee: fee));
     setState(() => _priceFor = null);
     _toast.show(
-      '${o.name}: ${OrderStatus.dibeli.label}',
+      '${o.name}: harga dan fee tersimpan',
       onUndo: () => _repo.saveOrder(prev),
     );
   }
 
-  void _redo(Order o) => _repo.saveOrder(
+  Future<void> _toggleHidden(Order o) async {
+    await _repo.saveOrder(o.copyWith(hidden: !o.hidden));
+    _toast.show(
+      o.hidden
+          ? '${o.name} ditampilkan lagi'
+          : '${o.name} disembunyikan dari Mode belanja',
+    );
+  }
+
+  Future<void> _redo(Order o) => _repo.saveOrder(
     o.withStatus(
       o.status == OrderStatus.dibeli ? OrderStatus.tersedia : OrderStatus.baru,
     ),
@@ -89,28 +108,110 @@ class _ShopScreenState extends State<ShopScreen> {
           for (final o in _repo.ordersOf(widget.event.id))
             if (o.status != OrderStatus.batal) o,
         ];
-        final groups = <String, List<Order>>{};
+        bool done(Order o) =>
+            o.status == OrderStatus.dibeli || o.status == OrderStatus.kosong;
+        final all = <String, List<Order>>{};
         for (final o in orders) {
-          groups
+          all
               .putIfAbsent(
                 o.brand.trim().isEmpty ? 'Tanpa brand' : o.brand,
                 () => [],
               )
               .add(o);
         }
-        bool done(Order o) =>
-            o.status == OrderStatus.dibeli || o.status == OrderStatus.kosong;
-        final brands = groups.keys.toList()
+        final brands = all.keys.toList()
           ..sort((a, b) {
-            final da = groups[a]!.every(done), db = groups[b]!.every(done);
+            final da = all[a]!.every(done), db = all[b]!.every(done);
             if (da != db) return da ? 1 : -1;
             return a.toLowerCase().compareTo(b.toLowerCase());
           });
+        final hiddenCount = orders.where((o) => o.hidden).length;
         final doneCount = orders.where(done).length;
         final priceOrder = _priceFor == null
             ? null
             : _repo.orderById(_priceFor!);
         final bottomInset = MediaQuery.paddingOf(context).bottom;
+
+        final slivers = <Widget>[];
+        for (final b in brands) {
+          final items = [
+            for (final o in all[b]!)
+              if (_showHidden || !o.hidden) o,
+          ];
+          if (items.isEmpty) continue;
+          final todo = all[b]!.where((o) => !done(o)).length;
+          final pct = ((all[b]!.length - todo) / all[b]!.length * 100).round();
+          slivers.add(
+            SliverMainAxisGroup(
+              slivers: [
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: BrandHeaderDelegate(
+                    brand: b,
+                    todo: todo,
+                    percent: pct,
+                  ),
+                ),
+                SliverList.separated(
+                  itemCount: items.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: AppSpace.x4),
+                  itemBuilder: (_, i) {
+                    final o = items[i];
+                    return ShopCard(
+                      key: ValueKey(o.id),
+                      order: o,
+                      onAda: () => _set(o, OrderStatus.tersedia),
+                      onKosong: () => _set(o, OrderStatus.kosong),
+                      onFillPrice: () => setState(() => _priceFor = o.id),
+                      onMarkPaid: () => _markPaid(o),
+                      onBought: () => _bought(o),
+                      onSendInfo: () => openSendInfoFor(
+                        context,
+                        repository: _repo,
+                        order: o,
+                        event: widget.event,
+                        contacts: widget.contacts,
+                        launcher: widget.launcher,
+                      ),
+                      onToggleHidden: () => _toggleHidden(o),
+                      onRedo: () => _redo(o),
+                    );
+                  },
+                ),
+              ],
+            ),
+          );
+        }
+        if (hiddenCount > 0) {
+          slivers.add(
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: PressScale(
+                  onTap: () => setState(() => _showHidden = !_showHidden),
+                  child: DashedBorder(
+                    child: SizedBox(
+                      height: 46,
+                      child: Center(
+                        child: Text(
+                          _showHidden
+                              ? 'Sembunyikan lagi yang sudah beres'
+                              : 'Tampilkan $hiddenCount barang yang sudah beres',
+                          style: ui(
+                            13.5,
+                            weight: FontWeight.w800,
+                            color: AppColors.label,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
 
         return PopScope(
           canPop: priceOrder == null,
@@ -141,32 +242,17 @@ class _ShopScreenState extends State<ShopScreen> {
                           ? const _Empty(
                               'Belum ada titipan untuk dicari. Catat titipan dulu di tab Titipan.',
                             )
-                          : ListView(
-                              padding: EdgeInsets.fromLTRB(
-                                16,
-                                8,
-                                16,
-                                AppSpace.listBottom + bottomInset,
-                              ),
-                              children: [
-                                for (final b in brands)
-                                  BrandGroup(
-                                    brand: b,
-                                    orders: groups[b]!,
-                                    onAda: (o) => _set(o, OrderStatus.tersedia),
-                                    onKosong: (o) =>
-                                        _set(o, OrderStatus.kosong),
-                                    onBought: _bought,
-                                    onRedo: _redo,
-                                    onSendInfo: (o) => openSendInfo(
-                                      context,
-                                      repository: _repo,
-                                      orderId: o.id,
-                                      event: widget.event,
-                                      contacts: widget.contacts,
-                                      launcher: widget.launcher,
-                                    ),
+                          : CustomScrollView(
+                              slivers: [
+                                SliverPadding(
+                                  padding: EdgeInsets.fromLTRB(
+                                    16,
+                                    0,
+                                    16,
+                                    AppSpace.listBottom + bottomInset,
                                   ),
+                                  sliver: SliverMainAxisGroup(slivers: slivers),
+                                ),
                               ],
                             ),
                     ),
@@ -204,7 +290,9 @@ class _ShopScreenState extends State<ShopScreen> {
                       : PriceSheet(
                           key: ValueKey('price-${priceOrder.id}'),
                           order: priceOrder,
-                          onConfirm: (p, f) => _confirmPrice(priceOrder, p, f),
+                          confirmLabel: 'Simpan harga',
+                          blurb: 'Harga dan fee wajib terisi sebelum barang dibeli.',
+                          onConfirm: (p, f) => _savePrice(priceOrder, p, f),
                           onCancel: () => setState(() => _priceFor = null),
                         ),
                 ),

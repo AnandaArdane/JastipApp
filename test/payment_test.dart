@@ -21,7 +21,7 @@ Future<JastipRepository> _repo() async {
   final o = repo.ordersOf('e1').firstWhere((o) => o.status == OrderStatus.baru);
   await repo.saveOrder(
     o
-        .copyWith(price: 0, fee: 0, wa: '081234567890', customer: 'Nadia Putri')
+        .copyWith(price: 0, fee: 0, wa: '081234567890', customer: 'Tester Satu')
         .withStatus(OrderStatus.tersedia),
   );
   return repo;
@@ -120,7 +120,7 @@ void main() {
     await t.pump();
     await t.tap(find.text('Bazaar Raya Collections').first);
     await t.pumpAndSettle();
-    await t.tap(find.text('Belanja'));
+    await t.tap(find.text(target.name));
     await t.pumpAndSettle();
 
     final send = find.text('Kirim info harga dan transfer');

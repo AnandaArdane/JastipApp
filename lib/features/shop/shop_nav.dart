@@ -8,6 +8,7 @@ import '../orders/order.dart';
 import '../orders/order_form_screen.dart';
 import '../orders/order_list_screen.dart';
 import '../payment/payment_screen.dart';
+import '../payment/send_group_screen.dart';
 import '../payment/send_info_screen.dart';
 import '../report/report_screen.dart';
 import 'shop_screen.dart';
@@ -127,5 +128,36 @@ Future<void> openPayment(
         launcher: launcher,
       ),
     ),
+  );
+}
+
+/// Ikon WA di kartu belanja: kalau pelanggan punya beberapa barang Ada yang
+/// belum transfer, buka satu pesan gabungan (C4); kalau cuma satu, form C1.
+Future<void> openSendInfoFor(
+  BuildContext context, {
+  required JastipRepository repository,
+  required Order order,
+  required JastipEvent event,
+  required ContactsSource contacts,
+  required Future<bool> Function(Uri uri, {LaunchMode mode}) launcher,
+}) {
+  if (groupableFor(repository, order).length > 1) {
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => SendGroupScreen(
+          repository: repository,
+          orderId: order.id,
+          launcher: launcher,
+        ),
+      ),
+    );
+  }
+  return openSendInfo(
+    context,
+    repository: repository,
+    orderId: order.id,
+    event: event,
+    contacts: contacts,
+    launcher: launcher,
   );
 }

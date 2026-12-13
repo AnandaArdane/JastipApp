@@ -27,6 +27,14 @@ class JastipRepository extends ChangeNotifier {
   Future<void> load() async {
     _events = await _store.loadEvents();
     _orders = await _store.loadOrders();
+    // Data lama: Dibeli tanpa transfer dianggap sudah transfer.
+    for (var i = 0; i < _orders.length; i++) {
+      final o = _orders[i];
+      if (o.status == OrderStatus.dibeli && !o.paid) {
+        _orders[i] = o.copyWith(paid: true);
+        await _store.saveOrder(_orders[i]);
+      }
+    }
     _costs = await _store.loadCosts();
     _accounts = await _store.loadAccounts();
     _note = await _store.loadSetting('payment_note') ?? defaultPaymentNote;
@@ -54,6 +62,11 @@ class JastipRepository extends ChangeNotifier {
 
   /// Simpan pesanan baru (id 0) atau perubahan; kembalian = pesanan tersimpan.
   Future<Order> saveOrder(Order order) async {
+    if (order.status == OrderStatus.dibeli && !order.paid) {
+      throw ArgumentError(
+        'Barang belum transfer, tidak boleh berstatus Dibeli.',
+      );
+    }
     final id = await _store.saveOrder(order);
     final saved = order.copyWith(id: id);
     final i = _orders.indexWhere((o) => o.id == id);

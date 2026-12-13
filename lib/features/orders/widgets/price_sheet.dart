@@ -37,6 +37,8 @@ class PriceSheet extends StatefulWidget {
     required this.order,
     required this.onConfirm,
     required this.onCancel,
+    this.confirmLabel = 'Tandai Dibeli',
+    this.blurb = 'Harga dan fee wajib terisi sebelum barang ditandai Dibeli.',
   });
 
   final Order order;
@@ -44,6 +46,10 @@ class PriceSheet extends StatefulWidget {
   /// Dipanggil dengan harga dan fee yang valid (keduanya > 0).
   final void Function(int price, int fee) onConfirm;
   final VoidCallback onCancel;
+
+  /// Teks tombol utama (Mode belanja memakai "Simpan harga").
+  final String confirmLabel;
+  final String blurb;
 
   @override
   State<PriceSheet> createState() => _PriceSheetState();
@@ -90,10 +96,7 @@ class _PriceSheetState extends State<PriceSheet> {
       children: [
         Text('Isi harga dulu', style: AppText.sheetTitle),
         const SizedBox(height: AppSpace.x2),
-        Text(
-          'Harga dan fee wajib terisi sebelum barang ditandai Dibeli.',
-          style: AppText.bodySecondary,
-        ),
+        Text(widget.blurb, style: AppText.bodySecondary),
         const SizedBox(height: 14),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -240,7 +243,7 @@ class _PriceSheetState extends State<PriceSheet> {
                       ),
                       const SizedBox(width: AppSpace.x4),
                       Text(
-                        'Tandai Dibeli',
+                        widget.confirmLabel,
                         style: ui(
                           15,
                           weight: FontWeight.w800,
