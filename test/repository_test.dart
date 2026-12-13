@@ -2,7 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jastip_app/data/jastip_repository.dart';
 import 'package:jastip_app/data/jastip_store.dart';
 import 'package:jastip_app/features/orders/order.dart';
-import 'package:jastip_app/features/orders/sample_data.dart';
+
+import 'sample_data.dart';
 
 void main() {
   late JastipRepository repo;

@@ -118,6 +118,9 @@ const _mon = [
   'Des',
 ];
 
+/// Posisi bazaar terhadap hari ini.
+enum EventPhase { live, upcoming, done }
+
 class JastipEvent {
   const JastipEvent({
     required this.id,
@@ -147,5 +150,38 @@ class JastipEvent {
     if (a == b) return '${a.day} ${_mon[a.month - 1]}';
     if (a.month == b.month) return '${a.day}–${b.day} ${_mon[a.month - 1]}';
     return '${a.day} ${_mon[a.month - 1]} – ${b.day} ${_mon[b.month - 1]}';
+  }
+
+  static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  /// Sedang berlangsung, akan datang, atau selesai pada hari [today].
+  EventPhase phaseOn(DateTime today) {
+    final t = _day(today);
+    if (t.isBefore(_day(start))) return EventPhase.upcoming;
+    if (t.isAfter(_day(end))) return EventPhase.done;
+    return EventPhase.live;
+  }
+
+  /// Jumlah hari sampai mulai (untuk badge "H-12").
+  int daysUntil(DateTime today) => _day(start).difference(_day(today)).inDays;
+
+  /// Hari ke berapa dari berapa hari, mis. (2, 3) = "Hari 2 dari 3".
+  (int, int) dayOfTotal(DateTime today) => (
+    _day(today).difference(_day(start)).inDays + 1,
+    _day(end).difference(_day(start)).inDays + 1,
+  );
+
+  /// Blok tanggal di kartu: "27–29", "30–2".
+  String get dayBlock {
+    final a = start, b = end;
+    if (a == b) return '${a.day}';
+    return '${a.day}–${b.day}';
+  }
+
+  /// Bulan 3 huruf kapital: "NOV", atau "NOV–DES" kalau lintas bulan.
+  String get monthBlock {
+    final a = _mon[start.month - 1].toUpperCase();
+    if (start.month == end.month) return a;
+    return '$a–${_mon[end.month - 1].toUpperCase()}';
   }
 }

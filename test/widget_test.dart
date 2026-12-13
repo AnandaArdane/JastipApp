@@ -40,12 +40,19 @@ Future<void> _pumpList(
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets('Menampilkan daftar titipan dan filter status', (tester) async {
+  testWidgets('Buka bazaar dari daftar lalu filter status', (tester) async {
     await _phone(tester);
-    await tester.pumpWidget(JastipApp(repository: await sampleRepository()));
+    await tester.pumpWidget(
+      JastipApp(
+        repository: await sampleRepository(),
+        now: () => DateTime(2026, 11, 28),
+      ),
+    );
     await tester.pump();
+    await tester.tap(find.text('Bazaar Raya Collections'));
+    await tester.pumpAndSettle();
 
-    expect(find.text('Bazaar Raya Collections'), findsOneWidget);
+    expect(find.text('27–29 Nov · 10 titipan'), findsOneWidget);
     expect(find.text('Abaya Premium Crinkle'), findsOneWidget);
     // Label "Belum bayar" sudah dihapus (pelanggan selalu bayar dulu).
     expect(find.textContaining('BELUM BAYAR'), findsNothing);
@@ -62,6 +69,11 @@ void main() {
     await tester.pump();
     expect(find.text('Pashmina Silk Premium'), findsOneWidget);
     expect(find.text('Abaya Premium Crinkle'), findsNothing);
+
+    // Tombol kembali ke daftar bazaar.
+    await tester.tap(find.bySemanticsLabel('Kembali ke daftar bazaar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Total fee'), findsOneWidget);
   });
 
   testWidgets('Ubah status lewat detail lalu Urungkan', (tester) async {
