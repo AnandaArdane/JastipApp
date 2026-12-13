@@ -8,6 +8,7 @@ import '../../theme/typography.dart';
 import '../../widgets/app_sheet.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/main_tab_bar.dart';
+import '../shop/shop_nav.dart';
 import 'format.dart';
 import 'order.dart';
 import 'order_form_screen.dart';
@@ -201,7 +202,19 @@ class _OrderListScreenState extends State<OrderListScreen> {
                   left: 0,
                   right: 0,
                   bottom: 0,
-                  child: MainTabBar(current: MainTab.orders, onAdd: _openForm),
+                  child: MainTabBar(
+                    current: MainTab.orders,
+                    onTab: (t) => switchTab(
+                      context,
+                      from: MainTab.orders,
+                      to: t,
+                      repository: _repo,
+                      event: widget.event,
+                      contacts: widget.contacts,
+                      launcher: widget.launcher,
+                    ),
+                    onAdd: _openForm,
+                  ),
                 ),
                 AppSheet(
                   open: open,
