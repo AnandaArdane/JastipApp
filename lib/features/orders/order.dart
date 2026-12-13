@@ -185,3 +185,25 @@ class JastipEvent {
     return '$a–${_mon[end.month - 1].toUpperCase()}';
   }
 }
+
+/// Biaya yang dikeluarkan untuk satu bazaar (tiket, transport, parkir, ...).
+class EventCost {
+  const EventCost({
+    this.id = 0,
+    required this.eventId,
+    required this.label,
+    required this.amount,
+  });
+
+  final int id;
+  final String eventId;
+  final String label;
+  final int amount;
+
+  EventCost copyWith({int? id}) => EventCost(
+    id: id ?? this.id,
+    eventId: eventId,
+    label: label,
+    amount: amount,
+  );
+}

@@ -11,6 +11,7 @@ class JastipRepository extends ChangeNotifier {
   final JastipStore _store;
   List<JastipEvent> _events = [];
   List<Order> _orders = [];
+  List<EventCost> _costs = [];
 
   /// Semua pesanan di semua bazaar, urut id (lama ke baru).
   List<Order> get allOrders => List.unmodifiable(_orders);
@@ -20,6 +21,7 @@ class JastipRepository extends ChangeNotifier {
   Future<void> load() async {
     _events = await _store.loadEvents();
     _orders = await _store.loadOrders();
+    _costs = await _store.loadCosts();
     notifyListeners();
   }
 
@@ -87,6 +89,33 @@ class JastipRepository extends ChangeNotifier {
     _orders = [
       for (final o in _orders)
         if (o.eventId != id) o,
+    ];
+    _costs = [
+      for (final c in _costs)
+        if (c.eventId != id) c,
+    ];
+    notifyListeners();
+  }
+
+  List<EventCost> costsOf(String eventId) => [
+    for (final c in _costs)
+      if (c.eventId == eventId) c,
+  ];
+
+  Future<EventCost> saveCost(EventCost cost) async {
+    final id = await _store.saveCost(cost);
+    final saved = cost.copyWith(id: id);
+    final i = _costs.indexWhere((c) => c.id == id);
+    _costs = i < 0 ? [..._costs, saved] : ([..._costs]..[i] = saved);
+    notifyListeners();
+    return saved;
+  }
+
+  Future<void> deleteCost(int id) async {
+    await _store.deleteCost(id);
+    _costs = [
+      for (final c in _costs)
+        if (c.id != id) c,
     ];
     notifyListeners();
   }

@@ -10,10 +10,24 @@ class SqliteStore implements JastipStore {
 
   final Database _db;
 
+  static Future<void> _createCosts(Database db) async {
+    await db.execute('''
+      CREATE TABLE event_costs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        event_id TEXT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+        label TEXT NOT NULL,
+        amount INTEGER NOT NULL DEFAULT 0
+      )''');
+    await db.execute('CREATE INDEX costs_event ON event_costs(event_id)');
+  }
+
   static Future<SqliteStore> open() async {
     final db = await openDatabase(
       p.join(await getDatabasesPath(), 'jastip.db'),
-      version: 1,
+      version: 2,
+      onUpgrade: (db, from, _) async {
+        if (from < 2) await _createCosts(db);
+      },
       onCreate: (db, _) async {
         await db.execute('''
           CREATE TABLE events (
@@ -42,6 +56,7 @@ class SqliteStore implements JastipStore {
             refunded INTEGER NOT NULL DEFAULT 0
           )''');
         await db.execute('CREATE INDEX orders_event ON orders(event_id)');
+        await _createCosts(db);
       },
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
     );
@@ -136,4 +151,30 @@ class SqliteStore implements JastipStore {
   @override
   Future<void> deleteEvent(String id) =>
       _db.delete('events', where: 'id = ?', whereArgs: [id]);
+
+  @override
+  Future<List<EventCost>> loadCosts() async {
+    final rows = await _db.query('event_costs', orderBy: 'id');
+    return [
+      for (final r in rows)
+        EventCost(
+          id: r['id'] as int,
+          eventId: r['event_id'] as String,
+          label: r['label'] as String,
+          amount: r['amount'] as int,
+        ),
+    ];
+  }
+
+  @override
+  Future<int> saveCost(EventCost c) async {
+    final row = {'event_id': c.eventId, 'label': c.label, 'amount': c.amount};
+    if (c.id == 0) return _db.insert('event_costs', row);
+    await _db.update('event_costs', row, where: 'id = ?', whereArgs: [c.id]);
+    return c.id;
+  }
+
+  @override
+  Future<void> deleteCost(int id) =>
+      _db.delete('event_costs', where: 'id = ?', whereArgs: [id]);
 }
