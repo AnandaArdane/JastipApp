@@ -45,10 +45,55 @@ void main() {
     expect(repo.orderById(3), isNull);
   });
 
-  test('status Dibeli otomatis menandai sudah bayar', () async {
+  test('Dibeli ditolak sebelum transfer, sah sesudahnya', () async {
     expect(repo.orderById(3)!.paid, isFalse);
+    await expectLater(
+      repo.setStatus(3, OrderStatus.dibeli),
+      throwsArgumentError,
+    );
+    expect(repo.orderById(3)!.status, isNot(OrderStatus.dibeli));
+    await repo.saveOrder(repo.orderById(3)!.copyWith(paid: true));
     await repo.setStatus(3, OrderStatus.dibeli);
-    expect(repo.orderById(3)!.paid, isTrue);
+    expect(repo.orderById(3)!.status, OrderStatus.dibeli);
+  });
+
+  test('data lama: Dibeli tanpa transfer dirapikan saat dimuat', () async {
+    final legacy = JastipRepository(
+      MemoryStore(
+        events: sampleEvents,
+        orders: const [
+          Order(
+            id: 1,
+            eventId: 'e1',
+            name: 'x',
+            brand: 'b',
+            size: 'M',
+            customer: 'c',
+            status: OrderStatus.dibeli,
+          ),
+        ],
+      ),
+    );
+    await legacy.load();
+    expect(legacy.orderById(1)!.paid, isTrue);
+  });
+
+  test('tahap pembayaran: belum, menunggu, sudah transfer', () {
+    const o = Order(
+      name: 'x',
+      brand: 'b',
+      size: 'M',
+      customer: 'c',
+      status: OrderStatus.tersedia,
+    );
+    expect(o.payStage, PayStage.none);
+    expect(o.infoUnsent, isTrue);
+    final sent = o.copyWith(infoSentAt: DateTime(2026, 11, 28));
+    expect(sent.payStage, PayStage.waiting);
+    expect(sent.awaitingPayment, isTrue);
+    final paid = o.copyWith(paid: true);
+    expect(paid.payStage, PayStage.paid);
+    expect(paid.infoUnsent, isFalse);
   });
 
   test('Dibeli butuh harga dan fee dua-duanya', () {

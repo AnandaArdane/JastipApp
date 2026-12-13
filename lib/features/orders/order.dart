@@ -22,6 +22,9 @@ enum OrderStatus {
   final String iconSvg;
 }
 
+/// Tahap pembayaran barang yang Ada.
+enum PayStage { none, waiting, paid }
+
 class Order {
   const Order({
     this.id = 0,
@@ -38,6 +41,7 @@ class Order {
     this.paid = false,
     this.refunded = false,
     this.infoSentAt,
+    this.hidden = false,
   });
 
   /// 0 = belum disimpan (id dibuat database).
@@ -62,12 +66,26 @@ class Order {
   /// Kapan info harga dan rekening terakhir dikirim ke pelanggan (null = belum).
   final DateTime? infoSentAt;
 
+  /// Disembunyikan dari Mode belanja (hanya tampilan, status tidak berubah).
+  final bool hidden;
+
   /// Barang Ada, info sudah dikirim, pelanggan belum transfer.
   bool get awaitingPayment =>
       status == OrderStatus.tersedia && infoSentAt != null && !paid;
 
   /// Barang Ada tapi pelanggan belum dikabari harga dan rekening.
-  bool get infoUnsent => status == OrderStatus.tersedia && infoSentAt == null;
+  bool get infoUnsent =>
+      status == OrderStatus.tersedia && infoSentAt == null && !paid;
+
+  /// Tahap pembayaran barang Ada: belum transfer, menunggu, atau sudah transfer.
+  PayStage get payStage => paid
+      ? PayStage.paid
+      : infoSentAt != null
+      ? PayStage.waiting
+      : PayStage.none;
+
+  /// Boleh ditandai Dibeli: pelanggan sudah transfer dan harga + fee terisi.
+  bool get canBuy => paid && !needsPrice;
 
   /// Barang Ada dan pelanggan sudah transfer (tinggal dibeli).
   bool get paidWaiting => status == OrderStatus.tersedia && paid;
@@ -81,10 +99,10 @@ class Order {
   /// Harga dan fee wajib terisi dua-duanya sebelum status Dibeli.
   bool get needsPrice => price <= 0 || fee <= 0;
 
-  /// Salinan dengan status baru. Dibeli otomatis berarti sudah dibayar
-  /// (pelanggan selalu bayar sebelum barang dibeli).
-  Order withStatus(OrderStatus s) =>
-      copyWith(status: s, paid: s == OrderStatus.dibeli ? true : paid);
+  /// Salinan dengan status baru. Dibeli hanya sah kalau pelanggan sudah
+  /// transfer (lihat [canBuy] dan penjagaan di `JastipRepository.saveOrder`).
+  /// Berpindah status membuka kembali barang yang tadinya disembunyikan.
+  Order withStatus(OrderStatus s) => copyWith(status: s, hidden: false);
 
   Order copyWith({
     int? id,
@@ -101,6 +119,7 @@ class Order {
     bool? paid,
     bool? refunded,
     DateTime? infoSentAt,
+    bool? hidden,
   }) => Order(
     id: id ?? this.id,
     eventId: eventId ?? this.eventId,
@@ -116,6 +135,7 @@ class Order {
     paid: paid ?? this.paid,
     refunded: refunded ?? this.refunded,
     infoSentAt: infoSentAt ?? this.infoSentAt,
+    hidden: hidden ?? this.hidden,
   );
 }
 

@@ -227,7 +227,7 @@ class _SendInfoScreenState extends State<SendInfoScreen> {
                       ],
                     ),
                   ),
-                  const _Label('Rincian harga'),
+                  const SectionLabel('Rincian harga'),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -295,7 +295,7 @@ class _SendInfoScreenState extends State<SendInfoScreen> {
                   ),
                   Row(
                     children: [
-                      const Expanded(child: _Label('Transfer ke')),
+                      const Expanded(child: SectionLabel('Transfer ke')),
                       PressScale(
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
@@ -323,13 +323,13 @@ class _SendInfoScreenState extends State<SendInfoScreen> {
                     for (final a in _repo.accounts) ...[
                       PressScale(
                         onTap: () => setState(() => _accountId = a.id),
-                        child: _AccountPick(a, on: a.id == _account?.id),
+                        child: AccountPick(a, on: a.id == _account?.id),
                       ),
                       const SizedBox(height: AppSpace.x3),
                     ],
                   Row(
                     children: [
-                      const Expanded(child: _Label('Pesan WhatsApp')),
+                      const Expanded(child: SectionLabel('Pesan WhatsApp')),
                       PressScale(
                         onTap: _copy,
                         child: SizedBox(
@@ -381,7 +381,7 @@ class _SendInfoScreenState extends State<SendInfoScreen> {
                           children: [
                             Expanded(
                               flex: 10,
-                              child: _Bottom(
+                              child: BottomButton(
                                 'Kirim ulang',
                                 onTap: _send,
                                 bg: AppColors.tag,
@@ -392,7 +392,7 @@ class _SendInfoScreenState extends State<SendInfoScreen> {
                             const SizedBox(width: AppSpace.x4),
                             Expanded(
                               flex: 14,
-                              child: _Bottom(
+                              child: BottomButton(
                                 'Lihat menunggu transfer',
                                 onTap: () {
                                   if (widget.onSeeWaiting != null) {
@@ -407,7 +407,7 @@ class _SendInfoScreenState extends State<SendInfoScreen> {
                             ),
                           ],
                         )
-                      : _Bottom(
+                      : BottomButton(
                           'Kirim via WhatsApp',
                           onTap: _send,
                           bg: AppColors.beli,
@@ -430,8 +430,8 @@ final _card = BoxDecoration(
   borderRadius: BorderRadius.circular(AppRadius.card),
 );
 
-class _Label extends StatelessWidget {
-  const _Label(this.text);
+class SectionLabel extends StatelessWidget {
+  const SectionLabel(this.text, {super.key});
   final String text;
 
   @override
@@ -470,8 +470,8 @@ class _FeeChip extends StatelessWidget {
   );
 }
 
-class _AccountPick extends StatelessWidget {
-  const _AccountPick(this.a, {required this.on});
+class AccountPick extends StatelessWidget {
+  const AccountPick(this.a, {super.key, required this.on});
   final BankAccount a;
   final bool on;
 
@@ -519,9 +519,10 @@ class _AccountPick extends StatelessWidget {
   );
 }
 
-class _Bottom extends StatelessWidget {
-  const _Bottom(
+class BottomButton extends StatelessWidget {
+  const BottomButton(
     this.label, {
+    super.key,
     required this.onTap,
     required this.bg,
     required this.fg,

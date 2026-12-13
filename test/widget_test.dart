@@ -99,6 +99,8 @@ void main() {
   ) async {
     await _phone(tester);
     final repo = await sampleRepository();
+    // Dibeli hanya sah setelah transfer.
+    await repo.saveOrder(repo.orderById(3)!.copyWith(paid: true));
     await _pumpList(tester, repo);
 
     await tester.tap(find.text('Gamis Umroh Syari'));

@@ -73,6 +73,10 @@ class _OrderListScreenState extends State<OrderListScreen> {
   /// Ubah status. Dibeli butuh harga dan fee; kalau kosong, buka lembar isi harga.
   Future<void> _changeStatus(Order o, OrderStatus s) async {
     if (o.status == s) return;
+    if (s == OrderStatus.dibeli && !o.paid) {
+      _toast.show('Belum transfer. Tandai Sudah transfer dulu.');
+      return;
+    }
     if (s == OrderStatus.dibeli && o.needsPrice) {
       setState(() {
         _selectedId = o.id;
@@ -235,8 +239,15 @@ class _OrderListScreenState extends State<OrderListScreen> {
                           order: selected,
                           showPriceHint: _priceHint,
                           onStatus: (s) => _changeStatus(selected, s),
-                          onPaid: (v) =>
-                              _repo.saveOrder(selected.copyWith(paid: v)),
+                          onPaid: (v) {
+                            if (!v && selected.status == OrderStatus.dibeli) {
+                              _toast.show(
+                                'Sudah dibeli. Ubah status dulu sebelum membatalkan transfer.',
+                              );
+                              return;
+                            }
+                            _repo.saveOrder(selected.copyWith(paid: v));
+                          },
                           onChatWa: () => _chatWa(selected),
                           onFillPrice: () =>
                               setState(() => _sheet = _Sheet.price),

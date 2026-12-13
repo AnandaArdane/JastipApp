@@ -1,96 +1,202 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jastip_app/app/app.dart';
+import 'package:jastip_app/data/jastip_repository.dart';
+import 'package:jastip_app/data/jastip_store.dart';
 import 'package:jastip_app/features/orders/order.dart';
+import 'package:jastip_app/widgets/press_scale.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-import 'test_app.dart';
+import 'sample_data.dart';
 import 'test_fonts.dart';
+
+int _id = 0;
+Order _ada(
+  String name,
+  String customer, {
+  int price = 100000,
+  int fee = 20000,
+}) => Order(
+  id: ++_id,
+  eventId: 'e1',
+  name: name,
+  brand: 'Azane',
+  size: 'M',
+  variant: 'Hitam',
+  customer: customer,
+  wa: '081234567890',
+  price: price,
+  fee: fee,
+  status: OrderStatus.tersedia,
+);
+
+Future<JastipRepository> _repo(List<Order> orders) async {
+  final repo = JastipRepository(
+    MemoryStore(events: sampleEvents, orders: orders),
+  );
+  await repo.load();
+  return repo;
+}
+
+Future<void> _openShop(
+  WidgetTester t,
+  JastipRepository repo, {
+  Future<bool> Function(Uri, {LaunchMode mode})? launcher,
+}) async {
+  t.view.physicalSize = const Size(780, 3200);
+  t.view.devicePixelRatio = 2;
+  addTearDown(t.view.reset);
+  await t.pumpWidget(
+    JastipApp(
+      repository: repo,
+      now: () => DateTime(2026, 11, 28),
+      launcher:
+          launcher ?? (u, {mode = LaunchMode.platformDefault}) async => true,
+    ),
+  );
+  await t.pump();
+  await t.tap(find.text('Bazaar Raya Collections').first);
+  await t.pumpAndSettle();
+  await t.tap(find.text('Belanja'));
+  await t.pumpAndSettle();
+}
 
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets('Mode belanja: Ada, Sudah dibeli (isi harga), Kosong, Urungkan', (
+  testWidgets('Tahap Ada: Sudah transfer, lalu Sudah dibeli, lalu Selesai', (
     t,
   ) async {
-    t.view.physicalSize = const Size(780, 1688);
-    t.view.devicePixelRatio = 2;
-    addTearDown(t.view.reset);
-    final repo = await sampleRepository();
-    await t.pumpWidget(
-      JastipApp(repository: repo, now: () => DateTime(2026, 11, 28)),
-    );
-    await t.pump();
-    await t.tap(find.text('Bazaar Raya Collections').first);
-    await t.pumpAndSettle();
-    await t.tap(find.text('Belanja'));
-    await t.pumpAndSettle();
+    final repo = await _repo([
+      _ada('Abaya A', 'Siti'),
+      _ada('Abaya B', 'Dewi'),
+    ]);
+    await _openShop(t, repo);
+    final a = repo.allOrders.first;
 
-    final before = repo.ordersOf('e1');
-    final batal = before.where((o) => o.status == OrderStatus.batal).length;
-    final done = before
-        .where(
-          (o) =>
-              o.status == OrderStatus.dibeli || o.status == OrderStatus.kosong,
-        )
-        .length;
-    final total = before.length - batal;
-    expect(find.text('${total - done} barang dicari'), findsOneWidget);
-    expect(find.text('$done dari $total sudah selesai'), findsOneWidget);
+    // Belum transfer: tombol utama Sudah transfer, belum ada Sudah dibeli.
+    expect(find.text('Sudah dibeli'), findsNothing);
+    expect(find.text('Belum transfer'), findsNWidgets(2));
+    await t.tap(find.text('Sudah transfer').first);
+    await t.pumpAndSettle();
+    expect(repo.orderById(a.id)!.paid, isTrue);
+    expect(find.text('Sudah dibeli'), findsOneWidget);
 
-    // Barang "baru" pertama: Ada lalu Kosong.
-    final baru = before.firstWhere((o) => o.status == OrderStatus.baru);
-    final adaBtn = find.text('Ada');
-    expect(adaBtn, findsWidgets);
-    await t.ensureVisible(adaBtn.first);
-    await t.tap(adaBtn.first);
+    await t.tap(find.text('Sudah dibeli'));
     await t.pumpAndSettle();
-    expect(
-      repo.ordersOf('e1').where((o) => o.status == OrderStatus.tersedia),
-      isNotEmpty,
-    );
+    expect(repo.orderById(a.id)!.status, OrderStatus.dibeli);
 
-    // Kosongkan satu barang lalu urungkan lewat toast.
-    final kosongBtn = find.text('Kosong');
-    await t.ensureVisible(kosongBtn.first);
-    final nKosong = repo
-        .ordersOf('e1')
-        .where((o) => o.status == OrderStatus.kosong)
-        .length;
-    await t.tap(kosongBtn.first);
-    await t.pumpAndSettle();
-    expect(
-      repo.ordersOf('e1').where((o) => o.status == OrderStatus.kosong).length,
-      nKosong + 1,
+    // Centang Selesai menyembunyikan barang, bisa ditampilkan lagi.
+    await t.tap(
+      find.byWidgetPredicate(
+        (w) => w is PressScale && w.semanticLabel == 'Centang selesai',
+      ),
     );
-    await t.tap(find.text('Urungkan').last);
     await t.pumpAndSettle();
-    expect(baru, isNotNull);
+    expect(repo.orderById(a.id)!.hidden, isTrue);
+    expect(find.text('Abaya A'), findsNothing);
+    expect(find.text('Tampilkan 1 barang yang sudah beres'), findsOneWidget);
+    await t.tap(find.text('Tampilkan 1 barang yang sudah beres'));
+    await t.pumpAndSettle();
+    expect(find.text('Abaya A'), findsOneWidget);
+    expect(find.text('Sembunyikan lagi yang sudah beres'), findsOneWidget);
+
+    // Urungkan membuka lagi dan kembali ke Ada (sudah transfer).
+    await t.tap(find.text('Urungkan').first);
+    await t.pumpAndSettle();
+    final back = repo.orderById(a.id)!;
+    expect(back.status, OrderStatus.tersedia);
+    expect(back.hidden, isFalse);
+    expect(back.paid, isTrue);
   });
 
-  testWidgets('Sudah dibeli tanpa harga membuka Isi harga dulu', (t) async {
-    t.view.physicalSize = const Size(780, 1688);
-    t.view.devicePixelRatio = 2;
-    addTearDown(t.view.reset);
-    final repo = await sampleRepository();
-    // Jadikan satu titipan "Ada" tanpa harga.
-    final o = repo
-        .ordersOf('e1')
-        .firstWhere((o) => o.status == OrderStatus.baru);
-    await repo.saveOrder(
-      o.copyWith(price: 0, fee: 0).withStatus(OrderStatus.tersedia),
+  testWidgets('Harga kosong: Isi harga dulu menyimpan harga, tetap Ada', (
+    t,
+  ) async {
+    final repo = await _repo([_ada('Abaya C', 'Siti', price: 0, fee: 0)]);
+    await _openShop(t, repo);
+    expect(find.text('Sudah transfer'), findsNothing);
+    await t.tap(find.text('Isi harga dulu'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).at(0), '300000');
+    await t.enterText(find.byType(TextField).at(1), '30000');
+    await t.tap(find.text('Simpan harga'));
+    await t.pumpAndSettle();
+    final o = repo.allOrders.single;
+    expect(o.price, 300000);
+    expect(o.fee, 30000);
+    expect(o.status, OrderStatus.tersedia);
+    expect(find.text('Sudah transfer'), findsOneWidget);
+  });
+
+  testWidgets('Ikon WA: satu pesan untuk beberapa barang satu pelanggan', (
+    t,
+  ) async {
+    final repo = await _repo([
+      _ada('Abaya A', 'Siti'),
+      _ada('Abaya B', 'Siti', price: 200000, fee: 30000),
+      _ada('Abaya D', 'Dewi'),
+    ]);
+    await repo.addAccount(
+      const BankAccount(bank: 'BCA', number: '1234567890', holder: 'Ananda'),
     );
-    await t.pumpWidget(
-      JastipApp(repository: repo, now: () => DateTime(2026, 11, 28)),
+    final launched = <Uri>[];
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (c) async => null,
     );
-    await t.pump();
-    await t.tap(find.text('Bazaar Raya Collections').first);
+    await _openShop(
+      t,
+      repo,
+      launcher: (u, {mode = LaunchMode.platformDefault}) async {
+        launched.add(u);
+        return true;
+      },
+    );
+    final wa = find.byWidgetPredicate(
+      (w) => w is PressScale && w.semanticLabel == 'Kirim info ke WhatsApp',
+    );
+    await t.tap(wa.first); // Abaya A (Siti)
     await t.pumpAndSettle();
-    await t.tap(find.text('Belanja'));
+    expect(find.text('Kirim satu pesan'), findsOneWidget);
+    expect(find.text('Kirim 1 barang via WhatsApp'), findsOneWidget);
+    await t.tap(find.text('Abaya B'));
     await t.pumpAndSettle();
-    final btn = find.text('Sudah dibeli');
-    await t.ensureVisible(btn.first);
-    await t.tap(btn.first);
+    expect(find.text('Kirim 2 barang via WhatsApp'), findsOneWidget);
+    expect(find.textContaining('Total transfer: Rp350.000'), findsOneWidget);
+    expect(find.text('Abaya D'), findsNothing);
+
+    await t.tap(find.text('Kirim 2 barang via WhatsApp'));
     await t.pumpAndSettle();
-    expect(find.text('Isi harga dulu'), findsOneWidget);
+    final text = launched.single.queryParameters['text']!;
+    expect(text, contains('1. Abaya A'));
+    expect(text, contains('2. Abaya B'));
+    expect(text, contains('BCA 1234567890'));
+    expect(
+      repo.allOrders
+          .where((o) => o.customer == 'Siti')
+          .every((o) => o.infoSentAt != null),
+      isTrue,
+    );
+    expect(
+      repo.allOrders.firstWhere((o) => o.customer == 'Dewi').infoSentAt,
+      isNull,
+    );
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      null,
+    );
+  });
+
+  test('Dibeli tidak bisa dicapai tanpa transfer', () async {
+    final repo = await _repo([_ada('Abaya A', 'Siti')]);
+    final o = repo.allOrders.single;
+    await expectLater(
+      repo.saveOrder(o.withStatus(OrderStatus.dibeli)),
+      throwsArgumentError,
+    );
+    await repo.saveOrder(o.copyWith(paid: true).withStatus(OrderStatus.dibeli));
+    expect(repo.allOrders.single.status, OrderStatus.dibeli);
   });
 }
