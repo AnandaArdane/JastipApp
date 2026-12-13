@@ -11,6 +11,12 @@ abstract class JastipStore {
   Future<void> deleteOrder(int id);
   Future<void> saveEvent(JastipEvent event);
   Future<void> deleteEvent(String id);
+
+  Future<List<EventCost>> loadCosts();
+
+  /// Simpan biaya. Kalau [EventCost.id] == 0 dibuat baru, kembalian = id-nya.
+  Future<int> saveCost(EventCost cost);
+  Future<void> deleteCost(int id);
 }
 
 /// Penyimpanan di memori, untuk test.
@@ -18,11 +24,14 @@ class MemoryStore implements JastipStore {
   MemoryStore({
     List<JastipEvent> events = const [],
     List<Order> orders = const [],
+    List<EventCost> costs = const [],
   }) : _events = [...events],
-       _orders = [...orders];
+       _orders = [...orders],
+       _costs = [...costs];
 
   final List<JastipEvent> _events;
   final List<Order> _orders;
+  final List<EventCost> _costs;
   int _next = 1000;
 
   @override
@@ -62,5 +71,26 @@ class MemoryStore implements JastipStore {
   Future<void> deleteEvent(String id) async {
     _events.removeWhere((e) => e.id == id);
     _orders.removeWhere((o) => o.eventId == id);
+    _costs.removeWhere((c) => c.eventId == id);
   }
+
+  @override
+  Future<List<EventCost>> loadCosts() async => [..._costs];
+
+  @override
+  Future<int> saveCost(EventCost cost) async {
+    final id = cost.id == 0 ? _next++ : cost.id;
+    final saved = cost.copyWith(id: id);
+    final i = _costs.indexWhere((c) => c.id == id);
+    if (i < 0) {
+      _costs.add(saved);
+    } else {
+      _costs[i] = saved;
+    }
+    return id;
+  }
+
+  @override
+  Future<void> deleteCost(int id) async =>
+      _costs.removeWhere((c) => c.id == id);
 }

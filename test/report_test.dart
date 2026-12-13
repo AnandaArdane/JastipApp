@@ -1,0 +1,144 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jastip_app/app/app.dart';
+import 'package:jastip_app/features/orders/order.dart';
+import 'package:jastip_app/features/report/report_data.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'test_app.dart';
+import 'test_fonts.dart';
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  test('Angka laporan: fee, belanja, untung bersih, refund, per brand', () {
+    const e = 'e1';
+    final orders = [
+      const Order(
+        eventId: e,
+        name: 'A',
+        brand: 'Azane',
+        size: 'M',
+        customer: 'X',
+        status: OrderStatus.dibeli,
+        price: 500000,
+        fee: 30000,
+        paid: true,
+      ),
+      const Order(
+        eventId: e,
+        name: 'B',
+        brand: 'Azane',
+        size: 'M',
+        customer: 'Y',
+        status: OrderStatus.dibeli,
+        price: 300000,
+        fee: 20000,
+        paid: true,
+      ),
+      const Order(
+        eventId: e,
+        name: 'C',
+        brand: 'Huwaida',
+        size: 'L',
+        customer: 'Z',
+        status: OrderStatus.dibeli,
+        price: 200000,
+        fee: 15000,
+        paid: true,
+      ),
+      const Order(
+        eventId: e,
+        name: 'D',
+        brand: 'Huwaida',
+        size: 'L',
+        customer: 'W',
+        status: OrderStatus.kosong,
+        price: 100000,
+        fee: 10000,
+        paid: true,
+      ),
+      const Order(
+        eventId: e,
+        name: 'E',
+        brand: 'Huwaida',
+        size: 'L',
+        customer: 'V',
+        status: OrderStatus.kosong,
+        price: 100000,
+        fee: 10000,
+      ),
+    ];
+    final r = EventReport(orders, const [
+      EventCost(eventId: e, label: 'Tiket', amount: 25000),
+      EventCost(eventId: e, label: 'Parkir', amount: 10000),
+    ]);
+    expect(r.fee, 65000);
+    expect(r.spend, 1000000);
+    expect(r.costTotal, 35000);
+    expect(r.net, 30000);
+    expect(r.refunds.map((o) => o.name), ['D']);
+    expect(r.brands.first.brand, 'Azane');
+    expect(r.brands.first.fee, 50000);
+  });
+
+  testWidgets('Laporan: biaya event tambah/hapus dan untung bersih', (t) async {
+    t.view.physicalSize = const Size(780, 1688);
+    t.view.devicePixelRatio = 2;
+    addTearDown(t.view.reset);
+    final repo = await sampleRepository();
+    await t.pumpWidget(
+      JastipApp(repository: repo, now: () => DateTime(2026, 11, 28)),
+    );
+    await t.pump();
+    await t.tap(find.text('Bazaar Raya Collections').first);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Laporan'));
+    await t.pumpAndSettle();
+    expect(find.text('Untung bersih'), findsOneWidget);
+    expect(find.text('Rp80.000'), findsWidgets); // fee jastip
+
+    await t.tap(find.text('Biaya event'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Tiket'));
+    await t.pump();
+    await t.enterText(find.byType(TextField).last, '25000');
+    await t.tap(find.text('Tambah biaya'));
+    await t.pumpAndSettle();
+    expect(repo.costsOf('e1').single.label, 'Tiket');
+    expect(repo.costsOf('e1').single.amount, 25000);
+
+    await t.tap(find.bySemanticsLabel('Hapus Tiket'));
+    await t.pumpAndSettle();
+    expect(repo.costsOf('e1'), isEmpty);
+  });
+
+  testWidgets('Laporan: refund Beres', (t) async {
+    t.view.physicalSize = const Size(780, 1688);
+    t.view.devicePixelRatio = 2;
+    addTearDown(t.view.reset);
+    final repo = await sampleRepository();
+    final o = repo
+        .ordersOf('e1')
+        .firstWhere((o) => o.status == OrderStatus.baru);
+    await repo.saveOrder(
+      o
+          .copyWith(paid: true, price: 100000, fee: 10000)
+          .withStatus(OrderStatus.kosong),
+    );
+    await t.pumpWidget(
+      JastipApp(repository: repo, now: () => DateTime(2026, 11, 28)),
+    );
+    await t.pump();
+    await t.tap(find.text('Bazaar Raya Collections').first);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Laporan'));
+    await t.pumpAndSettle();
+    final before = repo.ordersOf('e1').where((o) => o.needsRefund).length;
+    expect(before, greaterThan(0));
+    expect(find.text('PERLU DIBERESIN'), findsOneWidget);
+    await t.tap(find.text('Beres').first);
+    await t.pumpAndSettle();
+    expect(repo.ordersOf('e1').where((o) => o.needsRefund).length, before - 1);
+    expect(repo.ordersOf('e1').where((o) => o.refunded), isNotEmpty);
+  });
+}

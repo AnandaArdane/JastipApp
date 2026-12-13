@@ -7,6 +7,7 @@ import '../../widgets/main_tab_bar.dart';
 import '../orders/order.dart';
 import '../orders/order_form_screen.dart';
 import '../orders/order_list_screen.dart';
+import '../report/report_screen.dart';
 import 'shop_screen.dart';
 
 /// Pindah antar tab (Titipan / Belanja) untuk satu bazaar. Layar lama diganti,
@@ -21,7 +22,7 @@ void switchTab(
   required Future<bool> Function(Uri uri, {LaunchMode mode}) launcher,
 }) {
   if (from == to) return;
-  final Widget? next = switch (to) {
+  final Widget next = switch (to) {
     MainTab.orders => OrderListScreen(
       repository: repository,
       event: event,
@@ -34,9 +35,13 @@ void switchTab(
       contacts: contacts,
       launcher: launcher,
     ),
-    MainTab.report => null,
+    MainTab.report => ReportScreen(
+      repository: repository,
+      event: event,
+      contacts: contacts,
+      launcher: launcher,
+    ),
   };
-  if (next == null) return;
   Navigator.of(context).pushReplacement(
     PageRouteBuilder<void>(
       pageBuilder: (_, _, _) => next,
