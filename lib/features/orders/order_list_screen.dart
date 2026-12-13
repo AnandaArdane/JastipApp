@@ -241,6 +241,17 @@ class _OrderListScreenState extends State<OrderListScreen> {
                           onFillPrice: () =>
                               setState(() => _sheet = _Sheet.price),
                           onDelete: () => _delete(selected),
+                          onSendInfo: () {
+                            _close();
+                            openSendInfo(
+                              context,
+                              repository: _repo,
+                              orderId: selected.id,
+                              event: widget.event,
+                              contacts: widget.contacts,
+                              launcher: widget.launcher,
+                            );
+                          },
                           onEdit: () => _openForm(selected),
                           onClose: _close,
                         ),

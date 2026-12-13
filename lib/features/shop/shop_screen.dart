@@ -127,6 +127,14 @@ class _ShopScreenState extends State<ShopScreen> {
                       total: orders.length,
                       done: doneCount,
                       onBack: () => Navigator.of(context).maybePop(),
+                      waiting: orders.where((o) => o.awaitingPayment).length,
+                      onPayment: () => openPayment(
+                        context,
+                        repository: _repo,
+                        event: widget.event,
+                        contacts: widget.contacts,
+                        launcher: widget.launcher,
+                      ),
                     ),
                     Expanded(
                       child: orders.isEmpty
@@ -150,6 +158,14 @@ class _ShopScreenState extends State<ShopScreen> {
                                         _set(o, OrderStatus.kosong),
                                     onBought: _bought,
                                     onRedo: _redo,
+                                    onSendInfo: (o) => openSendInfo(
+                                      context,
+                                      repository: _repo,
+                                      orderId: o.id,
+                                      event: widget.event,
+                                      contacts: widget.contacts,
+                                      launcher: widget.launcher,
+                                    ),
                                   ),
                               ],
                             ),

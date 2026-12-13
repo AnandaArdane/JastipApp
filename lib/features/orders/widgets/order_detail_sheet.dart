@@ -22,6 +22,7 @@ class OrderDetailSheet extends StatelessWidget {
     required this.onDelete,
     required this.onEdit,
     required this.onClose,
+    this.onSendInfo,
   });
 
   final Order order;
@@ -35,6 +36,9 @@ class OrderDetailSheet extends StatelessWidget {
   final VoidCallback onDelete;
   final VoidCallback onEdit;
   final VoidCallback onClose;
+
+  /// Kirim info harga dan transfer lewat WA (hanya untuk status Ada).
+  final VoidCallback? onSendInfo;
 
   String get _priceLine => order.price > 0
       ? (order.fee > 0
@@ -159,6 +163,32 @@ class OrderDetailSheet extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ),
+        ],
+        if (o.status == OrderStatus.tersedia && onSendInfo != null) ...[
+          const SizedBox(height: AppSpace.x6),
+          PressScale(
+            onTap: onSendInfo,
+            child: Container(
+              height: AppSize.buttonSecondary,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppColors.ink,
+                borderRadius: BorderRadius.circular(AppRadius.button),
+              ),
+              child: Text(
+                o.infoSentAt == null
+                    ? 'Kirim info harga dan transfer'
+                    : o.paid
+                    ? 'Kirim ulang info'
+                    : 'Menunggu transfer · kirim ulang',
+                style: ui(
+                  14.5,
+                  weight: FontWeight.w800,
+                  color: const Color(0xFFFFFFFF),
+                ),
               ),
             ),
           ),
