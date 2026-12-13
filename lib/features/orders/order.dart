@@ -1,38 +1,25 @@
-import 'package:flutter/painting.dart';
-
-import '../../theme/tokens.dart';
-
-/// Status pesanan. Urutan enum = urutan sort di mockup (SORT).
+/// Status pesanan. Urutan enum = urutan sort (Belum dicek dulu).
 enum OrderStatus {
   baru(
-    'Cek',
     'Belum dicek',
+    'Baru dicatat, belum dicek',
     '<circle cx="12" cy="12" r="7"/>',
-    Color(0xFFC9C9C2),
   ),
-  tersedia('Ada', 'Tersedia', '<path d="M12 4v16M4 12h16"/>', AppColors.ada),
-  dibeli('Dibeli', 'Dibeli', '<path d="m5 12 4.5 4.5L19 7"/>', AppColors.beli),
-  kosong('Kosong', 'Kosong', '<path d="M6 12h12"/>', AppColors.kosong),
-  batal(
-    'Batal',
-    'Nggak jadi',
-    '<path d="M7 7l10 10M17 7 7 17"/>',
-    AppColors.batal,
-  );
+  tersedia('Ada', 'Barang ada di booth', '<path d="M12 4v16M4 12h16"/>'),
+  dibeli('Dibeli', 'Sudah dibayar ke booth', '<path d="m5 12 4.5 4.5L19 7"/>'),
+  kosong('Kosong', 'Stok atau ukuran habis', '<path d="M6 12h12"/>'),
+  batal('Batal', 'Pelanggan batal beli', '<path d="M7 7l10 10M17 7 7 17"/>');
 
-  const OrderStatus(this.label, this.fullLabel, this.iconSvg, this.color);
+  const OrderStatus(this.label, this.description, this.iconSvg);
 
-  /// Teks singkat di stiker.
+  /// Nama di stiker dan chip filter.
   final String label;
 
-  /// Nama lengkap di chip filter.
-  final String fullLabel;
+  /// Keterangan di lembar ubah status.
+  final String description;
 
-  /// Isi `<svg>` (viewBox 24) persis seperti di mockup.
+  /// Isi `<svg>` (viewBox 24) untuk ikon.
   final String iconSvg;
-
-  /// Warna di bar ringkasan (COL di mockup).
-  final Color color;
 }
 
 class Order {
@@ -77,12 +64,13 @@ class Order {
       paid &&
       !refunded;
 
-  /// Tampilkan label "Belum bayar".
-  bool get showUnpaid =>
-      !paid && status != OrderStatus.batal && status != OrderStatus.kosong;
+  /// Harga dan fee wajib terisi dua-duanya sebelum status Dibeli.
+  bool get needsPrice => price <= 0 || fee <= 0;
 
-  /// Harga dan fee wajib terisi sebelum status Dibeli (aturan mockup).
-  bool get needsPrice => price <= 0;
+  /// Salinan dengan status baru. Dibeli otomatis berarti sudah dibayar
+  /// (pelanggan selalu bayar sebelum barang dibeli).
+  Order withStatus(OrderStatus s) =>
+      copyWith(status: s, paid: s == OrderStatus.dibeli ? true : paid);
 
   Order copyWith({
     int? id,

@@ -56,7 +56,7 @@ class JastipRepository extends ChangeNotifier {
   Future<void> setStatus(int id, OrderStatus status) async {
     final o = orderById(id);
     if (o == null || o.status == status) return;
-    await saveOrder(o.copyWith(status: status));
+    await saveOrder(o.withStatus(status));
   }
 
   Future<void> deleteOrder(int id) async {

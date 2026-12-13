@@ -30,18 +30,19 @@ class SvgIcon extends StatelessWidget {
   }
 }
 
-/// Kumpulan ikon yang dipakai layar daftar pesanan.
+/// Kumpulan ikon garis (viewBox 24) yang dipakai di aplikasi.
 abstract final class Icons24 {
   static const search =
       '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>';
   static const back = '<path d="m15 6-6 6 6 6"/>';
   static const chevronRight = '<path d="m9 6 6 6-6 6"/>';
   static const add = '<path d="M12 5v14M5 12h14"/>';
+  static const close = '<path d="M7 7l10 10M17 7 7 17"/>';
+  static const check = '<path d="m5 12 4.5 4.5L19 7"/>';
+  static const trash = '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>';
   static const tabOrders =
       '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>';
   static const tabShop =
       '<path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>';
-  static const tabCustomers =
-      '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>';
   static const tabReport = '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>';
 }
