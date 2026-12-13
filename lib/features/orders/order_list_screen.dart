@@ -168,6 +168,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
                       event: widget.event,
                       orders: orders,
                       filter: _filter,
+                      onBack: () => Navigator.of(context).maybePop(),
                       onFilter: (s) => setState(() => _filter = s),
                     ),
                     Expanded(

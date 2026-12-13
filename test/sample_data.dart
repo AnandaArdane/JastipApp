@@ -1,4 +1,4 @@
-import 'order.dart';
+import 'package:jastip_app/features/orders/order.dart';
 
 /// Data contoh (SEED event e1 di mockup v1). Dipakai untuk mengisi database
 /// saat pertama kali dibuka, sampai form tambah event/pesanan ada.
