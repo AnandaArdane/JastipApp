@@ -1,0 +1,65 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jastip_app/data/jastip_repository.dart';
+import 'package:jastip_app/data/jastip_store.dart';
+import 'package:jastip_app/features/orders/order.dart';
+import 'package:jastip_app/features/orders/sample_data.dart';
+
+void main() {
+  late JastipRepository repo;
+
+  setUp(() async {
+    repo = JastipRepository(
+      MemoryStore(events: sampleEvents, orders: sampleOrders),
+    );
+    await repo.load();
+  });
+
+  test('memuat pesanan per event', () {
+    expect(repo.events.single.id, 'e1');
+    expect(repo.ordersOf('e1'), hasLength(10));
+    expect(repo.ordersOf('zzz'), isEmpty);
+  });
+
+  test('simpan pesanan baru dapat id dan memberi tahu pendengar', () async {
+    var notified = 0;
+    repo.addListener(() => notified++);
+    final saved = await repo.saveOrder(
+      const Order(
+        eventId: 'e1',
+        name: 'Abaya Baru',
+        brand: 'Azane',
+        size: 'M',
+        customer: 'Sari',
+      ),
+    );
+    expect(saved.id, isNot(0));
+    expect(repo.ordersOf('e1'), hasLength(11));
+    expect(notified, 1);
+  });
+
+  test('ubah status dan hapus', () async {
+    await repo.setStatus(3, OrderStatus.tersedia);
+    expect(repo.orderById(3)!.status, OrderStatus.tersedia);
+    await repo.deleteOrder(3);
+    expect(repo.orderById(3), isNull);
+  });
+
+  test('hapus event ikut menghapus pesanannya', () async {
+    await repo.deleteEvent('e1');
+    expect(repo.events, isEmpty);
+    expect(repo.ordersOf('e1'), isEmpty);
+  });
+
+  test('rentang tanggal event', () {
+    expect(sampleEvents.first.dateRange, '27–29 Nov');
+    expect(
+      JastipEvent(
+        id: 'x',
+        name: 'x',
+        start: DateTime(2026, 11, 30),
+        endDate: DateTime(2026, 12, 2),
+      ).dateRange,
+      '30 Nov – 2 Des',
+    );
+  });
+}

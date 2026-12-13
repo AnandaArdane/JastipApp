@@ -1,0 +1,139 @@
+import 'package:path/path.dart' as p;
+import 'package:sqflite/sqflite.dart';
+
+import '../features/orders/order.dart';
+import 'jastip_store.dart';
+
+/// Penyimpanan SQLite lokal (sama di Android dan iOS).
+class SqliteStore implements JastipStore {
+  SqliteStore._(this._db);
+
+  final Database _db;
+
+  static Future<SqliteStore> open() async {
+    final db = await openDatabase(
+      p.join(await getDatabasesPath(), 'jastip.db'),
+      version: 1,
+      onCreate: (db, _) async {
+        await db.execute('''
+          CREATE TABLE events (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            organizer TEXT NOT NULL DEFAULT '',
+            start_date TEXT NOT NULL,
+            end_date TEXT NOT NULL,
+            venue TEXT NOT NULL DEFAULT '',
+            instagram TEXT NOT NULL DEFAULT ''
+          )''');
+        await db.execute('''
+          CREATE TABLE orders (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            event_id TEXT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+            name TEXT NOT NULL,
+            brand TEXT NOT NULL,
+            size TEXT NOT NULL,
+            variant TEXT NOT NULL DEFAULT '',
+            price INTEGER NOT NULL DEFAULT 0,
+            fee INTEGER NOT NULL DEFAULT 0,
+            customer TEXT NOT NULL,
+            wa TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL,
+            paid INTEGER NOT NULL DEFAULT 0,
+            refunded INTEGER NOT NULL DEFAULT 0
+          )''');
+        await db.execute('CREATE INDEX orders_event ON orders(event_id)');
+      },
+      onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
+    );
+    return SqliteStore._(db);
+  }
+
+  @override
+  Future<List<JastipEvent>> loadEvents() async {
+    final rows = await _db.query('events', orderBy: 'start_date DESC');
+    return [
+      for (final r in rows)
+        JastipEvent(
+          id: r['id'] as String,
+          name: r['name'] as String,
+          organizer: r['organizer'] as String,
+          start: DateTime.parse(r['start_date'] as String),
+          endDate: DateTime.parse(r['end_date'] as String),
+          venue: r['venue'] as String,
+          instagram: r['instagram'] as String,
+        ),
+    ];
+  }
+
+  @override
+  Future<List<Order>> loadOrders() async {
+    final rows = await _db.query('orders', orderBy: 'id');
+    return [
+      for (final r in rows)
+        Order(
+          id: r['id'] as int,
+          eventId: r['event_id'] as String,
+          name: r['name'] as String,
+          brand: r['brand'] as String,
+          size: r['size'] as String,
+          variant: r['variant'] as String,
+          price: r['price'] as int,
+          fee: r['fee'] as int,
+          customer: r['customer'] as String,
+          wa: r['wa'] as String,
+          status: OrderStatus.values.byName(r['status'] as String),
+          paid: (r['paid'] as int) == 1,
+          refunded: (r['refunded'] as int) == 1,
+        ),
+    ];
+  }
+
+  Map<String, Object?> _orderRow(Order o) => {
+    'event_id': o.eventId,
+    'name': o.name,
+    'brand': o.brand,
+    'size': o.size,
+    'variant': o.variant,
+    'price': o.price,
+    'fee': o.fee,
+    'customer': o.customer,
+    'wa': o.wa,
+    'status': o.status.name,
+    'paid': o.paid ? 1 : 0,
+    'refunded': o.refunded ? 1 : 0,
+  };
+
+  @override
+  Future<int> saveOrder(Order order) async {
+    if (order.id == 0) return _db.insert('orders', _orderRow(order));
+    await _db.update(
+      'orders',
+      _orderRow(order),
+      where: 'id = ?',
+      whereArgs: [order.id],
+    );
+    return order.id;
+  }
+
+  @override
+  Future<void> deleteOrder(int id) =>
+      _db.delete('orders', where: 'id = ?', whereArgs: [id]);
+
+  String _d(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  @override
+  Future<void> saveEvent(JastipEvent e) => _db.insert('events', {
+    'id': e.id,
+    'name': e.name,
+    'organizer': e.organizer,
+    'start_date': _d(e.start),
+    'end_date': _d(e.end),
+    'venue': e.venue,
+    'instagram': e.instagram,
+  }, conflictAlgorithm: ConflictAlgorithm.replace);
+
+  @override
+  Future<void> deleteEvent(String id) =>
+      _db.delete('events', where: 'id = ?', whereArgs: [id]);
+}

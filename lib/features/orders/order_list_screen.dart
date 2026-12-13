@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/tokens.dart';
 import '../../theme/typography.dart';
+import '../../data/jastip_repository.dart';
 import 'order.dart';
 import 'widgets/order_header.dart';
 import 'widgets/order_tab_bar.dart';
@@ -10,8 +11,13 @@ import 'widgets/order_tag.dart';
 /// Layar daftar pesanan satu event (tab "Pesanan" di mockup v1):
 /// cari, filter status, dan kartu-kartu label pesanan.
 class OrderListScreen extends StatefulWidget {
-  const OrderListScreen({super.key, required this.event});
+  const OrderListScreen({
+    super.key,
+    required this.repository,
+    required this.event,
+  });
 
+  final JastipRepository repository;
   final JastipEvent event;
 
   @override
@@ -22,10 +28,10 @@ class _OrderListScreenState extends State<OrderListScreen> {
   OrderStatus? _filter;
   String _query = '';
 
-  List<Order> get _rows {
+  List<Order> _rows(List<Order> all) {
     final q = _query.trim().toLowerCase();
     return [
-      for (final o in widget.event.orders)
+      for (final o in all)
         if ((_filter == null || o.status == _filter) &&
             (q.isEmpty ||
                 [
@@ -41,7 +47,15 @@ class _OrderListScreenState extends State<OrderListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final rows = _rows;
+    return ListenableBuilder(
+      listenable: widget.repository,
+      builder: (context, _) =>
+          _buildBody(context, widget.repository.ordersOf(widget.event.id)),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, List<Order> orders) {
+    final rows = _rows(orders);
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
@@ -49,6 +63,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
         children: [
           OrderHeader(
             event: widget.event,
+            orders: orders,
             filter: _filter,
             onFilter: (s) => setState(() => _filter = s),
             onQuery: (q) => setState(() => _query = q),
@@ -56,7 +71,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
           Expanded(
             child: Stack(
               children: [
-                if (widget.event.orders.isEmpty)
+                if (orders.isEmpty)
                   const _Empty(
                     'Belum ada titipan',
                     'Ketuk tombol oranye untuk mencatat pesanan pertama di event ini.',

@@ -37,7 +37,8 @@ enum OrderStatus {
 
 class Order {
   const Order({
-    required this.id,
+    this.id = 0,
+    this.eventId = '',
     required this.name,
     required this.brand,
     required this.size,
@@ -45,12 +46,15 @@ class Order {
     this.price = 0,
     this.fee = 0,
     required this.customer,
-    required this.status,
+    this.wa = '',
+    this.status = OrderStatus.baru,
     this.paid = false,
     this.refunded = false,
   });
 
+  /// 0 = belum disimpan (id dibuat database).
   final int id;
+  final String eventId;
   final String name;
   final String brand;
   final String size;
@@ -58,6 +62,9 @@ class Order {
   final int price;
   final int fee;
   final String customer;
+
+  /// Nomor WhatsApp pelanggan (format bebas, mis. 0812...).
+  final String wa;
   final OrderStatus status;
 
   /// Pelanggan sudah bayar (lunas).
@@ -74,31 +81,83 @@ class Order {
   bool get showUnpaid =>
       !paid && status != OrderStatus.batal && status != OrderStatus.kosong;
 
-  Order copyWith({OrderStatus? status}) => Order(
-    id: id,
-    name: name,
-    brand: brand,
-    size: size,
-    variant: variant,
-    price: price,
-    fee: fee,
-    customer: customer,
+  /// Harga dan fee wajib terisi sebelum status Dibeli (aturan mockup).
+  bool get needsPrice => price <= 0;
+
+  Order copyWith({
+    int? id,
+    String? eventId,
+    String? name,
+    String? brand,
+    String? size,
+    String? variant,
+    int? price,
+    int? fee,
+    String? customer,
+    String? wa,
+    OrderStatus? status,
+    bool? paid,
+    bool? refunded,
+  }) => Order(
+    id: id ?? this.id,
+    eventId: eventId ?? this.eventId,
+    name: name ?? this.name,
+    brand: brand ?? this.brand,
+    size: size ?? this.size,
+    variant: variant ?? this.variant,
+    price: price ?? this.price,
+    fee: fee ?? this.fee,
+    customer: customer ?? this.customer,
+    wa: wa ?? this.wa,
     status: status ?? this.status,
-    paid: paid,
-    refunded: refunded,
+    paid: paid ?? this.paid,
+    refunded: refunded ?? this.refunded,
   );
 }
 
+const _mon = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+];
+
 class JastipEvent {
   const JastipEvent({
+    required this.id,
     required this.name,
-    required this.dateRange,
-    required this.orders,
+    this.organizer = '',
+    required this.start,
+    this.endDate,
+    this.venue = '',
+    this.instagram = '',
   });
 
+  final String id;
   final String name;
+  final String organizer;
+  final DateTime start;
 
-  /// Teks tanggal siap tampil, mis. "27–29 Nov".
-  final String dateRange;
-  final List<Order> orders;
+  /// Tanggal selesai; kosong berarti sehari.
+  final DateTime? endDate;
+  final String venue;
+  final String instagram;
+
+  DateTime get end => endDate ?? start;
+
+  /// Teks tanggal seperti `range()` di mockup: "27–29 Nov", "30 Nov – 2 Des".
+  String get dateRange {
+    final a = start, b = end;
+    if (a == b) return '${a.day} ${_mon[a.month - 1]}';
+    if (a.month == b.month) return '${a.day}–${b.day} ${_mon[a.month - 1]}';
+    return '${a.day} ${_mon[a.month - 1]} – ${b.day} ${_mon[b.month - 1]}';
+  }
 }

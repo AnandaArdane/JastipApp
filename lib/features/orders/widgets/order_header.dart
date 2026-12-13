@@ -12,6 +12,7 @@ class OrderHeader extends StatefulWidget {
   const OrderHeader({
     super.key,
     required this.event,
+    required this.orders,
     required this.filter,
     required this.onFilter,
     required this.onQuery,
@@ -19,6 +20,7 @@ class OrderHeader extends StatefulWidget {
   });
 
   final JastipEvent event;
+  final List<Order> orders;
   final OrderStatus? filter;
   final ValueChanged<OrderStatus?> onFilter;
   final ValueChanged<String> onQuery;
@@ -33,7 +35,7 @@ class _OrderHeaderState extends State<OrderHeader> {
 
   @override
   Widget build(BuildContext context) {
-    final orders = widget.event.orders;
+    final orders = widget.orders;
     final bought = orders.where((o) => o.status == OrderStatus.dibeli);
     final live = orders.where(
       (o) => o.status != OrderStatus.kosong && o.status != OrderStatus.batal,

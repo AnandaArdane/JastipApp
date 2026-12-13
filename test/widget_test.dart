@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:jastip_app/app/app.dart';
 
+import 'test_app.dart';
 import 'test_fonts.dart';
 
 void main() {
@@ -12,7 +13,7 @@ void main() {
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const JastipApp());
+    await tester.pumpWidget(JastipApp(repository: await sampleRepository()));
     await tester.pump();
 
     expect(find.text('Bazaar Raya Collections'), findsOneWidget);
