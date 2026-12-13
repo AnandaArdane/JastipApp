@@ -20,6 +20,7 @@ class OrderDetailSheet extends StatelessWidget {
     required this.onChatWa,
     required this.onFillPrice,
     required this.onDelete,
+    required this.onEdit,
     required this.onClose,
   });
 
@@ -32,6 +33,7 @@ class OrderDetailSheet extends StatelessWidget {
   final VoidCallback onChatWa;
   final VoidCallback onFillPrice;
   final VoidCallback onDelete;
+  final VoidCallback onEdit;
   final VoidCallback onClose;
 
   String get _priceLine => order.price > 0
@@ -180,6 +182,22 @@ class OrderDetailSheet extends StatelessWidget {
                   size: 18,
                   color: AppColors.danger,
                   strokeWidth: 2.2,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpace.x4),
+            Expanded(
+              child: PressScale(
+                onTap: onEdit,
+                child: Container(
+                  height: AppSize.buttonSecondary,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: AppColors.tag,
+                    border: Border.all(color: AppColors.line),
+                    borderRadius: BorderRadius.circular(AppRadius.box),
+                  ),
+                  child: Text('Edit', style: ui(15, weight: FontWeight.w800)),
                 ),
               ),
             ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../data/contacts_source.dart';
 import '../../data/jastip_repository.dart';
 import '../../theme/tokens.dart';
 import '../../theme/typography.dart';
@@ -9,6 +10,7 @@ import '../../widgets/app_toast.dart';
 import '../../widgets/main_tab_bar.dart';
 import 'format.dart';
 import 'order.dart';
+import 'order_form_screen.dart';
 import 'widgets/order_card.dart';
 import 'widgets/order_detail_sheet.dart';
 import 'widgets/order_header.dart';
@@ -22,11 +24,15 @@ class OrderListScreen extends StatefulWidget {
     super.key,
     required this.repository,
     required this.event,
+    this.contacts = const DeviceContactsSource(),
     this.launcher = launchUrl,
   });
 
   final JastipRepository repository;
   final JastipEvent event;
+
+  /// Sumber kontak HP untuk memilih pelanggan.
+  final ContactsSource contacts;
 
   /// Pembuka tautan (WhatsApp). Bisa diganti di test.
   final Future<bool> Function(Uri uri, {LaunchMode mode}) launcher;
@@ -107,6 +113,25 @@ class _OrderListScreenState extends State<OrderListScreen> {
     if (!ok) _toast.show('WhatsApp tidak bisa dibuka');
   }
 
+  Future<void> _openForm([Order? o]) async {
+    if (o != null) _close();
+    final saved = await Navigator.of(context).push<Order>(
+      MaterialPageRoute(
+        builder: (_) => OrderFormScreen(
+          repository: _repo,
+          event: widget.event,
+          contacts: widget.contacts,
+          order: o,
+        ),
+      ),
+    );
+    if (saved != null && mounted) {
+      _toast.show(
+        o == null ? 'Titipan ${saved.name} disimpan' : 'Perubahan disimpan',
+      );
+    }
+  }
+
   Future<void> _delete(Order o) async {
     await _repo.deleteOrder(o.id);
     _close();
@@ -171,11 +196,11 @@ class _OrderListScreenState extends State<OrderListScreen> {
                     ),
                   ],
                 ),
-                const Positioned(
+                Positioned(
                   left: 0,
                   right: 0,
                   bottom: 0,
-                  child: MainTabBar(current: MainTab.orders),
+                  child: MainTabBar(current: MainTab.orders, onAdd: _openForm),
                 ),
                 AppSheet(
                   open: open,
@@ -202,6 +227,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
                           onFillPrice: () =>
                               setState(() => _sheet = _Sheet.price),
                           onDelete: () => _delete(selected),
+                          onEdit: () => _openForm(selected),
                           onClose: _close,
                         ),
                 ),

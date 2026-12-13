@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/tokens.dart';
 import '../../../theme/typography.dart';
+import '../../../widgets/dashed_border.dart';
 import '../../../widgets/press_scale.dart';
 import '../../../widgets/svg_icon.dart';
 import '../format.dart';
@@ -179,7 +180,7 @@ class _PriceSheetState extends State<PriceSheet> {
           ],
         ),
         const SizedBox(height: 14),
-        _Dashed(
+        DashedBorder(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
@@ -340,38 +341,4 @@ class _MoneyField extends StatelessWidget {
       ],
     );
   }
-}
-
-/// Kotak dengan garis putus-putus 1,5 (calc "Tagihan ke pelanggan").
-class _Dashed extends StatelessWidget {
-  const _Dashed({required this.child});
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) =>
-      CustomPaint(painter: _DashedBorder(), child: child);
-}
-
-class _DashedBorder extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()
-      ..color = AppColors.ink
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    final r = RRect.fromRectAndRadius(
-      (Offset.zero & size).deflate(.75),
-      const Radius.circular(AppRadius.input),
-    );
-    for (final m in (Path()..addRRect(r)).computeMetrics()) {
-      var d = 0.0;
-      while (d < m.length) {
-        canvas.drawPath(m.extractPath(d, (d + 4.5).clamp(0, m.length)), p);
-        d += 7.5;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedBorder old) => false;
 }
