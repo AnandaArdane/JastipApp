@@ -15,12 +15,18 @@ class ShopHeader extends StatelessWidget {
     required this.total,
     required this.done,
     required this.onBack,
+    this.waiting = 0,
+    this.onPayment,
   });
 
   final JastipEvent event;
   final int total;
   final int done;
   final VoidCallback onBack;
+
+  /// Jumlah barang menunggu transfer (untuk pil Pembayaran).
+  final int waiting;
+  final VoidCallback? onPayment;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +67,29 @@ class ShopHeader extends StatelessWidget {
                   ),
                 ),
               ),
+              if (onPayment != null)
+                PressScale(
+                  onTap: onPayment,
+                  child: Container(
+                    height: 36,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF3A3731),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Center(
+                      widthFactor: 1,
+                      child: Text(
+                        waiting > 0 ? 'Pembayaran · $waiting' : 'Pembayaran',
+                        style: ui(
+                          12.5,
+                          weight: FontWeight.w800,
+                          color: const Color(0xFFFFFFFF),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 6),
@@ -110,6 +139,7 @@ class BrandGroup extends StatelessWidget {
     required this.onKosong,
     required this.onBought,
     required this.onRedo,
+    this.onSendInfo,
   });
 
   final String brand;
@@ -118,6 +148,7 @@ class BrandGroup extends StatelessWidget {
   final ValueChanged<Order> onKosong;
   final ValueChanged<Order> onBought;
   final ValueChanged<Order> onRedo;
+  final ValueChanged<Order>? onSendInfo;
 
   @override
   Widget build(BuildContext context) {
@@ -162,6 +193,7 @@ class BrandGroup extends StatelessWidget {
             onKosong: () => onKosong(o),
             onBought: () => onBought(o),
             onRedo: () => onRedo(o),
+            onSendInfo: onSendInfo == null ? null : () => onSendInfo!(o),
           ),
           const SizedBox(height: AppSpace.x4),
         ],
@@ -178,6 +210,7 @@ class ShopCard extends StatelessWidget {
     required this.onKosong,
     required this.onBought,
     required this.onRedo,
+    this.onSendInfo,
   });
 
   final Order order;
@@ -185,6 +218,7 @@ class ShopCard extends StatelessWidget {
   final VoidCallback onKosong;
   final VoidCallback onBought;
   final VoidCallback onRedo;
+  final VoidCallback? onSendInfo;
 
   @override
   Widget build(BuildContext context) {
@@ -265,6 +299,18 @@ class ShopCard extends StatelessWidget {
                 ),
               ],
             ),
+          if (o.status == OrderStatus.tersedia && onSendInfo != null) ...[
+            const SizedBox(height: AppSpace.x4),
+            _Action(
+              label: o.paid
+                  ? 'Sudah transfer · kirim ulang info'
+                  : o.infoSentAt == null
+                  ? 'Kirim info harga dan transfer'
+                  : 'Menunggu transfer · kirim ulang',
+              onTap: onSendInfo!,
+              quiet: true,
+            ),
+          ],
         ],
       ),
     );

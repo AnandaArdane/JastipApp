@@ -21,12 +21,34 @@ class SqliteStore implements JastipStore {
     await db.execute('CREATE INDEX costs_event ON event_costs(event_id)');
   }
 
+  static Future<void> _createPayment(Database db) async {
+    await db.execute('''
+      CREATE TABLE accounts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        bank TEXT NOT NULL,
+        number TEXT NOT NULL,
+        holder TEXT NOT NULL,
+        is_default INTEGER NOT NULL DEFAULT 0
+      )''');
+    await db.execute('''
+      CREATE TABLE settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      )''');
+  }
+
   static Future<SqliteStore> open() async {
     final db = await openDatabase(
       p.join(await getDatabasesPath(), 'jastip.db'),
-      version: 2,
+      version: 3,
       onUpgrade: (db, from, _) async {
         if (from < 2) await _createCosts(db);
+        if (from < 3) {
+          await db.execute(
+            'ALTER TABLE orders ADD COLUMN info_sent_at INTEGER',
+          );
+          await _createPayment(db);
+        }
       },
       onCreate: (db, _) async {
         await db.execute('''
@@ -53,10 +75,12 @@ class SqliteStore implements JastipStore {
             wa TEXT NOT NULL DEFAULT '',
             status TEXT NOT NULL,
             paid INTEGER NOT NULL DEFAULT 0,
-            refunded INTEGER NOT NULL DEFAULT 0
+            refunded INTEGER NOT NULL DEFAULT 0,
+            info_sent_at INTEGER
           )''');
         await db.execute('CREATE INDEX orders_event ON orders(event_id)');
         await _createCosts(db);
+        await _createPayment(db);
       },
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
     );
@@ -99,6 +123,9 @@ class SqliteStore implements JastipStore {
           status: OrderStatus.values.byName(r['status'] as String),
           paid: (r['paid'] as int) == 1,
           refunded: (r['refunded'] as int) == 1,
+          infoSentAt: r['info_sent_at'] == null
+              ? null
+              : DateTime.fromMillisecondsSinceEpoch(r['info_sent_at'] as int),
         ),
     ];
   }
@@ -116,6 +143,7 @@ class SqliteStore implements JastipStore {
     'status': o.status.name,
     'paid': o.paid ? 1 : 0,
     'refunded': o.refunded ? 1 : 0,
+    'info_sent_at': o.infoSentAt?.millisecondsSinceEpoch,
   };
 
   @override
@@ -177,4 +205,52 @@ class SqliteStore implements JastipStore {
   @override
   Future<void> deleteCost(int id) =>
       _db.delete('event_costs', where: 'id = ?', whereArgs: [id]);
+
+  @override
+  Future<List<BankAccount>> loadAccounts() async {
+    final rows = await _db.query('accounts', orderBy: 'id');
+    return [
+      for (final r in rows)
+        BankAccount(
+          id: r['id'] as int,
+          bank: r['bank'] as String,
+          number: r['number'] as String,
+          holder: r['holder'] as String,
+          isDefault: (r['is_default'] as int) == 1,
+        ),
+    ];
+  }
+
+  @override
+  Future<int> saveAccount(BankAccount a) async {
+    final row = {
+      'bank': a.bank,
+      'number': a.number,
+      'holder': a.holder,
+      'is_default': a.isDefault ? 1 : 0,
+    };
+    if (a.id == 0) return _db.insert('accounts', row);
+    await _db.update('accounts', row, where: 'id = ?', whereArgs: [a.id]);
+    return a.id;
+  }
+
+  @override
+  Future<void> deleteAccount(int id) =>
+      _db.delete('accounts', where: 'id = ?', whereArgs: [id]);
+
+  @override
+  Future<String?> loadSetting(String key) async {
+    final rows = await _db.query(
+      'settings',
+      where: 'key = ?',
+      whereArgs: [key],
+    );
+    return rows.isEmpty ? null : rows.first['value'] as String;
+  }
+
+  @override
+  Future<void> saveSetting(String key, String value) => _db.insert('settings', {
+    'key': key,
+    'value': value,
+  }, conflictAlgorithm: ConflictAlgorithm.replace);
 }

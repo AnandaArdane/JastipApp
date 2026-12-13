@@ -37,6 +37,7 @@ class Order {
     this.status = OrderStatus.baru,
     this.paid = false,
     this.refunded = false,
+    this.infoSentAt,
   });
 
   /// 0 = belum disimpan (id dibuat database).
@@ -57,6 +58,19 @@ class Order {
   /// Pelanggan sudah bayar (lunas).
   final bool paid;
   final bool refunded;
+
+  /// Kapan info harga dan rekening terakhir dikirim ke pelanggan (null = belum).
+  final DateTime? infoSentAt;
+
+  /// Barang Ada, info sudah dikirim, pelanggan belum transfer.
+  bool get awaitingPayment =>
+      status == OrderStatus.tersedia && infoSentAt != null && !paid;
+
+  /// Barang Ada tapi pelanggan belum dikabari harga dan rekening.
+  bool get infoUnsent => status == OrderStatus.tersedia && infoSentAt == null;
+
+  /// Barang Ada dan pelanggan sudah transfer (tinggal dibeli).
+  bool get paidWaiting => status == OrderStatus.tersedia && paid;
 
   /// Barang kosong/batal tapi pelanggan sudah bayar dan belum direfund.
   bool get needsRefund =>
@@ -86,6 +100,7 @@ class Order {
     OrderStatus? status,
     bool? paid,
     bool? refunded,
+    DateTime? infoSentAt,
   }) => Order(
     id: id ?? this.id,
     eventId: eventId ?? this.eventId,
@@ -100,6 +115,7 @@ class Order {
     status: status ?? this.status,
     paid: paid ?? this.paid,
     refunded: refunded ?? this.refunded,
+    infoSentAt: infoSentAt ?? this.infoSentAt,
   );
 }
 
@@ -117,6 +133,9 @@ const _mon = [
   'Nov',
   'Des',
 ];
+
+/// Nama bulan tiga huruf (1 = Jan).
+String monthShort(int month) => _mon[month - 1];
 
 /// Posisi bazaar terhadap hari ini.
 enum EventPhase { live, upcoming, done }
@@ -205,5 +224,38 @@ class EventCost {
     eventId: eventId,
     label: label,
     amount: amount,
+  );
+}
+
+/// Rekening bank atau e-wallet untuk menerima transfer pelanggan.
+class BankAccount {
+  const BankAccount({
+    this.id = 0,
+    required this.bank,
+    required this.number,
+    required this.holder,
+    this.isDefault = false,
+  });
+
+  final int id;
+
+  /// Nama bank atau e-wallet, diketik bebas.
+  final String bank;
+  final String number;
+  final String holder;
+  final bool isDefault;
+
+  /// Tiga huruf kapital untuk lencana ("BCA", "GOP").
+  String get badge {
+    final t = bank.trim();
+    return (t.length <= 3 ? t : t.substring(0, 3)).toUpperCase();
+  }
+
+  BankAccount copyWith({int? id, bool? isDefault}) => BankAccount(
+    id: id ?? this.id,
+    bank: bank,
+    number: number,
+    holder: holder,
+    isDefault: isDefault ?? this.isDefault,
   );
 }

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:url_launcher/url_launcher.dart';
+
 import '../../data/contacts_source.dart';
 import '../../data/jastip_repository.dart';
 import '../../theme/tokens.dart';
@@ -22,10 +24,12 @@ class EventListScreen extends StatefulWidget {
     required this.repository,
     this.contacts = const DeviceContactsSource(),
     this.now = DateTime.now,
+    this.launcher = launchUrl,
   });
 
   final JastipRepository repository;
   final ContactsSource contacts;
+  final Future<bool> Function(Uri uri, {LaunchMode mode}) launcher;
 
   /// Penyedia waktu sekarang; diganti di test.
   final DateTime Function() now;
@@ -55,6 +59,7 @@ class _EventListScreenState extends State<EventListScreen> {
           repository: _repo,
           event: e,
           contacts: widget.contacts,
+          launcher: widget.launcher,
         ),
       ),
     );

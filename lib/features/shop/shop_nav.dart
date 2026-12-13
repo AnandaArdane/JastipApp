@@ -7,6 +7,8 @@ import '../../widgets/main_tab_bar.dart';
 import '../orders/order.dart';
 import '../orders/order_form_screen.dart';
 import '../orders/order_list_screen.dart';
+import '../payment/payment_screen.dart';
+import '../payment/send_info_screen.dart';
 import '../report/report_screen.dart';
 import 'shop_screen.dart';
 
@@ -69,4 +71,61 @@ Future<void> openNewOrder(
     ),
   );
   if (saved != null) onSaved(saved);
+}
+
+/// Buka layar kirim info harga dan transfer (papan C1). Setelah terkirim,
+/// "Lihat menunggu transfer" membuka layar Pembayaran menggantikan layar ini.
+Future<void> openSendInfo(
+  BuildContext context, {
+  required JastipRepository repository,
+  required int orderId,
+  required JastipEvent event,
+  required ContactsSource contacts,
+  required Future<bool> Function(Uri uri, {LaunchMode mode}) launcher,
+  bool replaceWithPayment = true,
+}) {
+  return Navigator.of(context).push<void>(
+    MaterialPageRoute(
+      builder: (routeContext) => SendInfoScreen(
+        repository: repository,
+        orderId: orderId,
+        launcher: launcher,
+        onSeeWaiting: () {
+          final next = MaterialPageRoute<void>(
+            builder: (_) => PaymentScreen(
+              repository: repository,
+              event: event,
+              contacts: contacts,
+              launcher: launcher,
+            ),
+          );
+          if (replaceWithPayment) {
+            Navigator.of(routeContext).pushReplacement(next);
+          } else {
+            Navigator.of(routeContext).maybePop();
+          }
+        },
+      ),
+    ),
+  );
+}
+
+/// Buka layar Pembayaran (papan C3) untuk satu bazaar.
+Future<void> openPayment(
+  BuildContext context, {
+  required JastipRepository repository,
+  required JastipEvent event,
+  required ContactsSource contacts,
+  required Future<bool> Function(Uri uri, {LaunchMode mode}) launcher,
+}) {
+  return Navigator.of(context).push<void>(
+    MaterialPageRoute(
+      builder: (_) => PaymentScreen(
+        repository: repository,
+        event: event,
+        contacts: contacts,
+        launcher: launcher,
+      ),
+    ),
+  );
 }

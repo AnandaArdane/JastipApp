@@ -126,7 +126,7 @@ class _PriceSheetState extends State<PriceSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: _MoneyField(
+              child: MoneyField(
                 label: 'Harga barang',
                 controller: _price,
                 error: _tried && p <= 0 ? 'Isi harganya dulu' : null,
@@ -135,7 +135,7 @@ class _PriceSheetState extends State<PriceSheet> {
             ),
             const SizedBox(width: AppSpace.x5),
             Expanded(
-              child: _MoneyField(
+              child: MoneyField(
                 label: 'Fee jastip',
                 controller: _fee,
                 error: _tried && f <= 0 ? 'Isi fee-nya dulu' : null,
@@ -259,8 +259,9 @@ class _PriceSheetState extends State<PriceSheet> {
   }
 }
 
-class _MoneyField extends StatelessWidget {
-  const _MoneyField({
+class MoneyField extends StatelessWidget {
+  const MoneyField({
+    super.key,
     required this.label,
     required this.controller,
     required this.onChanged,
