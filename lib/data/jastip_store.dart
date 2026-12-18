@@ -83,9 +83,9 @@ abstract class RowStore implements JastipStore {
   }
 
   @override
-  Future<List<JastipEvent>> loadEvents() async => [
-    for (final r in await _live('events')) eventFromRow(r),
-  ]..sort((a, b) => b.start.compareTo(a.start));
+  Future<List<JastipEvent>> loadEvents() async =>
+      [for (final r in await _live('events')) eventFromRow(r)]
+        ..sort((a, b) => b.start.compareTo(a.start));
 
   @override
   Future<List<Customer>> loadCustomers() async => [
@@ -124,8 +124,7 @@ abstract class RowStore implements JastipStore {
   ];
 
   @override
-  Future<void> saveCost(EventCost cost) =>
-      _put('event_costs', costToRow(cost));
+  Future<void> saveCost(EventCost cost) => _put('event_costs', costToRow(cost));
 
   @override
   Future<void> deleteCost(String id) =>
@@ -152,11 +151,8 @@ abstract class RowStore implements JastipStore {
   }
 
   @override
-  Future<void> saveSetting(String key, String value) => writeRow('settings', {
-    'key': key,
-    'value': value,
-    'updated_at': now(),
-  });
+  Future<void> saveSetting(String key, String value) =>
+      writeRow('settings', {'key': key, 'value': value, 'updated_at': now()});
 
   @override
   Future<TableRows> dumpAll() async => {

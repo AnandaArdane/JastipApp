@@ -306,11 +306,15 @@ class Customer {
   /// Nomor seperti yang diketik atau diambil dari kontak.
   final String waRaw;
 
-  Customer copyWith({String? id, String? name, String? waNorm, String? waRaw}) =>
-      Customer(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        waNorm: waNorm ?? this.waNorm,
-        waRaw: waRaw ?? this.waRaw,
-      );
+  Customer copyWith({
+    String? id,
+    String? name,
+    String? waNorm,
+    String? waRaw,
+  }) => Customer(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    waNorm: waNorm ?? this.waNorm,
+    waRaw: waRaw ?? this.waRaw,
+  );
 }

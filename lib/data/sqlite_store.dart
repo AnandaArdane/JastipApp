@@ -4,10 +4,6 @@ import 'package:sqflite/sqflite.dart';
 import 'codec.dart';
 import 'jastip_store.dart';
 
-/// Versi skema database. Naik setiap ada perubahan tabel (tambah migrasi di
-/// [SqliteStore.migrate]).
-const schemaVersion = 5;
-
 /// Penyimpanan SQLite lokal (sama di Android dan iOS).
 class SqliteStore extends RowStore {
   SqliteStore._(this._db, {super.now});
@@ -130,8 +126,7 @@ CREATE TABLE settings (
   Future<void> close() => _db.close();
 
   @override
-  Future<List<Map<String, Object?>>> readRows(String table) =>
-      _db.query(table);
+  Future<List<Map<String, Object?>>> readRows(String table) => _db.query(table);
 
   @override
   Future<void> writeRow(String table, Map<String, Object?> row) {

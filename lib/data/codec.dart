@@ -1,5 +1,9 @@
 import '../features/orders/order.dart';
 
+/// Versi skema database dan format file cadangan. Naik setiap ada perubahan
+/// tabel (tambah migrasi di `SqliteStore.migrate`).
+const schemaVersion = 5;
+
 /// Nama tabel dan kolom kunci. Urutan = urutan aman untuk menulis (induk dulu).
 const tableNames = [
   'events',
