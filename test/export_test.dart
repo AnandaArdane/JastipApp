@@ -20,7 +20,12 @@ Future<JastipRepository> _repo() async {
       ],
       costs: const [
         EventCost(id: 'k1', eventId: 'e1', label: 'Tiket', amount: 50000),
-        EventCost(id: 'k2', eventId: 'e1', label: '=Parkir, "VIP"', amount: 20000),
+        EventCost(
+          id: 'k2',
+          eventId: 'e1',
+          label: '=Parkir, "VIP"',
+          amount: 20000,
+        ),
       ],
     ),
   );
@@ -74,22 +79,28 @@ void main() {
     final rows = book['Titipan'].rows;
     expect(rows, hasLength(11));
     expect(rows.first.first?.value.toString(), 'Bazaar');
-    final priceCol = [for (final c in rows.first) c?.value.toString()].indexOf('Harga');
+    final priceCol = [for (final c in rows.first) c?.value.toString()]
+        .indexOf('Harga');
     expect(rows[1][priceCol]?.value, isA<IntCellValue>());
     expect((rows[1][priceCol]!.value as IntCellValue).value, 589000);
   });
 
-  test('csv zip: satu file per sheet, BOM, kutip, dan rumus dinetralkan', () async {
-    final repo = await _repo();
-    final zip = ZipDecoder().decodeBytes(ReportSheets.fromRepository(repo).toCsvZip());
-    expect(zip.files.map((f) => f.name), contains('Titipan.csv'));
-    final biaya = zip.files.firstWhere((f) => f.name == 'Biaya.csv');
-    final bytes = biaya.content as List<int>;
-    expect(bytes.take(3), [0xEF, 0xBB, 0xBF]);
-    final text = utf8.decode(bytes.skip(3).toList());
-    expect(text, contains('"\'=Parkir, ""VIP"""'));
-    expect(text.split('\r\n').first, 'Bazaar,Biaya,Jumlah');
-  });
+  test(
+    'csv zip: satu file per sheet, BOM, kutip, dan rumus dinetralkan',
+    () async {
+      final repo = await _repo();
+      final zip = ZipDecoder().decodeBytes(
+        ReportSheets.fromRepository(repo).toCsvZip(),
+      );
+      expect(zip.files.map((f) => f.name), contains('Titipan.csv'));
+      final biaya = zip.files.firstWhere((f) => f.name == 'Biaya.csv');
+      final bytes = biaya.content as List<int>;
+      expect(bytes.take(3), [0xEF, 0xBB, 0xBF]);
+      final text = utf8.decode(bytes.skip(3).toList());
+      expect(text, contains('"\'=Parkir, ""VIP"""'));
+      expect(text.split('\r\n').first, 'Bazaar,Biaya,Jumlah');
+    },
+  );
 }
 
 /// Angka laporan dihitung dengan cara yang sama seperti layar Laporan.
