@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../data/backup_platform.dart';
 import '../../data/contacts_source.dart';
+import '../../data/uid.dart';
 import '../../data/jastip_repository.dart';
 import '../../theme/tokens.dart';
 import '../../theme/typography.dart';
@@ -10,6 +12,8 @@ import '../../widgets/app_sheet.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/press_scale.dart';
 import '../../widgets/svg_icon.dart';
+import '../backup/backup_screen.dart';
+import '../backup/restore_screen.dart';
 import '../orders/format.dart';
 import '../orders/order.dart';
 import '../orders/order_list_screen.dart';
@@ -25,10 +29,14 @@ class EventListScreen extends StatefulWidget {
     this.contacts = const DeviceContactsSource(),
     this.now = DateTime.now,
     this.launcher = launchUrl,
+    this.backupPlatform = const DeviceBackupPlatform(),
   });
 
   final JastipRepository repository;
   final ContactsSource contacts;
+
+  /// Folder, bagikan file, dan pemilih file untuk cadangan (diganti di test).
+  final BackupPlatform backupPlatform;
   final Future<bool> Function(Uri uri, {LaunchMode mode}) launcher;
 
   /// Penyedia waktu sekarang; diganti di test.
@@ -42,8 +50,51 @@ class _EventListScreenState extends State<EventListScreen> {
   final _toast = ToastController();
   final _search = TextEditingController();
   bool _sheetOpen = false;
+  DateTime? _lastBackup;
 
   JastipRepository get _repo => widget.repository;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLastBackup();
+  }
+
+  Future<void> _loadLastBackup() async {
+    final ms = int.tryParse(
+      await _repo.store.loadSetting('last_export_at') ?? '',
+    );
+    if (!mounted) return;
+    setState(
+      () => _lastBackup = ms == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(ms),
+    );
+  }
+
+  /// Titik kuning di gear: ada data tapi belum dicadangkan lebih dari 14 hari.
+  bool _backupDue(DateTime today) =>
+      _repo.allOrders.isNotEmpty &&
+      (_lastBackup == null || today.difference(_lastBackup!).inDays > 14);
+
+  void _openBackup() => Navigator.of(context)
+      .push(
+        MaterialPageRoute<void>(
+          builder: (_) => BackupScreen(
+            repository: _repo,
+            platform: widget.backupPlatform,
+            now: widget.now,
+          ),
+        ),
+      )
+      .then((_) => _loadLastBackup());
+
+  void _openRestore() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) =>
+          RestoreScreen(repository: _repo, platform: widget.backupPlatform),
+    ),
+  );
 
   @override
   void dispose() {
@@ -72,7 +123,7 @@ class _EventListScreenState extends State<EventListScreen> {
     DateTime end,
   ) async {
     final e = JastipEvent(
-      id: 'e${DateTime.now().microsecondsSinceEpoch}',
+      id: newUid(),
       name: name,
       organizer: organizer,
       start: start,
@@ -158,6 +209,45 @@ class _EventListScreenState extends State<EventListScreen> {
                                     ),
                                   ],
                                 ),
+                                const SizedBox(width: 6),
+                                PressScale(
+                                  onTap: _openBackup,
+                                  semanticLabel: 'Cadangan data',
+                                  child: SizedBox(
+                                    width: 44,
+                                    height: 44,
+                                    child: Stack(
+                                      alignment: Alignment.center,
+                                      children: [
+                                        const SvgIcon(
+                                          Icons24.settings,
+                                          size: 24,
+                                          color: AppColors.ink,
+                                        ),
+                                        if (_backupDue(today))
+                                          Positioned(
+                                            right: 6,
+                                            top: 6,
+                                            child: Container(
+                                              key: const ValueKey(
+                                                'backup-reminder',
+                                              ),
+                                              width: 10,
+                                              height: 10,
+                                              decoration: BoxDecoration(
+                                                color: AppColors.kosong,
+                                                shape: BoxShape.circle,
+                                                border: Border.all(
+                                                  color: AppColors.surface,
+                                                  width: 2,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
                               ],
                             ),
                             const SizedBox(height: 14),
@@ -168,8 +258,9 @@ class _EventListScreenState extends State<EventListScreen> {
                     ),
                     Expanded(
                       child: all.isEmpty
-                          ? const _Empty(
+                          ? _Empty(
                               'Belum ada bazaar. Ketuk "Bazaar baru" untuk mulai mencatat titipan.',
+                              action: _RestoreButton(onTap: _openRestore),
                             )
                           : shown.isEmpty
                           ? const _Empty('Tidak ada bazaar yang cocok.')
@@ -341,19 +432,50 @@ class _SearchBox extends StatelessWidget {
   }
 }
 
+class _RestoreButton extends StatelessWidget {
+  const _RestoreButton({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => PressScale(
+    onTap: onTap,
+    semanticLabel: 'Pulihkan dari cadangan',
+    child: Container(
+      height: AppSize.buttonSecondary,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        border: Border.all(color: AppColors.ink, width: 1.5),
+        borderRadius: BorderRadius.circular(AppRadius.button),
+      ),
+      child: Text(
+        'Pulihkan dari cadangan',
+        style: ui(16, weight: FontWeight.w800),
+      ),
+    ),
+  );
+}
+
 class _Empty extends StatelessWidget {
-  const _Empty(this.text);
+  const _Empty(this.text, {this.action});
   final String text;
+
+  /// Tombol di bawah teks (mis. Pulihkan dari cadangan).
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) => Align(
     alignment: Alignment.topCenter,
     child: Padding(
       padding: const EdgeInsets.fromLTRB(36, 40, 36, 0),
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: ui(14, color: AppColors.ink2, height: 1.5),
+      child: Column(
+        children: [
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: ui(14, color: AppColors.ink2, height: 1.5),
+          ),
+          if (action != null) ...[const SizedBox(height: 20), action!],
+        ],
       ),
     ),
   );

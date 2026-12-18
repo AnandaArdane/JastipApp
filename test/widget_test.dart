@@ -86,12 +86,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Barang ada di booth'));
     await tester.pumpAndSettle();
-    expect(repo.orderById(3)!.status, OrderStatus.tersedia);
+    expect(repo.orderById('3')!.status, OrderStatus.tersedia);
     expect(find.text('Gamis Umroh Syari: Ada'), findsOneWidget);
 
     await tester.tap(find.text('Urungkan'));
     await tester.pumpAndSettle();
-    expect(repo.orderById(3)!.status, OrderStatus.baru);
+    expect(repo.orderById('3')!.status, OrderStatus.baru);
   });
 
   testWidgets('Dibeli tanpa harga membuka Isi harga dulu dengan validasi', (
@@ -100,7 +100,7 @@ void main() {
     await _phone(tester);
     final repo = await sampleRepository();
     // Dibeli hanya sah setelah transfer.
-    await repo.saveOrder(repo.orderById(3)!.copyWith(paid: true));
+    await repo.saveOrder(repo.orderById('3')!.copyWith(paid: true));
     await _pumpList(tester, repo);
 
     await tester.tap(find.text('Gamis Umroh Syari'));
@@ -109,14 +109,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Isi harga dulu'), findsOneWidget);
-    expect(repo.orderById(3)!.status, OrderStatus.baru);
+    expect(repo.orderById('3')!.status, OrderStatus.baru);
 
     // Kosong: ditolak dengan pesan per kolom.
     await tester.tap(find.text('Tandai Dibeli'));
     await tester.pump();
     expect(find.text('Isi harganya dulu'), findsOneWidget);
     expect(find.text('Isi fee-nya dulu'), findsOneWidget);
-    expect(repo.orderById(3)!.status, OrderStatus.baru);
+    expect(repo.orderById('3')!.status, OrderStatus.baru);
 
     // Harga saja belum cukup.
     await tester.enterText(find.byType(TextField).first, '425000');
@@ -132,7 +132,7 @@ void main() {
     await tester.tap(find.text('Tandai Dibeli'));
     await tester.pumpAndSettle();
 
-    final o = repo.orderById(3)!;
+    final o = repo.orderById('3')!;
     expect(o.status, OrderStatus.dibeli);
     expect(o.price, 425000);
     expect(o.fee, 30000);
@@ -153,9 +153,9 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel('Hapus titipan'));
     await tester.pumpAndSettle();
-    expect(repo.orderById(1), isNull);
+    expect(repo.orderById('1'), isNull);
     await tester.tap(find.text('Urungkan'));
     await tester.pumpAndSettle();
-    expect(repo.orderById(1), isNotNull);
+    expect(repo.orderById('1'), isNotNull);
   });
 }

@@ -27,8 +27,9 @@ enum PayStage { none, waiting, paid }
 
 class Order {
   const Order({
-    this.id = 0,
+    this.id = '',
     this.eventId = '',
+    this.customerId = '',
     required this.name,
     required this.brand,
     required this.size,
@@ -44,9 +45,13 @@ class Order {
     this.hidden = false,
   });
 
-  /// 0 = belum disimpan (id dibuat database).
-  final int id;
+  /// Kosong = belum disimpan (uid dibuat repository).
+  final String id;
   final String eventId;
+
+  /// Pelanggan di tabel customers. [customer] dan [wa] di bawah adalah salinan
+  /// untuk tampilan, diisi repository dari pelanggan ini.
+  final String customerId;
   final String name;
   final String brand;
   final String size;
@@ -105,8 +110,9 @@ class Order {
   Order withStatus(OrderStatus s) => copyWith(status: s, hidden: false);
 
   Order copyWith({
-    int? id,
+    String? id,
     String? eventId,
+    String? customerId,
     String? name,
     String? brand,
     String? size,
@@ -123,6 +129,7 @@ class Order {
   }) => Order(
     id: id ?? this.id,
     eventId: eventId ?? this.eventId,
+    customerId: customerId ?? this.customerId,
     name: name ?? this.name,
     brand: brand ?? this.brand,
     size: size ?? this.size,
@@ -228,18 +235,18 @@ class JastipEvent {
 /// Biaya yang dikeluarkan untuk satu bazaar (tiket, transport, parkir, ...).
 class EventCost {
   const EventCost({
-    this.id = 0,
+    this.id = '',
     required this.eventId,
     required this.label,
     required this.amount,
   });
 
-  final int id;
+  final String id;
   final String eventId;
   final String label;
   final int amount;
 
-  EventCost copyWith({int? id}) => EventCost(
+  EventCost copyWith({String? id}) => EventCost(
     id: id ?? this.id,
     eventId: eventId,
     label: label,
@@ -250,14 +257,14 @@ class EventCost {
 /// Rekening bank atau e-wallet untuk menerima transfer pelanggan.
 class BankAccount {
   const BankAccount({
-    this.id = 0,
+    this.id = '',
     required this.bank,
     required this.number,
     required this.holder,
     this.isDefault = false,
   });
 
-  final int id;
+  final String id;
 
   /// Nama bank atau e-wallet, diketik bebas.
   final String bank;
@@ -271,11 +278,43 @@ class BankAccount {
     return (t.length <= 3 ? t : t.substring(0, 3)).toUpperCase();
   }
 
-  BankAccount copyWith({int? id, bool? isDefault}) => BankAccount(
+  BankAccount copyWith({String? id, bool? isDefault}) => BankAccount(
     id: id ?? this.id,
     bank: bank,
     number: number,
     holder: holder,
     isDefault: isDefault ?? this.isDefault,
+  );
+}
+
+/// Pelanggan: satu orang satu baris. Nomor WA diseragamkan ke [waNorm]
+/// (628xxx) dan dipakai untuk mencocokkan, supaya tidak tercatat ganda.
+class Customer {
+  const Customer({
+    this.id = '',
+    required this.name,
+    this.waNorm = '',
+    this.waRaw = '',
+  });
+
+  final String id;
+  final String name;
+
+  /// Nomor WA bentuk seragam (hanya angka, awalan 62). Kosong kalau tak ada.
+  final String waNorm;
+
+  /// Nomor seperti yang diketik atau diambil dari kontak.
+  final String waRaw;
+
+  Customer copyWith({
+    String? id,
+    String? name,
+    String? waNorm,
+    String? waRaw,
+  }) => Customer(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    waNorm: waNorm ?? this.waNorm,
+    waRaw: waRaw ?? this.waRaw,
   );
 }

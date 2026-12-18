@@ -17,7 +17,7 @@ final sampleEvents = [
 const sampleOrders = [
   Order(
     eventId: 'e1',
-    id: 1,
+    id: '1',
     name: 'Abaya Premium Crinkle',
     brand: 'Huwaida Atelier',
     size: 'L',
@@ -31,7 +31,7 @@ const sampleOrders = [
   ),
   Order(
     eventId: 'e1',
-    id: 2,
+    id: '2',
     name: 'French Khimar Ceruty',
     brand: 'Sundara Exclusive',
     size: 'All size',
@@ -45,7 +45,7 @@ const sampleOrders = [
   ),
   Order(
     eventId: 'e1',
-    id: 3,
+    id: '3',
     name: 'Gamis Umroh Syari',
     brand: 'Ratu Bilqis',
     size: 'M',
@@ -56,7 +56,7 @@ const sampleOrders = [
   ),
   Order(
     eventId: 'e1',
-    id: 4,
+    id: '4',
     name: 'Pashmina Silk Premium',
     brand: 'Sundara Exclusive',
     size: 'All size',
@@ -70,7 +70,7 @@ const sampleOrders = [
   ),
   Order(
     eventId: 'e1',
-    id: 5,
+    id: '5',
     name: 'Abaya Linen Natural',
     brand: 'Abaya Natural Fabric',
     size: 'S',
@@ -83,7 +83,7 @@ const sampleOrders = [
   ),
   Order(
     eventId: 'e1',
-    id: 6,
+    id: '6',
     name: 'Kaos Kurta Anak',
     brand: 'Wafaa Little Heroes',
     size: 'Anak 6-8',
@@ -97,7 +97,7 @@ const sampleOrders = [
   ),
   Order(
     eventId: 'e1',
-    id: 7,
+    id: '7',
     name: 'Kaos Oversize Dewasa',
     brand: 'Wafaa Little Heroes',
     size: 'XL',
@@ -108,7 +108,7 @@ const sampleOrders = [
   ),
   Order(
     eventId: 'e1',
-    id: 8,
+    id: '8',
     name: 'Setelan Blazer Modest',
     brand: 'Azane',
     size: 'M',
@@ -122,7 +122,7 @@ const sampleOrders = [
   ),
   Order(
     eventId: 'e1',
-    id: 9,
+    id: '9',
     name: 'Tunik Set Daily',
     brand: 'Weriz Modest',
     size: 'L',
@@ -133,7 +133,7 @@ const sampleOrders = [
   ),
   Order(
     eventId: 'e1',
-    id: 10,
+    id: '10',
     name: 'Abaya Daily Basic',
     brand: 'Huwaida Atelier',
     size: 'M',

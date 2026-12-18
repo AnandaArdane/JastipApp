@@ -26,12 +26,22 @@ String groupThousands(int n) {
 /// Rupiah lengkap: 589000 → "Rp589.000".
 String rp(int n) => 'Rp${groupThousands(n)}';
 
-/// Nomor WA untuk wa.me: hanya angka, awalan 0 jadi 62.
+/// Nomor WA bentuk seragam (untuk wa.me dan pencocokan pelanggan): hanya
+/// angka, awalan 0 atau 8 jadi 62, "620..." jadi "62...".
+/// "0812-3456-7890", "+62 812 3456 7890" dan "62812..." semuanya menjadi
+/// "6281234567890". Kosong kalau tidak ada angka.
 String waNumber(String raw) {
   var d = raw.replaceAll(RegExp(r'\D'), '');
+  if (d.isEmpty) return '';
+  if (d.startsWith('0062')) d = d.substring(2);
+  if (d.startsWith('620')) d = '62${d.substring(3)}';
   if (d.startsWith('0')) d = '62${d.substring(1)}';
+  if (d.startsWith('8')) d = '62$d';
   return d;
 }
+
+/// Nama dirapikan: spasi di awal, akhir, dan ganda dibuang.
+String cleanName(String raw) => raw.trim().replaceAll(RegExp(r'\s+'), ' ');
 
 /// Tampilan nomor: "081234567890" → "0812 3456 7890". Selain itu apa adanya.
 String formatPhone(String raw) {

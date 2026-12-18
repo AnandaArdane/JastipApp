@@ -176,8 +176,8 @@ void main() {
     );
     await tester.tap(find.text('Simpan perubahan'));
     await tester.pumpAndSettle();
-    expect(repo.orderById(3)!.name, 'Gamis Umroh Premium');
-    expect(repo.orderById(3)!.status, OrderStatus.baru);
+    expect(repo.orderById('3')!.name, 'Gamis Umroh Premium');
+    expect(repo.orderById('3')!.status, OrderStatus.baru);
     expect(repo.allOrders.length, 10);
   });
 }

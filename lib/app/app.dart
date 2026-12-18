@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../data/backup_platform.dart';
 import '../data/contacts_source.dart';
 import '../data/jastip_repository.dart';
 import '../features/events/event_list_screen.dart';
@@ -13,11 +14,13 @@ class JastipApp extends StatelessWidget {
     this.contacts = const DeviceContactsSource(),
     this.now = DateTime.now,
     this.launcher = launchUrl,
+    this.backupPlatform = const DeviceBackupPlatform(),
   });
 
   final JastipRepository repository;
   final ContactsSource contacts;
   final DateTime Function() now;
+  final BackupPlatform backupPlatform;
 
   /// Pembuka tautan (WhatsApp). Bisa diganti di test.
   final Future<bool> Function(Uri uri, {LaunchMode mode}) launcher;
@@ -33,6 +36,7 @@ class JastipApp extends StatelessWidget {
         contacts: contacts,
         now: now,
         launcher: launcher,
+        backupPlatform: backupPlatform,
       ),
     );
   }

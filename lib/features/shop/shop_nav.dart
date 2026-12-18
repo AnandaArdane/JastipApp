@@ -79,7 +79,7 @@ Future<void> openNewOrder(
 Future<void> openSendInfo(
   BuildContext context, {
   required JastipRepository repository,
-  required int orderId,
+  required String orderId,
   required JastipEvent event,
   required ContactsSource contacts,
   required Future<bool> Function(Uri uri, {LaunchMode mode}) launcher,

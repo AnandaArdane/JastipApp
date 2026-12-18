@@ -18,14 +18,15 @@ Order _ada(
   int price = 100000,
   int fee = 20000,
 }) => Order(
-  id: ++_id,
+  id: 'o${++_id}',
   eventId: 'e1',
   name: name,
   brand: 'Azane',
   size: 'M',
   variant: 'Hitam',
   customer: customer,
-  wa: '081234567890',
+  // Satu nomor = satu pelanggan, jadi tiap nama diberi nomor sendiri.
+  wa: customer == 'Dewi' ? '081111111111' : '081234567890',
   price: price,
   fee: fee,
   status: OrderStatus.tersedia,
