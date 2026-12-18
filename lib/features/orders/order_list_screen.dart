@@ -47,7 +47,7 @@ enum _Sheet { detail, price }
 class _OrderListScreenState extends State<OrderListScreen> {
   final _toast = ToastController();
   OrderStatus? _filter;
-  int? _selectedId;
+  String? _selectedId;
   _Sheet _sheet = _Sheet.detail;
   bool _priceHint = false;
 

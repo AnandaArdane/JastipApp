@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/contacts_source.dart';
+import '../../data/uid.dart';
 import '../../data/jastip_repository.dart';
 import '../../theme/tokens.dart';
 import '../../theme/typography.dart';
@@ -72,7 +73,7 @@ class _EventListScreenState extends State<EventListScreen> {
     DateTime end,
   ) async {
     final e = JastipEvent(
-      id: 'e${DateTime.now().microsecondsSinceEpoch}',
+      id: newUid(),
       name: name,
       organizer: organizer,
       start: start,

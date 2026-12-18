@@ -40,7 +40,7 @@ class SendGroupScreen extends StatefulWidget {
   });
 
   final JastipRepository repository;
-  final int orderId;
+  final String orderId;
   final Future<bool> Function(Uri uri, {LaunchMode mode}) launcher;
   final DateTime Function() now;
 
@@ -50,8 +50,8 @@ class SendGroupScreen extends StatefulWidget {
 
 class _SendGroupScreenState extends State<SendGroupScreen> {
   final _toast = ToastController();
-  late final Set<int> _chosen = {widget.orderId};
-  int? _accountId;
+  late final Set<String> _chosen = {widget.orderId};
+  String? _accountId;
   bool _sent = false;
 
   JastipRepository get _repo => widget.repository;

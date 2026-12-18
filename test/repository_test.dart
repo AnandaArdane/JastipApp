@@ -33,28 +33,28 @@ void main() {
         customer: 'Sari',
       ),
     );
-    expect(saved.id, isNot(0));
+    expect(saved.id, isNotEmpty);
     expect(repo.ordersOf('e1'), hasLength(11));
     expect(notified, 1);
   });
 
   test('ubah status dan hapus', () async {
-    await repo.setStatus(3, OrderStatus.tersedia);
-    expect(repo.orderById(3)!.status, OrderStatus.tersedia);
-    await repo.deleteOrder(3);
-    expect(repo.orderById(3), isNull);
+    await repo.setStatus('3', OrderStatus.tersedia);
+    expect(repo.orderById('3')!.status, OrderStatus.tersedia);
+    await repo.deleteOrder('3');
+    expect(repo.orderById('3'), isNull);
   });
 
   test('Dibeli ditolak sebelum transfer, sah sesudahnya', () async {
-    expect(repo.orderById(3)!.paid, isFalse);
+    expect(repo.orderById('3')!.paid, isFalse);
     await expectLater(
-      repo.setStatus(3, OrderStatus.dibeli),
+      repo.setStatus('3', OrderStatus.dibeli),
       throwsArgumentError,
     );
-    expect(repo.orderById(3)!.status, isNot(OrderStatus.dibeli));
-    await repo.saveOrder(repo.orderById(3)!.copyWith(paid: true));
-    await repo.setStatus(3, OrderStatus.dibeli);
-    expect(repo.orderById(3)!.status, OrderStatus.dibeli);
+    expect(repo.orderById('3')!.status, isNot(OrderStatus.dibeli));
+    await repo.saveOrder(repo.orderById('3')!.copyWith(paid: true));
+    await repo.setStatus('3', OrderStatus.dibeli);
+    expect(repo.orderById('3')!.status, OrderStatus.dibeli);
   });
 
   test('data lama: Dibeli tanpa transfer dirapikan saat dimuat', () async {
@@ -63,7 +63,7 @@ void main() {
         events: sampleEvents,
         orders: const [
           Order(
-            id: 1,
+            id: '1',
             eventId: 'e1',
             name: 'x',
             brand: 'b',
@@ -75,7 +75,7 @@ void main() {
       ),
     );
     await legacy.load();
-    expect(legacy.orderById(1)!.paid, isTrue);
+    expect(legacy.orderById('1')!.paid, isTrue);
   });
 
   test('tahap pembayaran: belum, menunggu, sudah transfer', () {

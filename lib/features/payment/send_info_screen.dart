@@ -27,7 +27,7 @@ class SendInfoScreen extends StatefulWidget {
   });
 
   final JastipRepository repository;
-  final int orderId;
+  final String orderId;
   final Future<bool> Function(Uri uri, {LaunchMode mode}) launcher;
   final DateTime Function() now;
 
@@ -42,7 +42,7 @@ class _SendInfoScreenState extends State<SendInfoScreen> {
   final _toast = ToastController();
   late final TextEditingController _price;
   late final TextEditingController _fee;
-  int? _accountId;
+  String? _accountId;
   bool _tried = false;
   bool _sent = false;
 

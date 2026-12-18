@@ -37,7 +37,7 @@ class ShopScreen extends StatefulWidget {
 
 class _ShopScreenState extends State<ShopScreen> {
   final _toast = ToastController();
-  int? _priceFor;
+  String? _priceFor;
   bool _showHidden = false;
 
   JastipRepository get _repo => widget.repository;
