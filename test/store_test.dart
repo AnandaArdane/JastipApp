@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:jastip_app/data/codec.dart';
 import 'package:jastip_app/data/jastip_repository.dart';
 import 'package:jastip_app/data/jastip_store.dart';
 import 'package:jastip_app/data/sqlite_store.dart';
