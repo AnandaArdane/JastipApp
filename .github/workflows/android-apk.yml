@@ -32,27 +32,9 @@ jobs:
       - run: flutter analyze
       - run: flutter test
 
-      # Keystore tetap dari secret (opsional). Tanpa secret ini APK memakai
-      # debug key yang berganti tiap build, sehingga login Google (SHA-1)
-      # tidak bisa dipakai. Lihat rencana/setup-google-sheets.md.
-      - name: Siapkan keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload.jks
-            {
-              echo "storeFile=app/upload.jks"
-              echo "storePassword=$KEYSTORE_PASSWORD"
-              echo "keyAlias=$KEY_ALIAS"
-              echo "keyPassword=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
-            } > android/key.properties
-          fi
-
-      - run: flutter build apk --release --dart-define=GOOGLE_SERVER_CLIENT_ID=${{ vars.GOOGLE_SERVER_CLIENT_ID }}
+      # APK release ditandatangani dengan debug key bawaan Flutter,
+      # cukup untuk dites/dipasang langsung di HP.
+      - run: flutter build apk --release
 
       - name: Publish ke release "terbaru"
         env:
