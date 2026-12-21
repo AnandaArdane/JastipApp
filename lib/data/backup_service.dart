@@ -299,6 +299,9 @@ class BackupService {
     return RestoreResult(merged.stats, mode);
   }
 
+  /// Simpan salinan data sekarang untuk [undo], mis. sebelum impor Excel.
+  Future<void> saveUndoPoint() async => _saveUndo(await store.dumpAll());
+
   Future<void> _saveUndo(TableRows local) async {
     final dir = snapshotDir;
     if (dir == null) return;

@@ -14,6 +14,7 @@ import '../../widgets/svg_icon.dart';
 import '../orders/order.dart';
 import 'backup_widgets.dart';
 import 'export_screen.dart';
+import 'import_excel_screen.dart';
 import 'restore_screen.dart';
 
 /// Membuat [BackupService] untuk HP ini (folder salinan dan kunci dari
@@ -261,6 +262,24 @@ class _BackupScreenState extends State<BackupScreen> {
                         ),
                         onTap: () => _push(
                           ExportScreen(
+                            repository: _repo,
+                            platform: widget.platform,
+                            now: widget.now,
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 1, color: AppColors.line),
+                      _Row(
+                        title: 'Impor dari Excel',
+                        body: 'Masukkan catatan lama dari file .xlsx',
+                        trailing: const SvgIcon(
+                          Icons24.chevronRight,
+                          size: 20,
+                          color: AppColors.ink,
+                          strokeWidth: 2.4,
+                        ),
+                        onTap: () => _push(
+                          ImportExcelScreen(
                             repository: _repo,
                             platform: widget.platform,
                             now: widget.now,

@@ -16,7 +16,8 @@ import 'backup_widgets.dart';
 import 'sheets_setup_screen.dart';
 
 /// Ekspor untuk dibaca di Excel atau Google Sheets. Salinan baca-saja, tidak
-/// bisa dipulihkan ke aplikasi (untuk itu pakai Simpan cadangan).
+/// bisa dipulihkan lewat Pulihkan; file ini bisa dibaca lagi lewat Impor dari
+/// Excel (tanpa pengaturan). Untuk cadangan utuh pakai Simpan cadangan.
 class ExportScreen extends StatefulWidget {
   const ExportScreen({
     super.key,
