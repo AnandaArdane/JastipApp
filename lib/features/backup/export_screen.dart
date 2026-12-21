@@ -1,10 +1,14 @@
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/backup_platform.dart';
+import '../../data/drive_sheets.dart';
+import '../../data/google_auth.dart';
 import '../../data/jastip_repository.dart';
 import '../../data/report_export.dart';
+import '../../data/sheets_export.dart';
 import '../../theme/tokens.dart';
 import '../../theme/typography.dart';
 import '../../widgets/app_toast.dart';
@@ -20,27 +24,81 @@ class ExportScreen extends StatefulWidget {
     required this.repository,
     required this.platform,
     this.now = DateTime.now,
+    this.launcher = launchUrl,
   });
 
   final JastipRepository repository;
   final BackupPlatform platform;
   final DateTime Function() now;
+  final Future<bool> Function(Uri uri, {LaunchMode mode}) launcher;
 
   @override
   State<ExportScreen> createState() => _ExportScreenState();
 }
 
-enum _Format { xlsx, csv }
+enum _Format { sheets, xlsx, csv }
 
 class _ExportScreenState extends State<ExportScreen> {
   final _toast = ToastController();
-  _Format _format = _Format.xlsx;
+  late _Format _format = widget.platform.sheets == null
+      ? _Format.xlsx
+      : _Format.sheets;
+  SheetsMode _mode = SheetsMode.overwrite;
+  String? _email;
+  DateTime? _lastSheet;
   bool _all = true;
   final _chosen = <String>{};
   bool _wa = true;
   bool _busy = false;
 
   JastipRepository get _repo => widget.repository;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSheetsStatus();
+  }
+
+  Future<void> _loadSheetsStatus() async {
+    final up = widget.platform.sheets;
+    if (up == null) return;
+    final email = await up.signedInEmail();
+    final last = await SheetsExportService(up, _repo.store).lastExportAt();
+    if (!mounted) return;
+    setState(() {
+      _email = email;
+      _lastSheet = last;
+    });
+  }
+
+  Future<void> _makeSheet(ReportSheets sheets) async {
+    final up = widget.platform.sheets!;
+    try {
+      final svc = SheetsExportService(up, _repo.store, now: widget.now);
+      final r = await svc.export(sheets, _mode);
+      _toast.show(
+        r.replaced ? 'Sheet diperbarui' : 'Sheet "${r.title}" dibuat',
+      );
+      if (r.file.link.isNotEmpty) {
+        await widget.launcher(
+          Uri.parse(r.file.link),
+          mode: LaunchMode.externalApplication,
+        );
+      }
+      _loadSheetsStatus();
+    } on GoogleAuthException catch (e) {
+      if (!e.cancelled) _toast.show(e.message);
+    } on DriveException catch (e) {
+      _toast.show(e.message);
+    } catch (_) {
+      _toast.show('Ekspor ke Google Sheets gagal. Cek koneksi lalu coba lagi.');
+    }
+  }
+
+  Future<void> _signOut() async {
+    await widget.platform.sheets?.signOut();
+    _loadSheetsStatus();
+  }
 
   @override
   void dispose() {
@@ -56,6 +114,10 @@ class _ExportScreenState extends State<ExportScreen> {
         eventIds: _all ? const {} : _chosen,
         includeWa: _wa,
       );
+      if (_format == _Format.sheets) {
+        await _makeSheet(sheets);
+        return;
+      }
       final xlsx = _format == _Format.xlsx;
       final bytes = Uint8List.fromList(
         xlsx ? sheets.toXlsx() : sheets.toCsvZip(),
@@ -75,6 +137,7 @@ class _ExportScreenState extends State<ExportScreen> {
     final top = MediaQuery.paddingOf(context).top;
     final bottom = MediaQuery.paddingOf(context).bottom;
     final canMake = _all || _chosen.isNotEmpty;
+    final sheetsOn = widget.platform.sheets != null;
     return Scaffold(
       body: Stack(
         children: [
@@ -85,12 +148,76 @@ class _ExportScreenState extends State<ExportScreen> {
               const SizedBox(height: 10),
               ChoiceCard(
                 title: 'Google Sheets',
-                badge: 'Segera',
-                body: 'Dibuat langsung di Google Drive. Menunggu sambungan ke Google Drive.',
-                selected: false,
-                disabled: true,
-                onTap: null,
+                badge: sheetsOn ? null : 'Segera',
+                body: sheetsOn
+                    ? 'Dikirim langsung ke folder "Jastip" di Google Drive dan jadi Google Sheet. Salinan baca-saja.'
+                    : 'Dibuat langsung di Google Drive. Menunggu sambungan ke Google Drive.',
+                selected: _format == _Format.sheets,
+                disabled: !sheetsOn,
+                onTap: sheetsOn
+                    ? () => setState(() => _format = _Format.sheets)
+                    : null,
               ),
+              if (_format == _Format.sheets) ...[
+                const SizedBox(height: 10),
+                BackupCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _email == null
+                            ? 'Belum masuk Google. Akan diminta saat ekspor.'
+                            : 'Akun: $_email',
+                        style: ui(14, weight: FontWeight.w700),
+                      ),
+                      if (_lastSheet != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          'Terakhir diekspor: ${ago(_lastSheet!, widget.now())}',
+                          style: ui(13, color: AppColors.ink2),
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          _Pill(
+                            'Timpa satu Sheet',
+                            _mode == SheetsMode.overwrite,
+                            () => setState(() => _mode = SheetsMode.overwrite),
+                          ),
+                          const SizedBox(width: 8),
+                          _Pill(
+                            'Sheet bertanggal',
+                            _mode == SheetsMode.dated,
+                            () => setState(() => _mode = SheetsMode.dated),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _mode == SheetsMode.overwrite
+                            ? 'Memperbarui Sheet "Laporan Jastip" yang sama setiap ekspor.'
+                            : 'Membuat Sheet baru setiap ekspor, mis. "Laporan Jastip 2026-12-21 14.58".',
+                        style: ui(13, color: AppColors.ink2),
+                      ),
+                      if (_email != null) ...[
+                        const SizedBox(height: 8),
+                        PressScale(
+                          onTap: _signOut,
+                          semanticLabel: 'Keluar dari Google',
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Text(
+                              'Keluar dari Google',
+                              style: ui(13, weight: FontWeight.w800),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 10),
               ChoiceCard(
                 title: 'File Excel (.xlsx)',
@@ -181,7 +308,9 @@ class _ExportScreenState extends State<ExportScreen> {
               ),
               const SizedBox(height: 18),
               BigButton(
-                'Buat file',
+                _format == _Format.sheets
+                    ? 'Ekspor ke Google Sheets'
+                    : 'Buat file',
                 onTap: canMake ? _make : null,
                 busy: _busy,
               ),

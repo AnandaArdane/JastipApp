@@ -6,6 +6,8 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'drive_sheets.dart';
+
 /// File yang dipilih pengguna.
 class PickedFile {
   const PickedFile(this.name, this.bytes);
@@ -29,11 +31,19 @@ abstract class BackupPlatform {
 
   /// Buka pemilih file; null kalau dibatalkan.
   Future<PickedFile?> pickFile();
+
+  /// Unggah ke Google Sheets; null bila tidak tersedia (mis. saat uji).
+  SheetsUploader? get sheets => null;
 }
 
 /// Implementasi di Android dan iPhone, sama di keduanya.
 class DeviceBackupPlatform extends BackupPlatform {
   const DeviceBackupPlatform();
+
+  static final DriveSheetsUploader _sheets = DriveSheetsUploader();
+
+  @override
+  SheetsUploader get sheets => _sheets;
 
   @override
   Future<Directory> snapshotDir() async {

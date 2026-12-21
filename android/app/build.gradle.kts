@@ -29,11 +29,28 @@ android {
         versionName = flutter.versionName
     }
 
+    // Keystore tetap (dari CI secret atau android/key.properties) supaya SHA-1
+    // stabil. Login Google terikat ke SHA-1 ini. Tanpa itu, pakai debug key.
+    val keyFile = rootProject.file("key.properties")
+    val keyProps = java.util.Properties().apply {
+        if (keyFile.exists()) keyFile.inputStream().use { load(it) }
+    }
+
+    signingConfigs {
+        if (keyFile.exists()) {
+            create("release") {
+                storeFile = rootProject.file(keyProps.getProperty("storeFile"))
+                storePassword = keyProps.getProperty("storePassword")
+                keyAlias = keyProps.getProperty("keyAlias")
+                keyPassword = keyProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
+                ?: signingConfigs.getByName("debug")
         }
     }
 }
