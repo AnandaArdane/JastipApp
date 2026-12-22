@@ -50,6 +50,7 @@ class _ExportScreenState extends State<ExportScreen> {
   final _chosen = <String>{};
   bool _wa = true;
   bool _busy = false;
+  bool _save = true;
 
   JastipRepository get _repo => widget.repository;
 
@@ -130,7 +131,13 @@ class _ExportScreenState extends State<ExportScreen> {
       );
       final name =
           'jastip-laporan-${fileStamp(widget.now())}.${xlsx ? 'xlsx' : 'zip'}';
-      await widget.platform.shareFile(bytes, name);
+      if (_save) {
+        if (await widget.platform.saveFile(bytes, name)) {
+          _toast.show('File disimpan');
+        }
+      } else {
+        await widget.platform.shareFile(bytes, name);
+      }
     } catch (_) {
       _toast.show('File gagal dibuat');
     } finally {
@@ -240,6 +247,24 @@ class _ExportScreenState extends State<ExportScreen> {
                 selected: _format == _Format.csv,
                 onTap: () => setState(() => _format = _Format.csv),
               ),
+              if (_format != _Format.sheets) ...[
+                const SectionTitleText('Setelah dibuat'),
+                Row(
+                  children: [
+                    _Pill(
+                      'Simpan ke HP',
+                      _save,
+                      () => setState(() => _save = true),
+                    ),
+                    const SizedBox(width: 8),
+                    _Pill(
+                      'Bagikan',
+                      !_save,
+                      () => setState(() => _save = false),
+                    ),
+                  ],
+                ),
+              ],
               const SectionTitleText('Isi'),
               Row(
                 children: [
@@ -318,7 +343,9 @@ class _ExportScreenState extends State<ExportScreen> {
               BigButton(
                 _format == _Format.sheets
                     ? 'Ekspor ke Google Sheets'
-                    : 'Buat file',
+                    : _save
+                    ? 'Simpan file'
+                    : 'Bagikan file',
                 onTap: !canMake
                     ? null
                     : _format == _Format.sheets && _url == null

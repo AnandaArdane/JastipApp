@@ -29,6 +29,10 @@ abstract class BackupPlatform {
   /// Buka lembar bagikan bawaan HP (Simpan ke Files, Drive, WhatsApp, ...).
   Future<void> shareFile(Uint8List bytes, String fileName);
 
+  /// Simpan file ke tempat pilihan pengguna (dialog simpan bawaan HP).
+  /// True bila tersimpan, false bila dibatalkan.
+  Future<bool> saveFile(Uint8List bytes, String fileName) async => false;
+
   /// Buka pemilih file; null kalau dibatalkan.
   Future<PickedFile?> pickFile();
 
@@ -59,6 +63,16 @@ class DeviceBackupPlatform extends BackupPlatform {
     await SharePlus.instance.share(
       ShareParams(files: [XFile(path)], fileNameOverrides: [fileName]),
     );
+  }
+
+  @override
+  Future<bool> saveFile(Uint8List bytes, String fileName) async {
+    final path = await FilePicker.saveFile(
+      dialogTitle: 'Simpan file',
+      fileName: fileName,
+      bytes: bytes,
+    );
+    return path != null;
   }
 
   @override
