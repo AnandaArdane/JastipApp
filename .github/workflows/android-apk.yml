@@ -32,9 +32,28 @@ jobs:
       - run: flutter analyze
       - run: flutter test
 
-      # APK release ditandatangani dengan debug key bawaan Flutter,
-      # cukup untuk dites/dipasang langsung di HP.
-      - run: flutter build apk --release
+      # APK ditandatangani dengan kunci tetap dari GitHub Secrets, supaya
+      # versi baru bisa dipasang langsung di atas versi lama.
+      - name: Siapkan kunci tanda tangan
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Secret KEYSTORE_BASE64 belum diisi (lihat rencana/kunci-tanda-tangan.md)"; exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload.jks
+          {
+            echo "storeFile=app/upload.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/key.properties
+
+      # versionCode naik otomatis di tiap build (nomor run GitHub).
+      - run: flutter build apk --release --build-number=${{ github.run_number }}
 
       - name: Publish ke release "terbaru"
         env:
