@@ -155,6 +155,18 @@ class _BackupScreenState extends State<BackupScreen> {
     }
   }
 
+  Future<void> _saveLocal() async {
+    final bytes = _bytes;
+    if (bytes == null) return;
+    try {
+      if (await widget.platform.saveFile(bytes, _fileName)) {
+        _toast.show('Cadangan disimpan');
+      }
+    } catch (_) {
+      _toast.show('Tidak bisa menyimpan file');
+    }
+  }
+
   Future<void> _setAuto(bool v) async {
     setState(() => _auto = v);
     await _repo.store.saveSetting('auto_backup', v ? '1' : '0');
@@ -357,7 +369,9 @@ class _BackupScreenState extends State<BackupScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            BigButton('Simpan atau bagikan', onTap: _share),
+            BigButton('Simpan ke HP', onTap: _saveLocal),
+            const SizedBox(height: 10),
+            BigButton('Bagikan', primary: false, onTap: _share),
             const SizedBox(height: 10),
             BigButton(
               'Selesai',
