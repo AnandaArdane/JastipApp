@@ -12,6 +12,14 @@ String rk(int n) {
   return '$n';
 }
 
+/// Seperti [rk], tapi jutaan sampai dua desimal, untuk total: 1095000 →
+/// "1,1jt", 1090000 → "1,09jt".
+String rkTotal(int n) {
+  if (n < 999500) return rk(n);
+  final t = (n / 1000000).toStringAsFixed(2);
+  return '${t.replaceFirst(RegExp(r'\.?0+$'), '').replaceAll('.', ',')}jt';
+}
+
 /// Pisah ribuan dengan titik: 589000 → "589.000".
 String groupThousands(int n) {
   final s = n.abs().toString();

@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jastip_app/app/app.dart';
 import 'package:jastip_app/data/jastip_repository.dart';
+import 'package:jastip_app/features/orders/customer_groups.dart';
+import 'package:jastip_app/features/orders/format.dart';
 import 'package:jastip_app/features/orders/order.dart';
 import 'package:jastip_app/features/orders/order_list_screen.dart';
 import 'package:jastip_app/theme/app_theme.dart';
@@ -52,7 +54,7 @@ void main() {
     await tester.tap(find.text('Bazaar Raya Collections'));
     await tester.pumpAndSettle();
 
-    expect(find.text('27–29 Nov · 10 titipan'), findsOneWidget);
+    expect(find.text('27–29 Nov · 10 titipan · 4 pelanggan'), findsOneWidget);
     expect(find.text('Abaya Premium Crinkle'), findsOneWidget);
     // Label "Belum bayar" sudah dihapus (pelanggan selalu bayar dulu).
     expect(find.textContaining('BELUM BAYAR'), findsNothing);
@@ -157,5 +159,76 @@ void main() {
     await tester.tap(find.text('Urungkan'));
     await tester.pumpAndSettle();
     expect(repo.orderById('1'), isNotNull);
+  });
+
+  testWidgets('Per pelanggan: kelompok, total, filter, tutup, chat, detail', (
+    tester,
+  ) async {
+    await _phone(tester);
+    final repo = await sampleRepository();
+    final launched = <Uri>[];
+    await _pumpList(tester, repo, launched: launched);
+    await tester.tap(find.text('Per pelanggan'));
+    await tester.pump();
+
+    // Nadia dan Rara: 1 dari 3 dibeli. Total Nadia = harga + fee.
+    expect(find.text('Dimas Arya'), findsOneWidget);
+    expect(find.text('2 barang, belum ada yang dibeli'), findsOneWidget);
+    expect(find.text('Nadia Putri'), findsOneWidget);
+    expect(find.text('1 dari 3 barang dibeli'), findsNWidgets(2));
+    expect(find.text('629rb'), findsOneWidget);
+
+    // Tutup kartu Nadia, lalu buka lagi.
+    await tester.tap(find.text('Nadia Putri'));
+    await tester.pumpAndSettle();
+    expect(find.text('Abaya Premium Crinkle'), findsNothing);
+    expect(find.text('629rb'), findsOneWidget);
+    await tester.tap(find.text('Nadia Putri'));
+    await tester.pumpAndSettle();
+
+    // Filter Dibeli: hanya pelanggan yang punya barang Dibeli.
+    await tester.tap(find.text('Dibeli'));
+    await tester.pump();
+    expect(find.text('Dimas Arya'), findsNothing);
+    expect(find.text('Abaya Premium Crinkle'), findsOneWidget);
+    expect(find.text('French Khimar Ceruty'), findsNothing);
+    expect(find.text('1 dari 3 barang dibeli'), findsNWidgets(2));
+    expect(find.text('Dibeli: harga 589rb + fee 40rb'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Chat WA Nadia Putri'));
+    await tester.pump();
+    expect(launched.single.toString(), 'https://wa.me/6281234567890');
+
+    // Ketuk barang membuka lembar detail yang sama.
+    await tester.tap(find.text('Abaya Premium Crinkle'));
+    await tester.pumpAndSettle();
+    expect(find.text('Barang ada di booth'), findsOneWidget);
+  });
+
+  test('Dua pelanggan bernama sama tetap terpisah, Dibeli lebih dulu', () {
+    const a = Order(
+      id: '1',
+      eventId: 'e',
+      name: 'A',
+      brand: '',
+      size: '',
+      customer: 'Nadia',
+      customerId: 'c1',
+    );
+    final groups = groupByCustomer([
+      a,
+      a.copyWith(id: '2', status: OrderStatus.dibeli),
+      a.copyWith(id: '3', customerId: 'c2'),
+    ]);
+    expect([for (final g in groups) g.id], ['c1', 'c2']);
+    expect([for (final o in groups.first.shown) o.id], ['2', '1']);
+  });
+
+  test('rkTotal', () {
+    expect(rkTotal(808000), '808rb');
+    expect(rkTotal(999600), '1jt');
+    expect(rkTotal(1090000), '1,09jt');
+    expect(rkTotal(1500000), '1,5jt');
+    expect(rkTotal(10000000), '10jt');
   });
 }

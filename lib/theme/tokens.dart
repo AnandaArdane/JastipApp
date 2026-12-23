@@ -33,6 +33,16 @@ abstract final class AppColors {
   /// Latar tombol/chip netral (Ganti, chip fee, tombol tutup).
   static const chip = Color(0xFFECE6DC);
 
+  /// Alas pilihan tampilan (Per barang / Per pelanggan).
+  static const segment = Color(0xFFE9E3D8);
+
+  /// Kaki kartu pelanggan.
+  static const cardFoot = Color(0xFFFBF9F5);
+
+  /// Latar dan garis ikon WhatsApp.
+  static const waBg = Color(0xFFE7F5E1);
+  static const waInk = Color(0xFF0F5A2F);
+
   /// Pegangan sheet.
   static const grab = Color(0xFFCFC7B9);
 
