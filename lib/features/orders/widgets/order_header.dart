@@ -7,8 +7,11 @@ import '../../../widgets/svg_icon.dart';
 import '../format.dart';
 import '../order.dart';
 
-/// Header daftar titipan: kembali, nama bazaar + tanggal + jumlah, fee, dan
-/// chip filter status dengan jumlahnya.
+/// Cara menampilkan titipan: satu kartu per barang, atau per pelanggan.
+enum OrderView { item, customer }
+
+/// Header daftar titipan: kembali, nama bazaar + tanggal + jumlah, fee,
+/// pilihan tampilan, dan chip filter status dengan jumlahnya.
 class OrderHeader extends StatelessWidget {
   const OrderHeader({
     super.key,
@@ -16,6 +19,8 @@ class OrderHeader extends StatelessWidget {
     required this.orders,
     required this.filter,
     required this.onFilter,
+    required this.view,
+    required this.onView,
     this.onBack,
   });
 
@@ -23,6 +28,8 @@ class OrderHeader extends StatelessWidget {
   final List<Order> orders;
   final OrderStatus? filter;
   final ValueChanged<OrderStatus?> onFilter;
+  final OrderView view;
+  final ValueChanged<OrderView> onView;
   final VoidCallback? onBack;
 
   @override
@@ -30,6 +37,7 @@ class OrderHeader extends StatelessWidget {
     final fee = orders
         .where((o) => o.status == OrderStatus.dibeli)
         .fold<int>(0, (s, o) => s + o.fee);
+    final customers = {for (final o in orders) o.customerId}.length;
     final items = <(OrderStatus?, String, int)>[
       (null, 'Semua', orders.length),
       for (final s in OrderStatus.values)
@@ -80,7 +88,10 @@ class OrderHeader extends StatelessWidget {
                             style: AppText.title,
                           ),
                           Text(
-                            '${event.dateRange} · ${orders.length} titipan',
+                            '${event.dateRange} · ${orders.length} titipan'
+                            '${customers == 0 ? '' : ' · $customers pelanggan'}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: ui(12.5, color: AppColors.ink2),
                           ),
                         ],
@@ -102,6 +113,11 @@ class OrderHeader extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              const SizedBox(height: AppSpace.x6),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: _ViewSwitch(view: view, onView: onView),
               ),
               const SizedBox(height: AppSpace.x6),
               SizedBox(
@@ -126,6 +142,58 @@ class OrderHeader extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ViewSwitch extends StatelessWidget {
+  const _ViewSwitch({required this.view, required this.onView});
+
+  final OrderView view;
+  final ValueChanged<OrderView> onView;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppColors.segment,
+        borderRadius: BorderRadius.circular(AppRadius.box),
+      ),
+      child: Row(
+        children: [
+          for (final (v, label) in const [
+            (OrderView.item, 'Per barang'),
+            (OrderView.customer, 'Per pelanggan'),
+          ]) ...[
+            if (v != OrderView.item) const SizedBox(width: 4),
+            Expanded(
+              child: Semantics(
+                selected: v == view,
+                child: PressScale(
+                  onTap: () => onView(v),
+                  child: Container(
+                    height: AppSize.tapMin,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: v == view ? AppColors.tag : null,
+                      borderRadius: BorderRadius.circular(AppRadius.chip),
+                    ),
+                    child: Text(
+                      label,
+                      style: ui(
+                        14,
+                        weight: v == view ? FontWeight.w800 : FontWeight.w700,
+                        color: v == view ? AppColors.ink : AppColors.label,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

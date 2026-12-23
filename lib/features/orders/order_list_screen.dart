@@ -9,16 +9,18 @@ import '../../widgets/app_sheet.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/main_tab_bar.dart';
 import '../shop/shop_nav.dart';
+import 'customer_groups.dart';
 import 'format.dart';
 import 'order.dart';
 import 'order_form_screen.dart';
+import 'widgets/customer_card.dart';
 import 'widgets/order_card.dart';
 import 'widgets/order_detail_sheet.dart';
 import 'widgets/order_header.dart';
 import 'widgets/price_sheet.dart';
 
 /// Titipan di satu bazaar (layar 2 opsi A): header + chip filter, kartu
-/// titipan, lembar detail (ubah status), lembar "Isi harga dulu", dan toast
+/// titipan per barang atau per pelanggan (papan F1), lembar detail (ubah status), lembar "Isi harga dulu", dan toast
 /// dengan Urungkan.
 class OrderListScreen extends StatefulWidget {
   const OrderListScreen({
@@ -46,6 +48,10 @@ enum _Sheet { detail, price }
 
 class _OrderListScreenState extends State<OrderListScreen> {
   final _toast = ToastController();
+  OrderView _view = OrderView.item;
+
+  /// Pelanggan (customerId) yang kartunya ditutup.
+  final _collapsed = <String>{};
   OrderStatus? _filter;
   String? _selectedId;
   _Sheet _sheet = _Sheet.detail;
@@ -105,10 +111,10 @@ class _OrderListScreenState extends State<OrderListScreen> {
     );
   }
 
-  Future<void> _chatWa(Order o) async {
-    final number = waNumber(o.wa);
+  Future<void> _chatWa(String customer, String wa) async {
+    final number = waNumber(wa);
     if (number.isEmpty) {
-      _toast.show('Nomor WA ${o.customer} belum ada');
+      _toast.show('Nomor WA $customer belum ada');
       return;
     }
     final ok = await widget.launcher(
@@ -143,6 +149,41 @@ class _OrderListScreenState extends State<OrderListScreen> {
     _toast.show('Titipan dihapus', onUndo: () => _repo.saveOrder(o));
   }
 
+  Widget _itemList(List<Order> rows, EdgeInsets padding) => ListView.separated(
+    key: const ValueKey(OrderView.item),
+    padding: padding,
+    itemCount: rows.length,
+    separatorBuilder: (_, _) => const SizedBox(height: AppSpace.x4),
+    itemBuilder: (_, i) => OrderCard(
+      key: ValueKey(rows[i].id),
+      order: rows[i],
+      onTap: () => _open(rows[i]),
+    ),
+  );
+
+  Widget _customerList(List<Order> orders, EdgeInsets padding) {
+    final groups = groupByCustomer(orders, _filter);
+    return ListView.separated(
+      key: const ValueKey(OrderView.customer),
+      padding: padding,
+      itemCount: groups.length,
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpace.x4),
+      itemBuilder: (_, i) {
+        final g = groups[i];
+        return CustomerCard(
+          key: ValueKey(g.id),
+          group: g,
+          open: !_collapsed.contains(g.id),
+          onToggle: () => setState(() {
+            if (!_collapsed.remove(g.id)) _collapsed.add(g.id);
+          }),
+          onOrder: _open,
+          onChatWa: () => _chatWa(g.name, g.wa),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -157,7 +198,12 @@ class _OrderListScreenState extends State<OrderListScreen> {
             ? null
             : _repo.orderById(_selectedId!);
         final open = selected != null;
-        final bottomInset = MediaQuery.paddingOf(context).bottom;
+        final listPadding = EdgeInsets.fromLTRB(
+          16,
+          12,
+          16,
+          AppSpace.listBottom + MediaQuery.paddingOf(context).bottom,
+        );
 
         return PopScope(
           canPop: !open,
@@ -175,6 +221,8 @@ class _OrderListScreenState extends State<OrderListScreen> {
                       filter: _filter,
                       onBack: () => Navigator.of(context).maybePop(),
                       onFilter: (s) => setState(() => _filter = s),
+                      view: _view,
+                      onView: (v) => setState(() => _view = v),
                     ),
                     Expanded(
                       child: rows.isEmpty
@@ -183,22 +231,9 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                   ? 'Belum ada titipan. Ketuk tombol + untuk mencatat.'
                                   : 'Tidak ada titipan dengan status ini.',
                             )
-                          : ListView.separated(
-                              padding: EdgeInsets.fromLTRB(
-                                16,
-                                12,
-                                16,
-                                AppSpace.listBottom + bottomInset,
-                              ),
-                              itemCount: rows.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(height: AppSpace.x4),
-                              itemBuilder: (_, i) => OrderCard(
-                                key: ValueKey(rows[i].id),
-                                order: rows[i],
-                                onTap: () => _open(rows[i]),
-                              ),
-                            ),
+                          : _view == OrderView.customer
+                          ? _customerList(orders, listPadding)
+                          : _itemList(rows, listPadding),
                     ),
                   ],
                 ),
@@ -248,7 +283,8 @@ class _OrderListScreenState extends State<OrderListScreen> {
                             }
                             _repo.saveOrder(selected.copyWith(paid: v));
                           },
-                          onChatWa: () => _chatWa(selected),
+                          onChatWa: () =>
+                              _chatWa(selected.customer, selected.wa),
                           onFillPrice: () =>
                               setState(() => _sheet = _Sheet.price),
                           onDelete: () => _delete(selected),

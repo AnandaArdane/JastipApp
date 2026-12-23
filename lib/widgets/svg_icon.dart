@@ -36,6 +36,7 @@ abstract final class Icons24 {
       '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>';
   static const back = '<path d="m15 6-6 6 6 6"/>';
   static const chevronRight = '<path d="m9 6 6 6-6 6"/>';
+  static const chevronDown = '<path d="m6 9 6 6 6-6"/>';
   static const add = '<path d="M12 5v14M5 12h14"/>';
   static const close = '<path d="M7 7l10 10M17 7 7 17"/>';
   static const check = '<path d="m5 12 4.5 4.5L19 7"/>';
