@@ -262,6 +262,7 @@ class _BillSheetState extends State<BillSheet> {
           else
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.only(bottom: 2),
               child: Row(
                 children: [
                   for (final a in _repo.accounts) ...[
@@ -488,16 +489,21 @@ class _Rows extends StatelessWidget {
       color: AppColors.tag,
       borderRadius: BorderRadius.circular(AppRadius.box),
     ),
+    padding: const EdgeInsets.all(1),
     foregroundDecoration: BoxDecoration(
       border: Border.all(color: AppColors.line),
       borderRadius: BorderRadius.circular(AppRadius.box),
     ),
     child: Column(
       children: [
-        for (var i = 0; i < rows.length; i++) ...[
-          if (i > 0) Container(height: 1, color: AppColors.rowLine),
-          rows[i],
-        ],
+        for (final row in rows)
+          DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: AppColors.rowLine)),
+            ),
+            child: row,
+          ),
       ],
     ),
   );
@@ -570,7 +576,7 @@ class _Total extends StatelessWidget {
   Widget build(BuildContext context) => DashedBorder(
     radius: AppRadius.box,
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 15.5, vertical: 13.5),
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
       child: Row(
         children: [
           Expanded(
@@ -646,6 +652,7 @@ class _Bubble extends StatelessWidget {
         children: [
           if (struk)
             Container(
+              margin: const EdgeInsets.only(top: 8),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
                 color: AppColors.tag,

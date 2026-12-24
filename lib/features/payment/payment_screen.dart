@@ -357,7 +357,7 @@ class _PayCard extends StatelessWidget {
     final o = order;
     final (tag, tagBg, tagFg) = switch (tab) {
       _Tab.wait => ('Menunggu', AppColors.warnBg, const Color(0xFF7A5300)),
-      _Tab.unsent => ('Belum dikirim', AppColors.knownBg, AppColors.knownInk),
+      _Tab.unsent => ('Belum dikabari', AppColors.knownBg, AppColors.knownInk),
       _Tab.paid => (
         'Sudah bayar',
         const Color(0xFFE2F4EC),
@@ -450,6 +450,7 @@ class _PayCard extends StatelessWidget {
             _Tab.unsent => Row(
               children: [
                 Expanded(
+                  flex: 166,
                   child: _Act(
                     'Sudah transfer',
                     onPaid,
@@ -459,6 +460,7 @@ class _PayCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpace.x4),
                 Expanded(
+                  flex: 154,
                   child: _Act(
                     'Kirim info',
                     onSend,
@@ -472,6 +474,7 @@ class _PayCard extends StatelessWidget {
             _Tab.paid => Row(
               children: [
                 Expanded(
+                  flex: 167,
                   child: _Act(
                     'Urungkan',
                     onUndo,
@@ -482,6 +485,7 @@ class _PayCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpace.x4),
                 Expanded(
+                  flex: 153,
                   child: _Act(
                     'Beli di Mode belanja',
                     onShop,

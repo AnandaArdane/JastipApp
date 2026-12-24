@@ -123,7 +123,7 @@ void main() {
     await t.tap(find.text(target.name));
     await t.pumpAndSettle();
 
-    final send = find.text('Kirim info harga dan transfer');
+    final send = find.text('Kirim info harga dan transfer ke WA');
     await t.tap(send.first);
     await t.pumpAndSettle();
     expect(find.text('Barang ada'), findsOneWidget);

@@ -98,7 +98,7 @@ class BrandHeader extends StatelessWidget {
   final int percent;
 
   /// Tinggi total (termasuk jarak atas dan bawah) untuk header yang menempel.
-  static const extent = 82.0;
+  static const extent = 83.0;
 
   @override
   Widget build(BuildContext context) {
@@ -109,7 +109,7 @@ class BrandHeader extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
           color: AppColors.tag,
-          border: Border.all(color: AppColors.ink, width: 1.5),
+          border: Border.all(color: AppColors.ink, width: AppSize.line),
           borderRadius: BorderRadius.circular(AppRadius.card),
         ),
         child: Row(
@@ -249,51 +249,41 @@ class ShopCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
+                  margin: const EdgeInsets.only(top: 2),
                   padding: const EdgeInsets.symmetric(horizontal: 5),
                   decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.ink, width: 1.5),
+                    border: Border.all(
+                      color: AppColors.ink,
+                      width: AppSize.line,
+                    ),
                     borderRadius: BorderRadius.circular(AppRadius.xs),
                   ),
                   child: Text(o.size, style: AppText.sizeBadge),
                 ),
                 const SizedBox(width: AppSpace.x4),
                 Expanded(
-                  child: Text(
-                    o.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.itemName.copyWith(
-                      decoration: o.status == OrderStatus.kosong
-                          ? TextDecoration.lineThrough
-                          : null,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: Text(
+                      o.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.itemName.copyWith(
+                        decoration: o.status == OrderStatus.kosong
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(width: AppSpace.x4),
-                if (o.price > 0)
-                  Text(rk(o.price), style: AppText.price)
-                else
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.warnBg,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      'Harga belum',
-                      style: ui(
-                        12,
-                        weight: FontWeight.w700,
-                        color: AppColors.warnInk,
-                      ),
-                    ),
-                  ),
+                Text(
+                  o.price > 0 ? rk(o.price) : 'Harga belum',
+                  style: AppText.price,
+                ),
               ],
             ),
             const SizedBox(height: AppSpace.x2),
@@ -558,7 +548,7 @@ class _Action extends StatelessWidget {
           color: bg,
           border: border == null
               ? null
-              : Border.all(color: border!, width: 1.5),
+              : Border.all(color: border!, width: AppSize.line),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(

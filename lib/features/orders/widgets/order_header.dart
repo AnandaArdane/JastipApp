@@ -123,11 +123,12 @@ class OrderHeader extends StatelessWidget {
                 child: _ViewSwitch(view: view, onView: onView),
               ),
               const SizedBox(height: AppSpace.x6),
-              SizedBox(
+              Container(
                 height: AppSize.chip + 12,
+                margin: const EdgeInsets.symmetric(horizontal: 16),
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  padding: const EdgeInsets.only(bottom: 12),
                   itemCount: items.length + (onPayment == null ? 0 : 1),
                   separatorBuilder: (_, _) =>
                       const SizedBox(width: AppSpace.x3),
@@ -161,9 +162,9 @@ class _ViewSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     // Lebar mengikuti panjang teks, seperti `flex: 1 1 auto` di mockup.
     const flex = {
-      OrderView.customer: 132,
-      OrderView.brand: 100,
-      OrderView.item: 109,
+      OrderView.customer: 1331,
+      OrderView.brand: 1005,
+      OrderView.item: 1084,
     };
     return Container(
       padding: const EdgeInsets.all(4),
@@ -260,7 +261,7 @@ class _Chip extends StatelessWidget {
         child: Row(
           children: [
             Text(label, style: AppText.chip.copyWith(color: fg)),
-            const SizedBox(width: 3),
+            const SizedBox(width: 2.34),
             Text('$count', style: AppText.chipCount.copyWith(color: fg)),
           ],
         ),

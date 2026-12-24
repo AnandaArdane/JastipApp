@@ -186,6 +186,7 @@ class CustomerCard extends StatelessWidget {
         color: AppColors.tag,
         borderRadius: BorderRadius.circular(18),
       ),
+      padding: const EdgeInsets.all(1),
       foregroundDecoration: BoxDecoration(
         border: Border.all(color: AppColors.line),
         borderRadius: BorderRadius.circular(18),
@@ -259,6 +260,7 @@ class CustomerCard extends StatelessWidget {
   );
 
   Widget _foot() => Container(
+    constraints: const BoxConstraints(minHeight: 44),
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
     decoration: const BoxDecoration(
       color: AppColors.cardFoot,
@@ -317,15 +319,15 @@ class CustomerCard extends StatelessWidget {
             semanticLabel: 'Chat WA ${group.name}',
             child: Container(
               width: 48,
-              height: AppSize.tapMin,
+              height: 30,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: AppColors.waBg,
-                borderRadius: BorderRadius.circular(AppRadius.input),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: const SvgIcon(
                 Icons24.whatsapp,
-                size: 22,
+                size: 18,
                 color: AppColors.waInk,
                 strokeWidth: 2.2,
               ),
@@ -357,7 +359,8 @@ class _ItemRow extends StatelessWidget {
     return PressScale(
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 62),
+        // Di mockup baris per pelanggan 81px, per brand 66px.
+        constraints: BoxConstraints(minHeight: showCustomer ? 62 : 81),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: const BoxDecoration(
           border: Border(top: BorderSide(color: AppColors.rowLine)),

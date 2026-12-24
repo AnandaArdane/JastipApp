@@ -273,7 +273,10 @@ class _EventListScreenState extends State<EventListScreen> {
                               ),
                               children: [
                                 if (live.isNotEmpty) ...[
-                                  const SectionTitle('Sedang berlangsung'),
+                                  const SectionTitle(
+                                    'Sedang berlangsung',
+                                    first: true,
+                                  ),
                                   for (final e in live) ...[
                                     LiveEventCard(
                                       event: e,
@@ -285,7 +288,10 @@ class _EventListScreenState extends State<EventListScreen> {
                                   ],
                                 ],
                                 if (upcoming.isNotEmpty) ...[
-                                  const SectionTitle('Akan datang'),
+                                  SectionTitle(
+                                    'Akan datang',
+                                    first: live.isEmpty,
+                                  ),
                                   for (final e in upcoming) ...[
                                     EventRowCard(
                                       event: e,
@@ -299,7 +305,10 @@ class _EventListScreenState extends State<EventListScreen> {
                                   ],
                                 ],
                                 if (done.isNotEmpty) ...[
-                                  const SectionTitle('Selesai'),
+                                  SectionTitle(
+                                    'Selesai',
+                                    first: live.isEmpty && upcoming.isEmpty,
+                                  ),
                                   for (final e in done) ...[
                                     EventRowCard(
                                       event: e,
@@ -419,7 +428,7 @@ class _SearchBox extends StatelessWidget {
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
-                  contentPadding: EdgeInsets.zero,
+                  contentPadding: const EdgeInsets.only(left: 2),
                   hintText: 'Cari bazaar atau penyelenggara',
                   hintStyle: ui(15, color: AppColors.hint),
                 ),
@@ -444,7 +453,7 @@ class _RestoreButton extends StatelessWidget {
       height: AppSize.buttonSecondary,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        border: Border.all(color: AppColors.ink, width: 1.5),
+        border: Border.all(color: AppColors.ink, width: AppSize.line),
         borderRadius: BorderRadius.circular(AppRadius.button),
       ),
       child: Text(

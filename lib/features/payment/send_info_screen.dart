@@ -253,8 +253,8 @@ class _SendInfoScreenState extends State<SendInfoScreen> {
                   DashedBorder(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 15.5,
-                        vertical: 13.5,
+                        horizontal: 15.33,
+                        vertical: 13.33,
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -459,7 +459,7 @@ class _FeeChip extends StatelessWidget {
       color: on ? AppColors.tag : AppColors.chip,
       border: Border.all(
         color: on ? AppColors.ink : AppColors.chip,
-        width: 1.5,
+        width: AppSize.line,
       ),
       borderRadius: BorderRadius.circular(AppRadius.chip),
     ),
@@ -480,7 +480,7 @@ class AccountPick extends StatelessWidget {
       color: AppColors.tag,
       border: Border.all(
         color: on ? AppColors.ink : AppColors.line,
-        width: on ? 1.5 : 1,
+        width: on ? AppSize.line : 1,
       ),
       borderRadius: BorderRadius.circular(14),
     ),

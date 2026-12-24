@@ -159,6 +159,7 @@ class _ReportScreenState extends State<ReportScreen> {
                         clipBehavior: Clip.antiAlias,
                         decoration: _cardDeco,
                         foregroundDecoration: _cardLine,
+                        padding: const EdgeInsets.all(1),
                         child: Column(
                           children: [
                             const _TableHead(),
@@ -184,6 +185,7 @@ class _ReportScreenState extends State<ReportScreen> {
                       clipBehavior: Clip.antiAlias,
                       decoration: _cardDeco,
                       foregroundDecoration: _cardLine,
+                      padding: const EdgeInsets.all(1),
                       child: Column(
                         children: [
                           for (var i = 0; i < events.length; i++)
@@ -199,7 +201,6 @@ class _ReportScreenState extends State<ReportScreen> {
                               bg: events[i].id == widget.event.id
                                   ? const Color(0xFFF2F6FF)
                                   : null,
-                              first: i == 0,
                             ),
                         ],
                       ),
@@ -374,7 +375,7 @@ class _HeroCard extends StatelessWidget {
             'dari ${r.bought.length} barang dibeli · $searching masih dicari',
             style: ui(12.5, color: _onDark),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 11),
           const DashedLine(color: Color(0xFF4A453E)),
           const SizedBox(height: 10),
           Row(
@@ -531,7 +532,7 @@ class _TodoBanner extends StatelessWidget {
           if (show)
             for (final o in refunds)
               Container(
-                constraints: const BoxConstraints(minHeight: 56),
+                constraints: const BoxConstraints(minHeight: 57),
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: const BoxDecoration(
                   border: Border(top: BorderSide(color: Color(0xFFF0E3B5))),
@@ -553,6 +554,7 @@ class _TodoBanner extends StatelessWidget {
                               color: AppColors.kosongInk,
                             ),
                           ),
+                          const SizedBox(height: 1),
                           Text(
                             '${o.name} ${o.status.label.toLowerCase()} · ${rk(o.price + o.fee)}',
                             maxLines: 1,
@@ -645,7 +647,6 @@ class _TableRow extends StatelessWidget {
     required this.pct,
     required this.bar,
     this.bg,
-    this.first = false,
   });
   final String name;
   final String sub;
@@ -654,7 +655,6 @@ class _TableRow extends StatelessWidget {
   final double pct;
   final Color bar;
   final Color? bg;
-  final bool first;
 
   @override
   Widget build(BuildContext context) {
@@ -663,9 +663,7 @@ class _TableRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
         color: bg,
-        border: first
-            ? null
-            : const Border(top: BorderSide(color: AppColors.rowLine)),
+        border: const Border(top: BorderSide(color: AppColors.rowLine)),
       ),
       child: Column(
         children: [

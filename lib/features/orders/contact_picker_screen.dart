@@ -191,6 +191,7 @@ class _ContactPickerScreenState extends State<ContactPickerScreen> {
             color: AppColors.tag,
             borderRadius: BorderRadius.circular(AppRadius.card),
           ),
+          padding: const EdgeInsets.all(1),
           foregroundDecoration: BoxDecoration(
             border: Border.all(color: AppColors.line),
             borderRadius: BorderRadius.circular(AppRadius.card),
@@ -211,7 +212,6 @@ class _ContactPickerScreenState extends State<ContactPickerScreen> {
                       _ContactRow(
                         list[i],
                         known: _isKnown(list[i]),
-                        first: i == 0,
                         onTap: () => Navigator.of(context).pop(list[i]),
                       ),
                   ],
@@ -240,11 +240,11 @@ class _SearchBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: AppSize.input + 3,
+      height: AppSize.input + 2 * AppSize.line,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
         color: AppColors.tag,
-        border: Border.all(color: AppColors.ink, width: 1.5),
+        border: Border.all(color: AppColors.ink, width: AppSize.line),
         borderRadius: BorderRadius.circular(AppRadius.box),
       ),
       child: Row(
@@ -270,7 +270,7 @@ class _SearchBox extends StatelessWidget {
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
-                  contentPadding: EdgeInsets.zero,
+                  contentPadding: const EdgeInsets.only(left: 2),
                   hintText: 'Cari nama atau nomor',
                   hintStyle: ui(15, color: AppColors.hint),
                 ),
@@ -346,16 +346,10 @@ class _RecentTile extends StatelessWidget {
 }
 
 class _ContactRow extends StatelessWidget {
-  const _ContactRow(
-    this.c, {
-    required this.known,
-    required this.first,
-    required this.onTap,
-  });
+  const _ContactRow(this.c, {required this.known, required this.onTap});
 
   final PhoneContact c;
   final bool known;
-  final bool first;
   final VoidCallback onTap;
 
   @override
@@ -368,9 +362,7 @@ class _ContactRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
           color: AppColors.tag,
-          border: first
-              ? null
-              : const Border(top: BorderSide(color: AppColors.rowLine)),
+          border: const Border(top: BorderSide(color: AppColors.rowLine)),
         ),
         child: Row(
           children: [

@@ -96,7 +96,10 @@ class _PriceSheetState extends State<PriceSheet> {
       children: [
         Text('Isi harga dulu', style: AppText.sheetTitle),
         const SizedBox(height: AppSpace.x2),
-        Text(widget.blurb, style: AppText.bodySecondary),
+        Text(
+          widget.blurb,
+          style: ui(13.5, color: AppColors.label, height: 19 / 13.5),
+        ),
         const SizedBox(height: 14),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -168,7 +171,7 @@ class _PriceSheetState extends State<PriceSheet> {
                         color: f == _chips[i] * 1000
                             ? AppColors.ink
                             : AppColors.chip,
-                        width: 1.5,
+                        width: AppSize.line,
                       ),
                       borderRadius: BorderRadius.circular(AppRadius.chip),
                     ),
@@ -185,7 +188,10 @@ class _PriceSheetState extends State<PriceSheet> {
         const SizedBox(height: 14),
         DashedBorder(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 15.33,
+              vertical: 13.33,
+            ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -202,7 +208,7 @@ class _PriceSheetState extends State<PriceSheet> {
         Row(
           children: [
             Expanded(
-              flex: 10,
+              flex: 1387,
               child: PressScale(
                 onTap: widget.onCancel,
                 child: Container(
@@ -222,7 +228,7 @@ class _PriceSheetState extends State<PriceSheet> {
             ),
             const SizedBox(width: AppSpace.x4),
             Expanded(
-              flex: 14,
+              flex: 2033,
               child: PressScale(
                 onTap: _submit,
                 child: Container(
@@ -301,7 +307,7 @@ class MoneyField extends StatelessWidget {
             color: AppColors.tag,
             border: Border.all(
               color: error != null ? AppColors.danger : AppColors.line,
-              width: error != null ? 2 : 1.5,
+              width: error != null ? 2 : AppSize.line,
             ),
             borderRadius: BorderRadius.circular(AppRadius.input),
           ),
@@ -325,7 +331,7 @@ class MoneyField extends StatelessWidget {
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
                       focusedBorder: InputBorder.none,
-                      contentPadding: EdgeInsets.zero,
+                      contentPadding: const EdgeInsets.only(left: 2),
                       hintText: '0',
                       hintStyle: mono(16, color: AppColors.hint),
                     ),

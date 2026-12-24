@@ -51,7 +51,13 @@ class AccountsScreen extends StatefulWidget {
 
 class _AccountsScreenState extends State<AccountsScreen> {
   final _toast = ToastController();
-  late final _note = TextEditingController(text: widget.repository.paymentNote);
+  // Kursor di awal, supaya catatan panjang terbaca dari depan.
+  late final _note = TextEditingController.fromValue(
+    TextEditingValue(
+      text: widget.repository.paymentNote,
+      selection: const TextSelection.collapsed(offset: 0),
+    ),
+  );
   bool _adding = false;
 
   JastipRepository get _repo => widget.repository;
@@ -242,7 +248,7 @@ class _AccountRow extends StatelessWidget {
         color: AppColors.tag,
         border: Border.all(
           color: isDefault ? AppColors.ink : AppColors.line,
-          width: isDefault ? 1.5 : 1,
+          width: isDefault ? AppSize.line : 1,
         ),
         borderRadius: BorderRadius.circular(AppRadius.card),
       ),
@@ -392,7 +398,7 @@ class _AddAccountSheetState extends State<_AddAccountSheet> {
           textCapitalization: TextCapitalization.words,
           error: err(_holder),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         PressScale(
           onTap: _save,
           child: Container(

@@ -148,6 +148,8 @@ class _ShopScreenState extends State<ShopScreen> {
           slivers.add(
             SliverMainAxisGroup(
               slivers: [
+                if (slivers.isNotEmpty)
+                  const SliverToBoxAdapter(child: SizedBox(height: 4)),
                 SliverPersistentHeader(
                   pinned: true,
                   delegate: BrandHeaderDelegate(

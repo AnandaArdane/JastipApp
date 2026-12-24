@@ -7,6 +7,8 @@ import '../format.dart';
 import '../order.dart';
 import 'status_badge.dart';
 
+const _wide = TextStyle(letterSpacing: 3.8);
+
 /// Kartu titipan di daftar: brand + ukuran, nama + harga, variasi · pelanggan
 /// + status. Ketuk membuka lembar detail.
 class OrderCard extends StatelessWidget {
@@ -20,9 +22,6 @@ class OrderCard extends StatelessWidget {
     final o = order;
     final struck =
         o.status == OrderStatus.kosong || o.status == OrderStatus.batal;
-    final info = o.variant.isEmpty
-        ? o.customer
-        : '${o.variant} · ${o.customer}';
 
     final card = Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -73,8 +72,19 @@ class OrderCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  info,
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      if (o.variant.isNotEmpty) ...[
+                        TextSpan(text: o.variant),
+                        // Spasi di sekitar titik dilebarkan, seperti mockup.
+                        const TextSpan(text: ' ', style: _wide),
+                        const TextSpan(text: '·'),
+                        const TextSpan(text: ' ', style: _wide),
+                      ],
+                      TextSpan(text: o.customer),
+                    ],
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.meta,
@@ -104,9 +114,10 @@ class _SizeBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      height: 19.33,
       padding: const EdgeInsets.symmetric(horizontal: 5),
       decoration: BoxDecoration(
-        border: Border.all(color: AppColors.ink, width: 1.5),
+        border: Border.all(color: AppColors.ink, width: AppSize.line),
         borderRadius: BorderRadius.circular(AppRadius.xs),
       ),
       child: Text(size, style: AppText.sizeBadge),

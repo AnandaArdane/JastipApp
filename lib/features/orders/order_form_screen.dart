@@ -225,7 +225,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                         textCapitalization: TextCapitalization.words,
                       ),
                       if (_recentBrands.isNotEmpty) ...[
-                        const SizedBox(height: AppSpace.x4),
+                        const SizedBox(height: AppSpace.x3),
                         SizedBox(
                           height: 32,
                           child: ListView.separated(
@@ -286,7 +286,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                         controller: _variant,
                         hint: 'Warna, motif, atau model',
                       ),
-                      const SizedBox(height: AppSpace.x5),
+                      SizedBox(height: _priceOpen ? 10 : 12),
                       if (!_priceOpen)
                         PressScale(
                           onTap: () => setState(() => _priceOpen = true),
@@ -358,7 +358,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: AppSpace.x4),
+                        const SizedBox(height: AppSpace.x5),
                         Row(
                           children: [
                             for (var i = 0; i < _feeChips.length; i++) ...[
@@ -488,7 +488,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
               child: DashedBorder(
                 child: Container(
                   height: AppSize.tapMin,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 13.33),
                   child: Row(
                     children: [
                       const SvgIcon(
@@ -647,12 +647,12 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
       child: Container(
         height: 40,
         constraints: const BoxConstraints(minWidth: 44),
-        padding: const EdgeInsets.symmetric(horizontal: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 9.67),
         decoration: BoxDecoration(
           color: on ? AppColors.ink : AppColors.tag,
           border: Border.all(
             color: on ? AppColors.ink : AppColors.line,
-            width: 1.5,
+            width: AppSize.line,
           ),
           borderRadius: BorderRadius.circular(AppRadius.chip),
         ),
@@ -678,59 +678,66 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Tempel chat WA', style: AppText.sheetTitle),
-        const SizedBox(height: AppSpace.x4),
+        const SizedBox(height: AppSpace.x6),
         Text(
           'Salin balasan pelanggan dari WhatsApp, tempel di sini. Isian form terisi otomatis.',
-          style: AppText.bodySecondary,
+          style: ui(13.5, color: AppColors.label),
         ),
         const SizedBox(height: AppSpace.x6),
-        Container(
-          constraints: const BoxConstraints(minHeight: 130),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: AppColors.tag,
-            border: Border.all(color: AppColors.line, width: 1.5),
-            borderRadius: BorderRadius.circular(AppRadius.input),
-          ),
-          child: Semantics(
-            label: 'Chat WA',
-            child: TextField(
-              controller: _paste,
-              minLines: 5,
-              maxLines: 8,
-              style: mono(13, height: 1.5),
-              cursorColor: AppColors.ink,
-              decoration: InputDecoration(
-                isCollapsed: true,
-                filled: false,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                hintText: 'Nama barang: Abaya Kaftan Bordir\nBrand: Huwaida Atelier\nUkuran: L\nVariasi: Hitam, list emas',
-                hintStyle: mono(13, height: 1.5, color: AppColors.ink3),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpace.x4),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: PressScale(
-            onTap: _pasteFromClipboard,
-            child: Container(
-              height: 40,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              alignment: Alignment.center,
+        Stack(
+          children: [
+            Container(
+              height: 156,
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.chip,
-                borderRadius: BorderRadius.circular(AppRadius.chip),
+                color: AppColors.tag,
+                border: Border.all(color: AppColors.line, width: AppSize.line),
+                borderRadius: BorderRadius.circular(AppRadius.input),
               ),
-              child: Text(
-                'Tempel dari papan klip',
-                style: ui(13, weight: FontWeight.w700),
+              child: Semantics(
+                label: 'Chat WA',
+                child: TextField(
+                  controller: _paste,
+                  maxLines: null,
+                  expands: true,
+                  textAlignVertical: TextAlignVertical.top,
+                  style: mono(13, height: 1.5),
+                  cursorColor: AppColors.ink,
+                  decoration: InputDecoration(
+                    isCollapsed: true,
+                    contentPadding: EdgeInsets.zero,
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    hintText: 'Nama barang: Abaya Kaftan Bordir\nBrand: Huwaida Atelier\nUkuran: L\nVariasi: Hitam, list emas',
+                    hintStyle: mono(13, height: 1.5, color: AppColors.hint),
+                  ),
+                ),
               ),
             ),
-          ),
+            Positioned(
+              right: 8,
+              bottom: 8,
+              child: PressScale(
+                onTap: _pasteFromClipboard,
+                child: Container(
+                  height: 36,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: AppColors.chip,
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  child: Text(
+                    'Tempel',
+                    style: ui(12.5, weight: FontWeight.w700),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: AppSpace.x6),
         PressScale(
