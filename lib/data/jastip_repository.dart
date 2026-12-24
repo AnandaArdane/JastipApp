@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../features/orders/order.dart';
 import '../features/orders/format.dart';
+import '../features/payment/payment_message.dart' show cleanReceiptTitle;
 import 'jastip_store.dart';
 import 'uid.dart';
 
@@ -10,6 +11,9 @@ import 'uid.dart';
 /// Catatan bawaan di akhir pesan WA permintaan transfer.
 const defaultPaymentNote =
     'Kirim bukti transfer ya kak. Setelah transfer masuk, langsung aku belikan.';
+
+/// Judul bawaan di baris atas pesan tagihan.
+const defaultReceiptTitle = 'Titipan Abaya';
 
 class JastipRepository extends ChangeNotifier {
   JastipRepository(this._store);
@@ -24,6 +28,7 @@ class JastipRepository extends ChangeNotifier {
   List<EventCost> _costs = [];
   List<BankAccount> _accounts = [];
   String _note = defaultPaymentNote;
+  String _receiptTitle = defaultReceiptTitle;
 
   /// Semua pesanan di semua bazaar, urut id (lama ke baru).
   List<Order> get allOrders => List.unmodifiable(_orders);
@@ -48,6 +53,8 @@ class JastipRepository extends ChangeNotifier {
     _costs = await _store.loadCosts();
     _accounts = await _store.loadAccounts();
     _note = await _store.loadSetting('payment_note') ?? defaultPaymentNote;
+    _receiptTitle =
+        await _store.loadSetting('receipt_title') ?? defaultReceiptTitle;
     notifyListeners();
   }
 
@@ -222,6 +229,15 @@ class JastipRepository extends ChangeNotifier {
   Future<void> savePaymentNote(String note) async {
     _note = note.trim();
     await _store.saveSetting('payment_note', _note);
+    notifyListeners();
+  }
+
+  /// Judul di baris atas pesan tagihan. Kosong = pesan tanpa judul.
+  String get receiptTitle => _receiptTitle;
+
+  Future<void> saveReceiptTitle(String title) async {
+    _receiptTitle = cleanReceiptTitle(title);
+    await _store.saveSetting('receipt_title', _receiptTitle);
     notifyListeners();
   }
 

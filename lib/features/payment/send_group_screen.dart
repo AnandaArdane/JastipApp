@@ -12,6 +12,7 @@ import '../../widgets/svg_icon.dart';
 import '../orders/format.dart';
 import '../orders/order.dart';
 import 'accounts_screen.dart';
+import 'message_lines.dart';
 import 'payment_message.dart';
 
 typedef Launcher = Future<bool> Function(Uri uri, {LaunchMode mode});
@@ -126,6 +127,7 @@ class _BillSheetState extends State<BillSheet> {
   String _message(List<Order> chosen) => buildReceiptMessage(
     orders: chosen,
     date: widget.now(),
+    title: _repo.receiptTitle,
     account: _account,
     style: _style,
     eventName: _eventName,
@@ -660,11 +662,7 @@ class _Bubble extends StatelessWidget {
               ),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                child: Text(
-                  message.substring(3, end),
-                  softWrap: false,
-                  style: mono(11.5, height: 1.45),
-                ),
+                child: ReceiptLines(message.substring(3, end)),
               ),
             ),
           if (rest.isNotEmpty) Text(rest, style: ui(13, height: 1.5)),
