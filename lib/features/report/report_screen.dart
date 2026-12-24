@@ -12,13 +12,12 @@ import '../../widgets/press_scale.dart';
 import '../../widgets/screen_header.dart';
 import '../orders/format.dart';
 import '../orders/order.dart';
-import '../payment/payment_message.dart';
 import '../shop/shop_nav.dart';
+import 'refund_screen.dart';
 import 'report_data.dart';
 import 'widgets/cost_sheet.dart';
 
 const _onDark = Color(0xFFBDB5A8);
-const _white = Color(0xFFFFFFFF);
 const _onLight = Color(0xFFF5F1EA);
 
 /// Laporan satu bazaar (layar 7 opsi A): fee jastip, total belanja, biaya
@@ -46,7 +45,6 @@ class _ReportScreenState extends State<ReportScreen> {
   final _toast = ToastController();
   bool _costOpen = false;
   bool _allBrands = false;
-  bool _todoOpen = false;
 
   JastipRepository get _repo => widget.repository;
 
@@ -56,24 +54,11 @@ class _ReportScreenState extends State<ReportScreen> {
     super.dispose();
   }
 
-  Future<void> _refundWa(Order o) async {
-    final number = waNumber(o.wa);
-    if (number.isEmpty) {
-      _toast.show('Nomor WA ${o.customer} belum ada');
-      return;
-    }
-    final text = buildRefundMessage(customer: o.customer, orders: [o]);
-    final ok = await widget.launcher(
-      Uri.parse('https://wa.me/$number?text=${Uri.encodeComponent(text)}'),
-      mode: LaunchMode.externalApplication,
-    );
-    if (!ok) _toast.show('WhatsApp tidak bisa dibuka');
-  }
-
-  Future<void> _done(Order o) async {
-    await _repo.saveOrder(o.copyWith(refunded: true));
-    _toast.show('Refund ${o.customer} beres', onUndo: () => _repo.saveOrder(o));
-  }
+  void _openRefunds() => Navigator.of(context).push<void>(
+    MaterialPageRoute(
+      builder: (_) => RefundScreen(repository: _repo, event: widget.event),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -129,13 +114,7 @@ class _ReportScreenState extends State<ReportScreen> {
                       onCost: () => setState(() => _costOpen = true),
                     ),
                     const SizedBox(height: 8),
-                    _TodoBanner(
-                      refunds: r.refunds,
-                      open: _todoOpen,
-                      onToggle: () => setState(() => _todoOpen = !_todoOpen),
-                      onWa: _refundWa,
-                      onDone: _done,
-                    ),
+                    _TodoBanner(refunds: r.refunds, onOpen: _openRefunds),
                     _TitleRow(
                       'Rekap per brand',
                       action: brands.length > 3
@@ -469,137 +448,56 @@ class _DashPainter extends CustomPainter {
   bool shouldRepaint(_DashPainter old) => old.color != color;
 }
 
-/// Banner kuning "N perlu diberesin": ketuk untuk membuka daftar refund.
+/// Banner kuning "N pelanggan perlu direfund": ketuk untuk membuka layar
+/// Refund.
 class _TodoBanner extends StatelessWidget {
-  const _TodoBanner({
-    required this.refunds,
-    required this.open,
-    required this.onToggle,
-    required this.onWa,
-    required this.onDone,
-  });
+  const _TodoBanner({required this.refunds, required this.onOpen});
   final List<Order> refunds;
-  final bool open;
-  final VoidCallback onToggle;
-  final void Function(Order) onWa;
-  final void Function(Order) onDone;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final n = refunds.length;
-    final show = open && n > 0;
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: AppColors.warnBg,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        children: [
-          PressScale(
-            onTap: n == 0 ? null : onToggle,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 48),
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              alignment: Alignment.centerLeft,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      n == 0
-                          ? 'Semua beres, tidak ada refund'
-                          : '$n perlu diberesin: refund',
-                      style: ui(
-                        13.5,
-                        weight: FontWeight.w700,
-                        color: AppColors.kosongInk,
-                      ),
-                    ),
-                  ),
-                  if (n > 0)
-                    Text(
-                      show ? 'Tutup' : 'Lihat',
-                      style: ui(
-                        12.5,
-                        weight: FontWeight.w800,
-                        color: AppColors.kosongInk,
-                      ),
-                    ),
-                ],
+    final n = {
+      for (final o in refunds) o.customerId.isEmpty ? o.customer : o.customerId,
+    }.length;
+    final total = refunds.fold(0, (s, o) => s + o.price + o.fee);
+    return PressScale(
+      onTap: n == 0 ? null : onOpen,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: AppColors.warnBg,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                n == 0
+                    ? 'Semua beres, tidak ada refund'
+                    : '$n pelanggan perlu direfund · ${rkTotal(total)}',
+                style: ui(
+                  13.5,
+                  weight: FontWeight.w700,
+                  color: AppColors.kosongInk,
+                ),
               ),
             ),
-          ),
-          if (show)
-            for (final o in refunds)
-              Container(
-                constraints: const BoxConstraints(minHeight: 57),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: const BoxDecoration(
-                  border: Border(top: BorderSide(color: Color(0xFFF0E3B5))),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'Refund ke ${o.customer}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: ui(
-                              13.5,
-                              weight: FontWeight.w700,
-                              color: AppColors.kosongInk,
-                            ),
-                          ),
-                          const SizedBox(height: 1),
-                          Text(
-                            '${o.name} ${o.status.label.toLowerCase()} · ${rk(o.price + o.fee)}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: ui(12, color: const Color(0xFF6B5200)),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    _MiniBtn('WA', () => onWa(o), AppColors.beli),
-                    const SizedBox(width: 10),
-                    _MiniBtn('Beres', () => onDone(o), AppColors.ink),
-                  ],
+            if (n > 0)
+              Text(
+                'Lihat',
+                style: ui(
+                  12.5,
+                  weight: FontWeight.w800,
+                  color: AppColors.kosongInk,
                 ),
               ),
-        ],
+          ],
+        ),
       ),
     );
   }
-}
-
-class _MiniBtn extends StatelessWidget {
-  const _MiniBtn(this.label, this.onTap, this.bg);
-  final String label;
-  final VoidCallback onTap;
-  final Color bg;
-
-  @override
-  Widget build(BuildContext context) => PressScale(
-    onTap: onTap,
-    child: Container(
-      height: 36,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(9),
-      ),
-      child: Text(
-        label,
-        style: ui(12, weight: FontWeight.w800, color: _white),
-      ),
-    ),
-  );
 }
 
 const _colBelanja = 64.0;

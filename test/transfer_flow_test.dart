@@ -10,6 +10,7 @@ import 'package:jastip_app/features/payment/accounts_screen.dart';
 import 'package:jastip_app/features/payment/payment_screen.dart';
 import 'package:jastip_app/features/payment/send_group_screen.dart';
 import 'package:jastip_app/features/payment/send_info_screen.dart';
+import 'package:jastip_app/features/report/refund_screen.dart';
 import 'package:jastip_app/features/report/report_screen.dart';
 import 'package:jastip_app/features/shop/shop_screen.dart';
 import 'package:jastip_app/theme/app_theme.dart';
@@ -128,19 +129,21 @@ void main() {
     expect(repo.allOrders.single.fee, 30000);
   });
 
-  testWidgets('Refund: kirim, tercatat, lalu bisa diurungkan', (t) async {
+  testWidgets('Refund: satu ketukan, tercatat, lalu bisa diurungkan', (
+    t,
+  ) async {
     final repo = await _repo([
       _o('a', status: OrderStatus.kosong, paid: true),
       _o('b', status: OrderStatus.batal, paid: true),
     ]);
     await _pump(t, list, repo);
     await _tap(t, find.textContaining('Kirim refund').first);
-    expect(find.text('Refund Siti'), findsOneWidget);
-    expect(find.text('Rp240.000'), findsOneWidget);
-    await _tap(t, find.text('Kirim, tandai sudah direfund'));
-    expect(launched.single.toString(), startsWith('https://wa.me/6281234'));
+    expect(find.text('Refund'), findsWidgets);
+    expect(find.text('Rp240.000'), findsWidgets);
+    await _tap(t, find.text('Sudah transfer balik'));
     expect(repo.allOrders.every((o) => o.refunded), isTrue);
-    await _tap(t, find.text('Urungkan'));
+    expect(find.text('Semua refund sudah beres'), findsOneWidget);
+    await _tap(t, find.text('Urungkan').last);
     expect(repo.allOrders.any((o) => o.refunded), isFalse);
   });
 
@@ -178,7 +181,7 @@ void main() {
     'Pembayaran': (r, e) => PaymentScreen(repository: r, event: e),
     'Barang ada': (r, e) => SendInfoScreen(repository: r, orderId: 'a'),
     'Tagih': (r, e) => BillSheet(repository: r, orderId: 'a'),
-    'Refund': (r, e) => RefundSheet(repository: r, orders: [r.orderById('c')!]),
+    'Refund': (r, e) => RefundScreen(repository: r, event: e),
   };
   for (final s in screens.entries) {
     for (final w in [320.0, 360.0]) {

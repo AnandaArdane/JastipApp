@@ -1,0 +1,23 @@
+# Build iOS di Codemagic (tanpa Mac). Hasil: .ipa TANPA tanda tangan,
+# dipasang ke iPhone lewat Sideloadly / AltStore (lihat rencana/ios.md).
+workflows:
+  ios-unsigned:
+    name: iOS tanpa tanda tangan
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Ambil paket
+        script: flutter pub get
+      - name: Build iOS tanpa tanda tangan
+        script: flutter build ios --release --no-codesign --build-number=$BUILD_NUMBER
+      - name: Bungkus jadi .ipa
+        script: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr jastip-abaya-unsigned.ipa Payload
+    artifacts:
+      - jastip-abaya-unsigned.ipa
