@@ -39,3 +39,9 @@ Langkah pertama: jalankan workflow "Build iOS" dan lihat apakah lolos.
 3. Colok iPhone, aktifkan Developer Mode, lalu `flutter run --release`.
 4. Pertama kali: di iPhone buka Pengaturan > Umum > VPN & Manajemen Perangkat dan percayai profil developer.
 5. Kalau ada error, kirim pesannya ke thread ini supaya diperbaiki.
+
+## Build di Codemagic (tanpa Mac)
+Daftar di codemagic.io dengan akun GitHub, tambahkan repo ini, pilih workflow
+"iOS tanpa tanda tangan" (dari `codemagic.yaml`), lalu Start new build. Hasilnya
+`.ipa` tanpa tanda tangan: tetap dipasang lewat Sideloadly/AltStore di laptop
+(Apple ID gratis, berlaku 7 hari).
