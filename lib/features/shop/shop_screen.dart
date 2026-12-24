@@ -39,6 +39,7 @@ class _ShopScreenState extends State<ShopScreen> {
   final _toast = ToastController();
   String? _priceFor;
   bool _showHidden = false;
+  bool _showUnpaid = false;
 
   JastipRepository get _repo => widget.repository;
 
@@ -58,7 +59,7 @@ class _ShopScreenState extends State<ShopScreen> {
     final prev = o;
     await _repo.saveOrder(o.copyWith(paid: true));
     _toast.show(
-      '${o.name}: sudah transfer, sekarang bisa dibeli',
+      '${o.name}: sudah transfer, siap dibelanjakan',
       onUndo: () => _repo.saveOrder(prev),
     );
   }
@@ -125,6 +126,9 @@ class _ShopScreenState extends State<ShopScreen> {
             if (da != db) return da ? 1 : -1;
             return a.toLowerCase().compareTo(b.toLowerCase());
           });
+        // Barang yang belum transfer disembunyikan: belum boleh dibelanjakan.
+        bool locked(Order o) => !done(o) && !o.paid;
+        final unpaidCount = orders.where(locked).length;
         final hiddenCount = orders.where((o) => o.hidden).length;
         final doneCount = orders.where(done).length;
         final priceOrder = _priceFor == null
@@ -136,7 +140,7 @@ class _ShopScreenState extends State<ShopScreen> {
         for (final b in brands) {
           final items = [
             for (final o in all[b]!)
-              if (_showHidden || !o.hidden) o,
+              if ((_showHidden || !o.hidden) && (_showUnpaid || !locked(o))) o,
           ];
           if (items.isEmpty) continue;
           final todo = all[b]!.where((o) => !done(o)).length;
@@ -155,7 +159,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 SliverList.separated(
                   itemCount: items.length,
                   separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpace.x4),
+                      const SizedBox(height: AppSpace.x3),
                   itemBuilder: (_, i) {
                     final o = items[i];
                     return ShopCard(
@@ -180,6 +184,36 @@ class _ShopScreenState extends State<ShopScreen> {
                   },
                 ),
               ],
+            ),
+          );
+        }
+        if (unpaidCount > 0) {
+          slivers.insert(
+            0,
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: PressScale(
+                  onTap: () => setState(() => _showUnpaid = !_showUnpaid),
+                  child: DashedBorder(
+                    child: SizedBox(
+                      height: 46,
+                      child: Center(
+                        child: Text(
+                          _showUnpaid
+                              ? 'Sembunyikan yang belum transfer'
+                              : 'Tampilkan belum transfer ($unpaidCount)',
+                          style: ui(
+                            13.5,
+                            weight: FontWeight.w800,
+                            color: AppColors.label,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
           );
         }

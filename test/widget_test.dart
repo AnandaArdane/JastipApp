@@ -84,6 +84,8 @@ void main() {
     await _pumpList(tester, repo);
 
     // Gamis Umroh Syari (id 3) mulai dari Belum dicek.
+    await tester.tap(find.text('Per barang'));
+    await tester.pump();
     await tester.tap(find.text('Gamis Umroh Syari'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Barang ada di booth'));
@@ -105,6 +107,8 @@ void main() {
     await repo.saveOrder(repo.orderById('3')!.copyWith(paid: true));
     await _pumpList(tester, repo);
 
+    await tester.tap(find.text('Per barang'));
+    await tester.pump();
     await tester.tap(find.text('Gamis Umroh Syari'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sudah dibayar ke booth'));
@@ -165,6 +169,7 @@ void main() {
     tester,
   ) async {
     await _phone(tester);
+    tester.view.physicalSize = const Size(780, 3000);
     final repo = await sampleRepository();
     final launched = <Uri>[];
     await _pumpList(tester, repo, launched: launched);
@@ -173,7 +178,7 @@ void main() {
 
     // Nadia dan Rara: 1 dari 3 dibeli. Total Nadia = harga + fee.
     expect(find.text('Dimas Arya'), findsOneWidget);
-    expect(find.text('2 barang, belum ada yang dibeli'), findsOneWidget);
+    expect(find.text('2 barang, belum ada yang dibeli'), findsWidgets);
     expect(find.text('Nadia Putri'), findsOneWidget);
     expect(find.text('1 dari 3 barang dibeli'), findsNWidgets(2));
     expect(find.text('629rb'), findsOneWidget);

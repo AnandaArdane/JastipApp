@@ -8,7 +8,7 @@ import '../format.dart';
 import '../order.dart';
 
 /// Cara menampilkan titipan: satu kartu per barang, atau per pelanggan.
-enum OrderView { item, customer }
+enum OrderView { customer, brand, item }
 
 /// Header daftar titipan: kembali, nama bazaar + tanggal + jumlah, fee,
 /// pilihan tampilan, dan chip filter status dengan jumlahnya.
@@ -164,10 +164,11 @@ class _ViewSwitch extends StatelessWidget {
       child: Row(
         children: [
           for (final (v, label) in const [
-            (OrderView.item, 'Per barang'),
             (OrderView.customer, 'Per pelanggan'),
+            (OrderView.brand, 'Per brand'),
+            (OrderView.item, 'Per barang'),
           ]) ...[
-            if (v != OrderView.item) const SizedBox(width: 4),
+            if (v != OrderView.customer) const SizedBox(width: 4),
             Expanded(
               child: Semantics(
                 selected: v == view,
