@@ -6,6 +6,7 @@ import '../data/contacts_source.dart';
 import '../data/jastip_repository.dart';
 import '../features/events/event_list_screen.dart';
 import '../theme/app_theme.dart';
+import '../widgets/keyboard_guard.dart';
 
 class JastipApp extends StatelessWidget {
   const JastipApp({
@@ -33,9 +34,10 @@ class JastipApp extends StatelessWidget {
       theme: buildAppTheme(),
       // Ukuran huruf Android ("Ukuran font" di Pengaturan) tidak ikut
       // membesarkan teks, supaya tampilan persis sama dengan mockup.
+      navigatorObservers: [KeyboardDismissObserver()],
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
-        child: child!,
+        child: TapOutsideToDismiss(child: child!),
       ),
       home: EventListScreen(
         repository: repository,
