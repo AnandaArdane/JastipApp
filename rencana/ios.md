@@ -30,3 +30,12 @@ Langkah pertama: jalankan workflow "Build iOS" dan lihat apakah lolos.
 - Ikon aplikasi masih ikon bawaan Flutter (sama seperti Android); ganti kalau sudah ada desain ikon.
 - Belum terbukti sampai ada build di macOS: kompilasi Xcode, izin kontak di iPhone,
   dan tampilan font di layar iPhone.
+
+## Build di Mac sendiri (jalur yang dipilih)
+1. `git checkout claude/project-thread-8rrsh6 && flutter pub get`
+2. `open ios/Runner.xcworkspace`, lalu Runner > Signing & Capabilities:
+   centang "Automatically manage signing" dan pilih Team (Apple ID biasa cukup).
+   Kalau bundle id `id.jastip.jastipApp` sudah dipakai orang lain, ganti ke id unik.
+3. Colok iPhone, aktifkan Developer Mode, lalu `flutter run --release`.
+4. Pertama kali: di iPhone buka Pengaturan > Umum > VPN & Manajemen Perangkat dan percayai profil developer.
+5. Kalau ada error, kirim pesannya ke thread ini supaya diperbaiki.
