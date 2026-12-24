@@ -236,4 +236,48 @@ void main() {
     expect(rkTotal(1500000), '1,5jt');
     expect(rkTotal(10000000), '10jt');
   });
+
+  testWidgets(
+    'Tagih muncul untuk data lama; barang tanpa harga diberi petunjuk',
+    (tester) async {
+      await _phone(tester);
+      final repo = await sampleRepository();
+      final base = repo.allOrders.first;
+      // Pelanggan baru: satu barang lengkap, satu barang belum ada fee (data lama).
+      await repo.saveOrder(
+        base.copyWith(
+          id: '',
+          customer: 'Lama Sekali',
+          customerId: '',
+          wa: '081200000001',
+          price: 300000,
+          fee: 30000,
+          status: OrderStatus.baru,
+          paid: false,
+          refunded: false,
+          infoSentAt: null,
+        ),
+      );
+      await repo.saveOrder(
+        base.copyWith(
+          id: '',
+          customer: 'Lama Sekali',
+          customerId: '',
+          wa: '081200000001',
+          price: 250000,
+          fee: 0,
+          status: OrderStatus.tersedia,
+          paid: false,
+          refunded: false,
+          infoSentAt: null,
+        ),
+      );
+      await _pumpList(tester, repo);
+      expect(find.text('Tagih 330rb'), findsOneWidget);
+      expect(
+        find.textContaining('1 barang belum ada harga atau fee'),
+        findsOneWidget,
+      );
+    },
+  );
 }

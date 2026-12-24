@@ -135,9 +135,32 @@ class CustomerCard extends StatelessWidget {
       );
     }
     if (buttons.isEmpty) return const SizedBox.shrink();
+    // Sebagian barang belum ada harga: tidak ikut ditagih, jadi beri petunjuk.
+    final hint = g.billable.isNotEmpty && g.needPrice.isNotEmpty;
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-      child: Row(children: buttons),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: buttons),
+          if (hint)
+            PressScale(
+              onTap: () => onOrder(g.needPrice.first),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  '${g.needPrice.length} barang belum ada harga atau fee, '
+                  'belum ikut ditagih. Ketuk untuk mengisi.',
+                  style: ui(
+                    12.5,
+                    weight: FontWeight.w700,
+                    color: AppColors.warnInk,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
