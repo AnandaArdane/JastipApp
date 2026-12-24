@@ -67,6 +67,7 @@ void main() {
         matching: find.byType(Scrollable),
       ),
     );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Kosong'));
     await tester.pump();
     expect(find.text('Pashmina Silk Premium'), findsOneWidget);
@@ -198,7 +199,7 @@ void main() {
     expect(find.text('Abaya Premium Crinkle'), findsOneWidget);
     expect(find.text('French Khimar Ceruty'), findsNothing);
     expect(find.text('1 dari 3 barang dibeli'), findsNWidgets(2));
-    expect(find.text('Dibeli: harga 589rb + fee 40rb'), findsOneWidget);
+    expect(find.text('Harga 589rb + fee 40rb'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Chat WA Nadia Putri'));
     await tester.pump();
@@ -273,7 +274,7 @@ void main() {
         ),
       );
       await _pumpList(tester, repo);
-      expect(find.text('Tagih 330rb'), findsOneWidget);
+      expect(find.text('Tagih Rp330.000'), findsOneWidget);
       expect(
         find.textContaining('1 barang belum ada harga atau fee'),
         findsOneWidget,

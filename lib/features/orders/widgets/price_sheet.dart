@@ -327,7 +327,7 @@ class MoneyField extends StatelessWidget {
                       focusedBorder: InputBorder.none,
                       contentPadding: EdgeInsets.zero,
                       hintText: '0',
-                      hintStyle: mono(16, color: AppColors.ink3),
+                      hintStyle: mono(16, color: AppColors.hint),
                     ),
                   ),
                 ),

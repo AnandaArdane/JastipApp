@@ -8,6 +8,7 @@ import '../../theme/typography.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/main_tab_bar.dart';
 import '../../widgets/press_scale.dart';
+import '../../widgets/screen_header.dart';
 import '../../widgets/svg_icon.dart';
 import '../orders/format.dart';
 import '../orders/order.dart';
@@ -109,76 +110,42 @@ class _PaymentScreenState extends State<PaymentScreen> {
               Column(
                 children: [
                   Container(
-                    padding: EdgeInsets.fromLTRB(16, top + 6, 16, 12),
+                    padding: EdgeInsets.fromLTRB(16, top + 10, 16, 12),
                     decoration: const BoxDecoration(
                       border: Border(bottom: BorderSide(color: AppColors.line)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            PressScale(
-                              onTap: () => Navigator.of(context).maybePop(),
-                              semanticLabel: 'Kembali',
-                              child: const SizedBox(
-                                width: 44,
-                                height: 44,
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: SvgIcon(
-                                    Icons24.back,
-                                    size: 24,
-                                    color: AppColors.ink,
-                                  ),
-                                ),
+                        ScreenHeader(
+                          title: 'Pembayaran',
+                          subtitle: 'Barang yang ada, sebelum dibeli',
+                          gap: 6,
+                          trailing: PressScale(
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    AccountsScreen(repository: _repo),
                               ),
                             ),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Pembayaran',
-                                    style: ui(
-                                      20,
-                                      weight: FontWeight.w800,
-                                      letterSpacingEm: -.02,
-                                    ),
-                                  ),
-                                  Text(
-                                    'Barang yang ada, sebelum dibeli',
-                                    style: AppText.bodySecondary,
-                                  ),
-                                ],
+                            child: Container(
+                              height: 40,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: AppColors.chip,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                'Rekening',
+                                style: ui(12.5, weight: FontWeight.w800),
                               ),
                             ),
-                            PressScale(
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) =>
-                                      AccountsScreen(repository: _repo),
-                                ),
-                              ),
-                              child: Container(
-                                height: 40,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                ),
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: AppColors.chip,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  'Rekening',
-                                  style: ui(12.5, weight: FontWeight.w800),
-                                ),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 12),
                         SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: Row(
@@ -215,6 +182,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
                                               style: mono(
                                                 13,
                                                 weight: FontWeight.w500,
+                                                color: _tab == tab
+                                                    ? const Color(0xFFFFFFFF)
+                                                    : AppColors.label,
                                               ),
                                             ),
                                           ],
@@ -240,7 +210,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   ),
                   Expanded(
                     child: ListView(
-                      padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + bottom),
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        12,
+                        16,
+                        AppSpace.listBottom + bottom,
+                      ),
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -268,7 +243,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
                               if (left > 0)
                                 Text(
                                   rp(left),
-                                  style: mono(14, color: AppColors.kosongInk),
+                                  style: mono(
+                                    14,
+                                    weight: FontWeight.w600,
+                                    color: AppColors.kosongInk,
+                                  ),
                                 ),
                             ],
                           ),
@@ -318,6 +297,32 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     ),
                   ),
                 ],
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: MainTabBar(
+                  current: MainTab.orders,
+                  onTab: (t) => t == MainTab.orders
+                      ? Navigator.of(context).maybePop()
+                      : switchTab(
+                          context,
+                          from: MainTab.orders,
+                          to: t,
+                          repository: _repo,
+                          event: widget.event,
+                          contacts: widget.contacts,
+                          launcher: widget.launcher,
+                        ),
+                  onAdd: () => openNewOrder(
+                    context,
+                    repository: _repo,
+                    event: widget.event,
+                    contacts: widget.contacts,
+                    onSaved: (o) => _toast.show('Titipan ${o.name} disimpan'),
+                  ),
+                ),
               ),
               AppToast(controller: _toast),
             ],
@@ -378,8 +383,10 @@ class _PayCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(o.brand.toUpperCase(), style: AppText.brand),
-                    Text(o.name, style: ui(16, weight: FontWeight.w800)),
-                    Text(sub, style: AppText.meta),
+                    const SizedBox(height: 2),
+                    Text(o.name, style: ui(16, weight: FontWeight.w700)),
+                    const SizedBox(height: 2),
+                    Text(sub, style: ui(12.5, color: AppColors.ink2)),
                   ],
                 ),
               ),
@@ -433,9 +440,9 @@ class _PayCard extends StatelessWidget {
                   child: _Act(
                     'Ingatkan',
                     onRemind,
-                    AppColors.tag,
-                    AppColors.ink,
-                    border: true,
+                    AppColors.waBg,
+                    AppColors.waInk,
+                    icon: Icons24.whatsapp,
                   ),
                 ),
               ],
@@ -455,9 +462,9 @@ class _PayCard extends StatelessWidget {
                   child: _Act(
                     'Kirim info',
                     onSend,
-                    AppColors.tag,
-                    AppColors.ink,
-                    border: true,
+                    AppColors.waBg,
+                    AppColors.waInk,
+                    icon: Icons24.whatsapp,
                   ),
                 ),
               ],
@@ -492,7 +499,15 @@ class _PayCard extends StatelessWidget {
 }
 
 class _Act extends StatelessWidget {
-  const _Act(this.label, this.onTap, this.bg, this.fg, {this.border = false});
+  const _Act(
+    this.label,
+    this.onTap,
+    this.bg,
+    this.fg, {
+    this.border = false,
+    this.icon,
+  });
+  final String? icon;
   final String label;
   final VoidCallback onTap;
   final Color bg;
@@ -510,9 +525,18 @@ class _Act extends StatelessWidget {
         border: border ? Border.all(color: AppColors.line) : null,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Text(
-        label,
-        style: ui(14, weight: FontWeight.w800, color: fg),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            SvgIcon(icon!, size: 22, color: fg, strokeWidth: 2.2),
+            const SizedBox(width: 8),
+          ],
+          Text(
+            label,
+            style: ui(14, weight: FontWeight.w800, color: fg),
+          ),
+        ],
       ),
     ),
   );

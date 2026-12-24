@@ -111,8 +111,8 @@ class OrderDetailSheet extends StatelessWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(AppRadius.box),
           child: DecoratedBox(
+            position: DecorationPosition.foreground,
             decoration: BoxDecoration(
-              color: AppColors.tag,
               border: Border.all(color: AppColors.line),
               borderRadius: BorderRadius.circular(AppRadius.box),
             ),

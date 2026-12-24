@@ -24,6 +24,9 @@ abstract final class AppColors {
   /// Teks tersier, garis putus status "Belum dicek", border status Batal.
   static const ink3 = Color(0xFFA39C90);
 
+  /// Teks contoh di kolom isian.
+  static const hint = Color(0xFF757575);
+
   /// Garis/border kartu dan input.
   static const line = Color(0xFFE4DED3);
 

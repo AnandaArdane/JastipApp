@@ -459,7 +459,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
         child: Row(
           children: [
             Expanded(

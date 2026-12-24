@@ -9,7 +9,7 @@ import '../../widgets/app_sheet.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/main_tab_bar.dart';
 import '../../widgets/press_scale.dart';
-import '../../widgets/svg_icon.dart';
+import '../../widgets/screen_header.dart';
 import '../orders/format.dart';
 import '../orders/order.dart';
 import '../payment/payment_message.dart';
@@ -117,48 +117,10 @@ class _ReportScreenState extends State<ReportScreen> {
                     AppSpace.listBottom + bottomInset,
                   ),
                   children: [
-                    Row(
-                      children: [
-                        PressScale(
-                          onTap: () => Navigator.of(context).maybePop(),
-                          semanticLabel: 'Kembali',
-                          child: const SizedBox(
-                            width: 44,
-                            height: 44,
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: SvgIcon(
-                                Icons24.back,
-                                size: 22,
-                                color: AppColors.ink,
-                                strokeWidth: 2.6,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Laporan',
-                                style: ui(
-                                  20,
-                                  weight: FontWeight.w800,
-                                  letterSpacingEm: -.02,
-                                ),
-                              ),
-                              Text(
-                                '${widget.event.name} · ${widget.event.dateRange}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: ui(12.5, color: AppColors.ink2),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                    ScreenHeader(
+                      title: 'Laporan',
+                      subtitle:
+                          '${widget.event.name} · ${widget.event.dateRange}',
                     ),
                     const SizedBox(height: 10),
                     _HeroCard(
@@ -196,6 +158,7 @@ class _ReportScreenState extends State<ReportScreen> {
                       Container(
                         clipBehavior: Clip.antiAlias,
                         decoration: _cardDeco,
+                        foregroundDecoration: _cardLine,
                         child: Column(
                           children: [
                             const _TableHead(),
@@ -220,6 +183,7 @@ class _ReportScreenState extends State<ReportScreen> {
                     Container(
                       clipBehavior: Clip.antiAlias,
                       decoration: _cardDeco,
+                      foregroundDecoration: _cardLine,
                       child: Column(
                         children: [
                           for (var i = 0; i < events.length; i++)
@@ -308,6 +272,11 @@ class _ReportScreenState extends State<ReportScreen> {
 
 final _cardDeco = BoxDecoration(
   color: AppColors.tag,
+  borderRadius: BorderRadius.circular(AppRadius.card),
+);
+
+// Garis tepi digambar di atas isi, supaya sudutnya tidak tertutup baris.
+final _cardLine = BoxDecoration(
   border: Border.all(color: AppColors.line),
   borderRadius: BorderRadius.circular(AppRadius.card),
 );
@@ -337,16 +306,16 @@ class _TitleRow extends StatelessWidget {
         if (action != null)
           PressScale(
             onTap: onAction,
-            child: SizedBox(
+            child: Container(
               height: 32,
-              child: Center(
-                child: Text(
-                  action!,
-                  style: ui(
-                    12.5,
-                    weight: FontWeight.w800,
-                  ).copyWith(decoration: TextDecoration.underline),
-                ),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              alignment: Alignment.center,
+              child: Text(
+                action!,
+                style: ui(
+                  12.5,
+                  weight: FontWeight.w800,
+                ).copyWith(decoration: TextDecoration.underline),
               ),
             ),
           )

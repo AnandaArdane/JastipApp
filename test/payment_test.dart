@@ -182,9 +182,17 @@ void main() {
     await t.pump();
     await t.tap(find.text('Bazaar Raya Collections').first);
     await t.pumpAndSettle();
-    await t.tap(find.text('Belanja'));
+    // Chip Pembayaran ada di ujung baris filter Titipan.
+    await t.scrollUntilVisible(
+      find.text('Pembayaran ›'),
+      100,
+      scrollable: find.descendant(
+        of: find.byType(ListView).first,
+        matching: find.byType(Scrollable),
+      ),
+    );
     await t.pumpAndSettle();
-    await t.tap(find.textContaining('Pembayaran'));
+    await t.tap(find.text('Pembayaran ›'));
     await t.pumpAndSettle();
     await t.tap(find.text('Rekening'));
     await t.pumpAndSettle();

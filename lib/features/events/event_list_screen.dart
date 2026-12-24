@@ -178,7 +178,7 @@ class _EventListScreenState extends State<EventListScreen> {
                     SafeArea(
                       bottom: false,
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                        padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -215,7 +215,7 @@ class _EventListScreenState extends State<EventListScreen> {
                                   semanticLabel: 'Cadangan data',
                                   child: SizedBox(
                                     width: 44,
-                                    height: 44,
+                                    height: 38,
                                     child: Stack(
                                       alignment: Alignment.center,
                                       children: [
@@ -390,7 +390,7 @@ class _SearchBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: AppSize.input,
+      height: AppSize.input + 2,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
         color: AppColors.tag,
@@ -421,7 +421,7 @@ class _SearchBox extends StatelessWidget {
                   focusedBorder: InputBorder.none,
                   contentPadding: EdgeInsets.zero,
                   hintText: 'Cari bazaar atau penyelenggara',
-                  hintStyle: ui(15, color: AppColors.ink3),
+                  hintStyle: ui(15, color: AppColors.hint),
                 ),
               ),
             ),

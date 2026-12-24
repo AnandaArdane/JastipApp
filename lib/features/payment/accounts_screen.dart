@@ -8,6 +8,7 @@ import '../../widgets/app_text_field.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/dashed_border.dart';
 import '../../widgets/press_scale.dart';
+import '../../widgets/screen_header.dart';
 import '../../widgets/svg_icon.dart';
 import '../orders/order.dart';
 
@@ -28,7 +29,11 @@ class BankBadge extends StatelessWidget {
     ),
     child: Text(
       text,
-      style: ui(11.5, weight: FontWeight.w800, color: const Color(0xFFFFFFFF)),
+      style: ui(
+        size > 42 ? 12 : 11.5,
+        weight: FontWeight.w800,
+        color: const Color(0xFFFFFFFF),
+      ),
     ),
   );
 }
@@ -89,48 +94,13 @@ class _AccountsScreenState extends State<AccountsScreen> {
             body: Stack(
               children: [
                 ListView(
-                  padding: EdgeInsets.fromLTRB(16, top + 6, 16, 110 + bottom),
+                  padding: EdgeInsets.fromLTRB(16, top + 10, 16, 110 + bottom),
                   children: [
-                    Row(
-                      children: [
-                        PressScale(
-                          onTap: () => Navigator.of(context).maybePop(),
-                          semanticLabel: 'Kembali',
-                          child: const SizedBox(
-                            width: 44,
-                            height: 44,
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: SvgIcon(
-                                Icons24.back,
-                                size: 24,
-                                color: AppColors.ink,
-                              ),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Rekening transfer',
-                                style: ui(
-                                  20,
-                                  weight: FontWeight.w800,
-                                  letterSpacingEm: -.02,
-                                ),
-                              ),
-                              Text(
-                                'Tampil di pesan WA ke pelanggan',
-                                style: AppText.bodySecondary,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                    const ScreenHeader(
+                      title: 'Rekening transfer',
+                      subtitle: 'Tampil di pesan WA ke pelanggan',
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 16),
                     if (accounts.isEmpty)
                       Padding(
                         padding: const EdgeInsets.symmetric(
@@ -166,10 +136,23 @@ class _AccountsScreenState extends State<AccountsScreen> {
                       child: SizedBox(
                         height: 52,
                         child: DashedBorder(
+                          radius: AppRadius.box,
                           child: Center(
-                            child: Text(
-                              '+  Tambah rekening atau e-wallet',
-                              style: ui(14.5, weight: FontWeight.w800),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const SvgIcon(
+                                  Icons24.add,
+                                  size: 18,
+                                  color: AppColors.ink,
+                                  strokeWidth: 2.6,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'Tambah rekening atau e-wallet',
+                                  style: ui(14.5, weight: FontWeight.w800),
+                                ),
+                              ],
                             ),
                           ),
                         ),
@@ -180,7 +163,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                       label: 'Catatan di akhir pesan',
                       controller: _note,
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 10),
                     Text(
                       'Data rekening hanya tersimpan di HP kamu dan dipakai untuk menyusun pesan. Aplikasi tidak memeriksa transfer: kamu tandai sendiri saat uang masuk.',
                       style: ui(12.5, color: AppColors.ink2, height: 1.5),
@@ -272,13 +255,18 @@ class _AccountRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${a.bank} · ${a.number}',
+                  a.number,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: mono(14.5),
+                  style: mono(14.5, weight: FontWeight.w600),
                 ),
-                Text('a.n. ${a.holder}', style: AppText.meta),
-                if (isDefault)
+                const SizedBox(height: 2),
+                Text(
+                  'a.n. ${a.holder}',
+                  style: ui(12.5, color: AppColors.ink2),
+                ),
+                if (isDefault) ...[
+                  const SizedBox(height: 2),
                   Text(
                     'Dipakai di pesan WA',
                     style: ui(
@@ -287,6 +275,7 @@ class _AccountRow extends StatelessWidget {
                       color: AppColors.beli,
                     ),
                   ),
+                ],
               ],
             ),
           ),
@@ -310,16 +299,18 @@ class _AccountRow extends StatelessWidget {
                     ),
                   ),
                 ),
+              if (!isDefault) const SizedBox(height: 4),
               PressScale(
                 onTap: onDelete,
                 semanticLabel: 'Hapus rekening ${a.bank}',
                 child: const SizedBox(
-                  width: 44,
-                  height: 40,
+                  width: 34,
+                  height: 34,
                   child: Center(
                     child: SvgIcon(
                       Icons24.trash,
-                      size: 18,
+                      size: 16,
+                      strokeWidth: 2.2,
                       color: AppColors.ink2,
                     ),
                   ),

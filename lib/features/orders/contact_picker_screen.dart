@@ -89,7 +89,7 @@ class _ContactPickerScreenState extends State<ContactPickerScreen> {
           SafeArea(
             bottom: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(6, 8, 16, 12),
+              padding: const EdgeInsets.fromLTRB(6, 10, 16, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -189,6 +189,9 @@ class _ContactPickerScreenState extends State<ContactPickerScreen> {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: AppColors.tag,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+          ),
+          foregroundDecoration: BoxDecoration(
             border: Border.all(color: AppColors.line),
             borderRadius: BorderRadius.circular(AppRadius.card),
           ),
@@ -237,7 +240,7 @@ class _SearchBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: AppSize.input,
+      height: AppSize.input + 3,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
         color: AppColors.tag,
@@ -269,7 +272,7 @@ class _SearchBox extends StatelessWidget {
                   focusedBorder: InputBorder.none,
                   contentPadding: EdgeInsets.zero,
                   hintText: 'Cari nama atau nomor',
-                  hintStyle: ui(15, color: AppColors.ink3),
+                  hintStyle: ui(15, color: AppColors.hint),
                 ),
               ),
             ),
@@ -361,7 +364,7 @@ class _ContactRow extends StatelessWidget {
       onTap: onTap,
       semanticLabel: 'Pilih ${c.name}',
       child: Container(
-        constraints: const BoxConstraints(minHeight: 60),
+        constraints: const BoxConstraints(minHeight: 61),
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
           color: AppColors.tag,

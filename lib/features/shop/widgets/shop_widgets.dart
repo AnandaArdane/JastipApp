@@ -9,24 +9,10 @@ import '../../orders/order.dart';
 
 /// Header gelap: "N barang dicari" dan progres.
 class ShopHeader extends StatelessWidget {
-  const ShopHeader({
-    super.key,
-    required this.event,
-    required this.total,
-    required this.done,
-    required this.onBack,
-    this.waiting = 0,
-    this.onPayment,
-  });
+  const ShopHeader({super.key, required this.total, required this.done});
 
-  final JastipEvent event;
   final int total;
   final int done;
-  final VoidCallback onBack;
-
-  /// Jumlah barang menunggu transfer (untuk pil Pembayaran).
-  final int waiting;
-  final VoidCallback? onPayment;
 
   @override
   Widget build(BuildContext context) {
@@ -38,61 +24,6 @@ class ShopHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              PressScale(
-                onTap: onBack,
-                semanticLabel: 'Kembali',
-                child: const SizedBox(
-                  width: 44,
-                  height: 44,
-                  child: Center(
-                    child: SvgIcon(
-                      Icons24.back,
-                      size: 24,
-                      color: Color(0xFFFFFFFF),
-                    ),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  event.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ui(
-                    14,
-                    weight: FontWeight.w700,
-                    color: const Color(0xFFBDB5A8),
-                  ),
-                ),
-              ),
-              if (onPayment != null)
-                PressScale(
-                  onTap: onPayment,
-                  child: Container(
-                    height: 36,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF3A3731),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Center(
-                      widthFactor: 1,
-                      child: Text(
-                        waiting > 0 ? 'Pembayaran · $waiting' : 'Pembayaran',
-                        style: ui(
-                          12.5,
-                          weight: FontWeight.w800,
-                          color: const Color(0xFFFFFFFF),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
           Text(
             'MODE BELANJA',
             style: ui(
@@ -120,7 +51,7 @@ class ShopHeader extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.only(bottom: 4),
+                padding: EdgeInsets.zero,
                 child: Text(
                   '$done/$total beres',
                   style: mono(13, color: const Color(0xFFBDB5A8)),
@@ -143,8 +74,8 @@ class ShopHeader extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'Dikelompokkan per brand. Centang barang yang sudah dibeli agar hilang dari daftar.',
-            style: ui(12.5, color: const Color(0xFFBDB5A8), height: 1.4),
+            'Dikelompokkan per brand. Barang yang belum transfer disembunyikan, bisa ditampilkan lewat toggle di bawah.',
+            style: ui(12.5, color: const Color(0xFFBDB5A8)),
           ),
         ],
       ),
@@ -173,7 +104,7 @@ class BrandHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       color: AppColors.surface,
-      padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
+      padding: const EdgeInsets.fromLTRB(0, 10, 0, 6),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
@@ -198,6 +129,7 @@ class BrandHeader extends StatelessWidget {
                       letterSpacingEm: -.01,
                     ),
                   ),
+                  const SizedBox(height: 2),
                   Text(
                     todo > 0 ? '$todo dicari' : 'beres semua',
                     style: ui(
@@ -304,11 +236,10 @@ class ShopCard extends StatelessWidget {
       o.customer,
       if (o.fee > 0) 'fee ${rk(o.fee)}',
     ].join(' · ');
-    final ada = o.status == OrderStatus.tersedia;
     return Opacity(
       opacity: finished ? .7 : 1,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
         decoration: BoxDecoration(
           color: AppColors.tag,
           border: Border.all(color: AppColors.line),
@@ -372,11 +303,11 @@ class ShopCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: AppText.meta,
             ),
-            if (ada) ...[
-              const SizedBox(height: AppSpace.x4),
+            if (!finished) ...[
+              const SizedBox(height: AppSpace.x3),
               _PayRow(order: o, onSendInfo: onSendInfo),
             ],
-            const SizedBox(height: AppSpace.x5),
+            const SizedBox(height: AppSpace.x4),
             _actions(o, finished),
           ],
         ),
@@ -413,13 +344,13 @@ class ShopCard extends StatelessWidget {
       );
     }
     final primary = switch (o.status) {
-      OrderStatus.tersedia when o.needsPrice => _Action(
+      _ when o.needsPrice => _Action(
         onTap: onFillPrice,
         bg: AppColors.ink,
         fg: const Color(0xFFFFFFFF),
         label: 'Isi harga dulu',
       ),
-      OrderStatus.tersedia || OrderStatus.baru when !o.paid => _Action(
+      _ when !o.paid => _Action(
         onTap: onMarkPaid,
         bg: const Color(0xFFE0A800),
         fg: AppColors.kosongInk,
@@ -466,7 +397,7 @@ class _PayRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final o = order;
     final stage = o.payStage;
-    final (label, bg, fg) = o.needsPrice && stage == PayStage.none
+    final (label, bg, fg) = o.needsPrice && stage != PayStage.paid
         ? ('Harga belum diisi', AppColors.chip, AppColors.label)
         : switch (stage) {
             PayStage.paid => (
@@ -485,7 +416,10 @@ class _PayRow extends StatelessWidget {
               AppColors.label,
             ),
           };
-    final canSend = stage != PayStage.paid && !o.needsPrice;
+    final canSend =
+        o.status == OrderStatus.tersedia &&
+        stage != PayStage.paid &&
+        !o.needsPrice;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -640,4 +574,74 @@ class _Action extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Sakelar "Tampilkan belum transfer" di bawah daftar belanja.
+class UnpaidToggle extends StatelessWidget {
+  const UnpaidToggle({
+    super.key,
+    required this.count,
+    required this.on,
+    required this.onTap,
+  });
+  final int count;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    toggled: on,
+    child: PressScale(
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 52),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: AppColors.tag,
+          border: Border.all(color: AppColors.line),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Tampilkan belum transfer ($count)',
+                    style: ui(14, weight: FontWeight.w700),
+                  ),
+                  Text(
+                    'Barang yang uangnya belum masuk disembunyikan',
+                    style: ui(12, color: AppColors.ink2),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            AnimatedContainer(
+              duration: AppMotion.press,
+              width: 46,
+              height: 28,
+              padding: const EdgeInsets.all(3),
+              alignment: on ? Alignment.centerRight : Alignment.centerLeft,
+              decoration: BoxDecoration(
+                color: on ? AppColors.beli : AppColors.ink3,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Container(
+                width: 22,
+                height: 22,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFFFFFF),
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

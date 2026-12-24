@@ -77,7 +77,7 @@ class AppTextField extends StatelessWidget {
               focusedBorder: InputBorder.none,
               contentPadding: EdgeInsets.zero,
               hintText: hint,
-              hintStyle: style.copyWith(color: AppColors.ink3),
+              hintStyle: style.copyWith(color: AppColors.hint),
             ),
           ),
         ),

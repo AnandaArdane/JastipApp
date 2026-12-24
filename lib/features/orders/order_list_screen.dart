@@ -8,7 +8,6 @@ import '../../theme/typography.dart';
 import '../../widgets/app_sheet.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/main_tab_bar.dart';
-import '../payment/payment_message.dart';
 import '../payment/send_group_screen.dart';
 import '../shop/shop_nav.dart';
 import 'customer_groups.dart';
@@ -59,6 +58,9 @@ class _OrderListScreenState extends State<OrderListScreen> {
   _Sheet _sheet = _Sheet.detail;
   bool _priceHint = false;
 
+  /// Lembar harga dibuka karena memilih Dibeli, jadi sekalian ditandai Dibeli.
+  bool _priceBuys = false;
+
   JastipRepository get _repo => widget.repository;
 
   @override
@@ -89,6 +91,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
       setState(() {
         _selectedId = o.id;
         _sheet = _Sheet.price;
+        _priceBuys = true;
       });
       return;
     }
@@ -97,18 +100,29 @@ class _OrderListScreenState extends State<OrderListScreen> {
     _toast.show('${o.name}: ${s.label}', onUndo: () => _repo.saveOrder(prev));
   }
 
+  void _openPrice(Order o) => setState(() {
+    _selectedId = o.id;
+    _sheet = _Sheet.price;
+    _priceBuys = false;
+  });
+
   Future<void> _confirmPrice(Order o, int price, int fee) async {
     final prev = o;
+    final buys = _priceBuys && o.paid;
+    final filled = o.copyWith(price: price, fee: fee);
     await _repo.saveOrder(
-      o.copyWith(price: price, fee: fee).withStatus(OrderStatus.dibeli),
+      buys ? filled.withStatus(OrderStatus.dibeli) : filled,
     );
+    if (!mounted) return;
     setState(() {
       _selectedId = null;
       _sheet = _Sheet.detail;
       _priceHint = false;
     });
     _toast.show(
-      '${o.name}: ${OrderStatus.dibeli.label}',
+      buys
+          ? '${o.name}: ${OrderStatus.dibeli.label}'
+          : '${o.name}: harga dan fee tersimpan',
       onUndo: () => _repo.saveOrder(prev),
     );
   }
@@ -163,15 +177,17 @@ class _OrderListScreenState extends State<OrderListScreen> {
     ),
   );
 
-  Future<void> _bill(CustomerGroup g) => Navigator.of(context).push<void>(
-    MaterialPageRoute(
-      builder: (_) => SendGroupScreen(
-        repository: _repo,
-        orderId: g.billable.first.id,
-        launcher: widget.launcher,
-      ),
-    ),
-  );
+  Future<void> _bill(CustomerGroup g) async {
+    final sent = await showBillSheet(
+      context,
+      repository: _repo,
+      orderId: g.billable.first.id,
+      launcher: widget.launcher,
+    );
+    if (sent && mounted) {
+      _toast.show('Pesan tagihan terkirim. Menunggu transfer.');
+    }
+  }
 
   Future<void> _paid(CustomerGroup g) async {
     final ids = [for (final o in g.billable) o.id];
@@ -183,27 +199,16 @@ class _OrderListScreenState extends State<OrderListScreen> {
   }
 
   Future<void> _refund(CustomerGroup g) async {
-    final number = waNumber(g.wa);
-    if (number.isEmpty) {
-      _toast.show('Nomor WA ${g.name} belum ada');
-      return;
-    }
-    final ok = await widget.launcher(
-      Uri.parse(
-        'https://wa.me/$number?text=${Uri.encodeComponent(buildRefundMessage(customer: g.name, orders: g.refunds))}',
-      ),
-      mode: LaunchMode.externalApplication,
-    );
-    if (!ok) {
-      _toast.show('WhatsApp tidak bisa dibuka');
-      return;
-    }
     final prev = g.refunds;
-    for (final o in prev) {
-      await _repo.saveOrder(o.copyWith(refunded: true));
-    }
+    final sent = await showRefundSheet(
+      context,
+      repository: _repo,
+      orders: prev,
+      launcher: widget.launcher,
+    );
+    if (!sent || !mounted) return;
     _toast.show(
-      'Refund ${rp(g.refundTotal)} ${g.name} dicatat beres',
+      'Refund ${g.name} dicatat. Beres.',
       onUndo: () async {
         for (final o in prev) {
           await _repo.saveOrder(o);
@@ -235,10 +240,22 @@ class _OrderListScreenState extends State<OrderListScreen> {
             if (!_collapsed.remove(g.id)) _collapsed.add(g.id);
           }),
           onOrder: _open,
+          onFillPrice: _openPrice,
           onChatWa: () => _chatWa(g.name, g.wa),
           onBill: brand ? null : () => _bill(g),
           onPaid: brand ? null : () => _paid(g),
           onRefund: brand ? null : () => _refund(g),
+          onShop: brand
+              ? null
+              : () => switchTab(
+                  context,
+                  from: MainTab.orders,
+                  to: MainTab.shop,
+                  repository: _repo,
+                  event: widget.event,
+                  contacts: widget.contacts,
+                  launcher: widget.launcher,
+                ),
         );
       },
     );
@@ -282,6 +299,13 @@ class _OrderListScreenState extends State<OrderListScreen> {
                       onBack: () => Navigator.of(context).maybePop(),
                       onFilter: (s) => setState(() => _filter = s),
                       view: _view,
+                      onPayment: () => openPayment(
+                        context,
+                        repository: _repo,
+                        event: widget.event,
+                        contacts: widget.contacts,
+                        launcher: widget.launcher,
+                      ),
                       onView: (v) => setState(() => _view = v),
                     ),
                     Expanded(
@@ -328,11 +352,16 @@ class _OrderListScreenState extends State<OrderListScreen> {
                       ? PriceSheet(
                           key: ValueKey('price-${selected.id}'),
                           order: selected,
+                          confirmLabel: _priceBuys
+                              ? 'Tandai Dibeli'
+                              : 'Simpan harga',
                           onConfirm: (p, f) => _confirmPrice(selected, p, f),
-                          onCancel: () => setState(() {
-                            _sheet = _Sheet.detail;
-                            _priceHint = true;
-                          }),
+                          onCancel: () => _priceBuys
+                              ? setState(() {
+                                  _sheet = _Sheet.detail;
+                                  _priceHint = true;
+                                })
+                              : _close(),
                         )
                       : OrderDetailSheet(
                           order: selected,
@@ -349,8 +378,9 @@ class _OrderListScreenState extends State<OrderListScreen> {
                           },
                           onChatWa: () =>
                               _chatWa(selected.customer, selected.wa),
+                          // Banner ini hanya muncul setelah memilih Dibeli.
                           onFillPrice: () =>
-                              setState(() => _sheet = _Sheet.price),
+                              _changeStatus(selected, OrderStatus.dibeli),
                           onDelete: () => _delete(selected),
                           onSendInfo: () {
                             _close();
