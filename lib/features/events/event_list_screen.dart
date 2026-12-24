@@ -12,11 +12,12 @@ import '../../widgets/app_sheet.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/press_scale.dart';
 import '../../widgets/svg_icon.dart';
-import '../backup/backup_screen.dart';
+import '../backup/backup_screen.dart' show backupDue;
 import '../backup/restore_screen.dart';
 import '../orders/format.dart';
 import '../orders/order.dart';
 import '../orders/order_list_screen.dart';
+import '../settings/settings_screen.dart';
 import 'widgets/event_cards.dart';
 import 'widgets/new_event_sheet.dart';
 
@@ -73,14 +74,12 @@ class _EventListScreenState extends State<EventListScreen> {
   }
 
   /// Titik kuning di gear: ada data tapi belum dicadangkan lebih dari 14 hari.
-  bool _backupDue(DateTime today) =>
-      _repo.allOrders.isNotEmpty &&
-      (_lastBackup == null || today.difference(_lastBackup!).inDays > 14);
+  bool _backupDue(DateTime today) => backupDue(_repo, _lastBackup, today);
 
-  void _openBackup() => Navigator.of(context)
+  void _openSettings() => Navigator.of(context)
       .push(
         MaterialPageRoute<void>(
-          builder: (_) => BackupScreen(
+          builder: (_) => SettingsScreen(
             repository: _repo,
             platform: widget.backupPlatform,
             now: widget.now,
@@ -178,7 +177,7 @@ class _EventListScreenState extends State<EventListScreen> {
                     SafeArea(
                       bottom: false,
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+                        padding: const EdgeInsets.fromLTRB(20, 18, 10, 16),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -211,8 +210,8 @@ class _EventListScreenState extends State<EventListScreen> {
                                 ),
                                 const SizedBox(width: 6),
                                 PressScale(
-                                  onTap: _openBackup,
-                                  semanticLabel: 'Cadangan data',
+                                  onTap: _openSettings,
+                                  semanticLabel: 'Pengaturan',
                                   child: SizedBox(
                                     width: 44,
                                     height: 38,
@@ -227,7 +226,7 @@ class _EventListScreenState extends State<EventListScreen> {
                                         if (_backupDue(today))
                                           Positioned(
                                             right: 6,
-                                            top: 6,
+                                            top: 3,
                                             child: Container(
                                               key: const ValueKey(
                                                 'backup-reminder',
@@ -251,7 +250,10 @@ class _EventListScreenState extends State<EventListScreen> {
                               ],
                             ),
                             const SizedBox(height: 14),
-                            _SearchBox(controller: _search),
+                            Padding(
+                              padding: const EdgeInsets.only(right: 10),
+                              child: _SearchBox(controller: _search),
+                            ),
                           ],
                         ),
                       ),

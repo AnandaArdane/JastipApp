@@ -40,6 +40,7 @@ void main() {
     final text = buildReceiptMessage(
       orders: [_o('1', 'Huwaida Atelier'), _o('2', 'Huwaida Atelier')],
       date: DateTime(2026, 12, 23),
+      title: 'Titipan Abaya',
       account: acc,
     );
     expect(text, startsWith('```'));
@@ -66,10 +67,11 @@ void main() {
     final text = buildReceiptMessage(
       orders: [_o('1', 'Huwaida Atelier')],
       date: DateTime(2026, 12, 23),
+      title: 'Jastip *Nan*',
       account: acc,
       style: ReceiptStyle.fleksibel,
     );
-    expect(text, contains('*STRUK TITIPAN*'));
+    expect(text, contains('*JASTIP NAN*'));
     expect(text, contains('_23 Des 2026_'));
     expect(text, contains('*Rp490.000*'));
     expect(text, contains('*BCA 123 456 7890*'));
