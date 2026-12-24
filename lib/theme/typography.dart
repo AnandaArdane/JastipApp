@@ -11,6 +11,15 @@ abstract final class AppFonts {
   static const mono = 'JetBrainsMono';
 }
 
+/// Tinggi baris bawaan font seperti `line-height: normal` di browser: bagian
+/// atas dan bawah huruf dibulatkan sendiri-sendiri ke piksel utuh. Tanpa
+/// ini posisi teks bergeser sedikit demi sedikit dari mockup.
+double _normalHeight(double size, double ascent, double descent) =>
+    ((ascent * size).round() + (descent * size).round()) / size;
+
+/// Spasi huruf dan tinggi baris selalu diisi. Kalau dibiarkan null, teks
+/// mewarisi nilai Material dan jadi lebih lebar dan renggang dari mockup.
+///
 /// Buat TextStyle UI. Plus Jakarta Sans adalah variable font, jadi berat
 /// diset lewat [FontVariation] juga supaya render-nya sama di Android & iOS.
 TextStyle ui(
@@ -26,9 +35,8 @@ TextStyle ui(
     fontWeight: weight,
     fontVariations: [FontVariation.weight(weight.value.toDouble())],
     color: color,
-    letterSpacing: letterSpacingEm == null ? null : letterSpacingEm * size,
-    height: height,
-    fontFeatures: const [FontFeature.tabularFigures()],
+    letterSpacing: (letterSpacingEm ?? 0) * size,
+    height: height ?? _normalHeight(size, 1.038, .222),
   );
 }
 
@@ -45,9 +53,8 @@ TextStyle mono(
     fontSize: size,
     fontWeight: weight,
     color: color,
-    letterSpacing: letterSpacingEm == null ? null : letterSpacingEm * size,
-    height: height,
-    fontFeatures: const [FontFeature.tabularFigures()],
+    letterSpacing: (letterSpacingEm ?? 0) * size,
+    height: height ?? _normalHeight(size, 1.02, .3),
   );
 }
 

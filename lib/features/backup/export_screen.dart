@@ -378,7 +378,7 @@ class _Pill extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: on ? AppColors.ink : null,
-        border: Border.all(color: AppColors.ink, width: 1.5),
+        border: Border.all(color: AppColors.ink, width: AppSize.line),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(

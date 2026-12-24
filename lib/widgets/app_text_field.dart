@@ -58,7 +58,7 @@ class AppTextField extends StatelessWidget {
             color: AppColors.tag,
             border: Border.all(
               color: error != null ? AppColors.danger : AppColors.line,
-              width: 1.5,
+              width: AppSize.line,
             ),
             borderRadius: BorderRadius.circular(AppRadius.input),
           ),
@@ -77,7 +77,7 @@ class AppTextField extends StatelessWidget {
               focusedBorder: InputBorder.none,
               contentPadding: EdgeInsets.zero,
               hintText: hint,
-              hintStyle: style.copyWith(color: AppColors.ink3),
+              hintStyle: style.copyWith(color: AppColors.hint),
             ),
           ),
         ),

@@ -8,12 +8,15 @@ import '../../orders/order.dart';
 
 /// Judul kelompok ("Sedang berlangsung", "Akan datang", "Selesai").
 class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.text, {super.key});
+  const SectionTitle(this.text, {super.key, this.first = false});
+
+  /// Judul paling atas lebih rapat ke kolom cari.
+  final bool first;
   final String text;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 14, 4, 10),
+    padding: EdgeInsets.fromLTRB(4, first ? 8 : 14, 4, 12),
     child: Text(
       text.toUpperCase(),
       style: ui(
@@ -179,7 +182,9 @@ class LiveEventCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(child: _Stat('${orders.length}', 'titipan')),
+                const SizedBox(width: 8),
                 Expanded(child: _Stat('$todo', 'masih dicari')),
+                const SizedBox(width: 8),
                 Expanded(
                   child: _Stat(
                     rk(fee),
@@ -352,6 +357,7 @@ class FeeLabel extends StatelessWidget {
         rk(fee),
         style: mono(15, weight: FontWeight.w600, color: AppColors.beli),
       ),
+      const SizedBox(height: 1),
       Text('fee', style: ui(11, color: AppColors.ink2)),
     ],
   );

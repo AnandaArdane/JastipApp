@@ -94,7 +94,6 @@ class _NewEventSheetState extends State<NewEventSheet> {
         const SizedBox(height: AppSpace.x6),
         AppTextField(
           label: 'Nama bazaar',
-          required: true,
           controller: _name,
           hint: 'Contoh: Hijab Fest Jakarta',
           error: _tried && _name.text.trim().isEmpty
@@ -182,7 +181,7 @@ class _DateField extends StatelessWidget {
             alignment: Alignment.centerLeft,
             decoration: BoxDecoration(
               color: AppColors.tag,
-              border: Border.all(color: AppColors.line, width: 1.5),
+              border: Border.all(color: AppColors.line, width: AppSize.line),
               borderRadius: BorderRadius.circular(AppRadius.input),
             ),
             child: Text(value, style: mono(14)),

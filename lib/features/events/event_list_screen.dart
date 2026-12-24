@@ -178,7 +178,7 @@ class _EventListScreenState extends State<EventListScreen> {
                     SafeArea(
                       bottom: false,
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                        padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -215,7 +215,7 @@ class _EventListScreenState extends State<EventListScreen> {
                                   semanticLabel: 'Cadangan data',
                                   child: SizedBox(
                                     width: 44,
-                                    height: 44,
+                                    height: 38,
                                     child: Stack(
                                       alignment: Alignment.center,
                                       children: [
@@ -273,7 +273,10 @@ class _EventListScreenState extends State<EventListScreen> {
                               ),
                               children: [
                                 if (live.isNotEmpty) ...[
-                                  const SectionTitle('Sedang berlangsung'),
+                                  const SectionTitle(
+                                    'Sedang berlangsung',
+                                    first: true,
+                                  ),
                                   for (final e in live) ...[
                                     LiveEventCard(
                                       event: e,
@@ -285,7 +288,10 @@ class _EventListScreenState extends State<EventListScreen> {
                                   ],
                                 ],
                                 if (upcoming.isNotEmpty) ...[
-                                  const SectionTitle('Akan datang'),
+                                  SectionTitle(
+                                    'Akan datang',
+                                    first: live.isEmpty,
+                                  ),
                                   for (final e in upcoming) ...[
                                     EventRowCard(
                                       event: e,
@@ -299,7 +305,10 @@ class _EventListScreenState extends State<EventListScreen> {
                                   ],
                                 ],
                                 if (done.isNotEmpty) ...[
-                                  const SectionTitle('Selesai'),
+                                  SectionTitle(
+                                    'Selesai',
+                                    first: live.isEmpty && upcoming.isEmpty,
+                                  ),
                                   for (final e in done) ...[
                                     EventRowCard(
                                       event: e,
@@ -390,7 +399,7 @@ class _SearchBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: AppSize.input,
+      height: AppSize.input + 2,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
         color: AppColors.tag,
@@ -419,9 +428,9 @@ class _SearchBox extends StatelessWidget {
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
-                  contentPadding: EdgeInsets.zero,
+                  contentPadding: const EdgeInsets.only(left: 2),
                   hintText: 'Cari bazaar atau penyelenggara',
-                  hintStyle: ui(15, color: AppColors.ink3),
+                  hintStyle: ui(15, color: AppColors.hint),
                 ),
               ),
             ),
@@ -444,7 +453,7 @@ class _RestoreButton extends StatelessWidget {
       height: AppSize.buttonSecondary,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        border: Border.all(color: AppColors.ink, width: 1.5),
+        border: Border.all(color: AppColors.ink, width: AppSize.line),
         borderRadius: BorderRadius.circular(AppRadius.button),
       ),
       child: Text(

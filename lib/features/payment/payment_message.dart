@@ -94,6 +94,7 @@ String buildReceiptMessage({
   required DateTime date,
   BankAccount? account,
   ReceiptStyle style = ReceiptStyle.struk,
+  String? eventName,
 }) {
   final total = orders.fold<int>(0, (s, o) => s + o.price + o.fee);
   final bank = account == null
@@ -135,10 +136,11 @@ String buildReceiptMessage({
   final eq = '=' * w, dash = '-' * w;
   String pad(String l, String r) =>
       l + ' ' * (l.length + r.length >= w ? 1 : w - l.length - r.length) + r;
-  String mid(String t) => ' ' * ((w - t.length) ~/ 2) + t;
+  String mid(String t) => ' ' * (t.length >= w ? 0 : (w - t.length) ~/ 2) + t;
   final rows = <String>[
     eq,
     mid('TITIPAN ABAYA'),
+    for (final l in _wrap(eventName ?? '', w)) mid(l),
     eq,
     pad('Tanggal', receiptDate(date)),
     dash,

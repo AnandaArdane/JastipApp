@@ -41,7 +41,7 @@ ThemeData buildAppTheme() {
         horizontal: AppSpace.x6,
         vertical: 10,
       ),
-      hintStyle: ui(14.5, color: AppColors.ink3),
+      hintStyle: ui(14.5, color: AppColors.hint),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadius.input),
         borderSide: const BorderSide(color: AppColors.line),

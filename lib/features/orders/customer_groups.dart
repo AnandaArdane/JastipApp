@@ -56,6 +56,9 @@ class CustomerGroup {
     (o) => o.paid && (o.inPlay || o.status == OrderStatus.dibeli),
   );
 
+  /// Sudah transfer dan masih harus dibelanjakan.
+  late final bool toShop = all.any((o) => o.paid && o.inPlay);
+
   String get summary => bought.isEmpty
       ? '${all.length} barang, belum ada yang dibeli'
       : '${bought.length} dari ${all.length} barang dibeli';

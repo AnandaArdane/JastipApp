@@ -97,10 +97,17 @@ void main() {
     expect(find.text('Untung bersih'), findsOneWidget);
     expect(find.text('Rp80.000'), findsWidgets); // fee jastip
 
-    await t.tap(find.text('Biaya event'));
+    await t.tap(find.text('Biaya event ›'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Tiket'));
-    await t.pump();
+    await t.tap(find.text('+ Parkir 10rb'));
+    await t.pumpAndSettle();
+    expect(repo.costsOf('e1').single.amount, 10000);
+    await t.tap(find.bySemanticsLabel('Hapus Parkir'));
+    await t.pumpAndSettle();
+
+    await t.tap(find.text('Biaya lain'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).first, 'Tiket');
     await t.enterText(find.byType(TextField).last, '25000');
     await t.tap(find.text('Tambah biaya'));
     await t.pumpAndSettle();
@@ -135,7 +142,9 @@ void main() {
     await t.pumpAndSettle();
     final before = repo.ordersOf('e1').where((o) => o.needsRefund).length;
     expect(before, greaterThan(0));
-    expect(find.text('PERLU DIBERESIN'), findsOneWidget);
+    expect(find.textContaining('perlu diberesin'), findsOneWidget);
+    await t.tap(find.text('Lihat'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Beres').first);
     await t.pumpAndSettle();
     expect(repo.ordersOf('e1').where((o) => o.needsRefund).length, before - 1);

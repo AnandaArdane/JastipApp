@@ -8,6 +8,7 @@ import '../../theme/typography.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/dashed_border.dart';
 import '../../widgets/press_scale.dart';
+import '../../widgets/screen_header.dart';
 import '../../widgets/svg_icon.dart';
 import '../orders/format.dart';
 import '../orders/order.dart';
@@ -139,48 +140,13 @@ class _SendInfoScreenState extends State<SendInfoScreen> {
           body: Stack(
             children: [
               ListView(
-                padding: EdgeInsets.fromLTRB(16, top + 6, 16, 150 + bottom),
+                padding: EdgeInsets.fromLTRB(16, top + 10, 16, 150 + bottom),
                 children: [
-                  Row(
-                    children: [
-                      PressScale(
-                        onTap: () => Navigator.of(context).maybePop(),
-                        semanticLabel: 'Kembali',
-                        child: const SizedBox(
-                          width: 44,
-                          height: 44,
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: SvgIcon(
-                              Icons24.back,
-                              size: 24,
-                              color: AppColors.ink,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Barang ada',
-                              style: ui(
-                                20,
-                                weight: FontWeight.w800,
-                                letterSpacingEm: -.02,
-                              ),
-                            ),
-                            Text(
-                              'Kirim info harga dan cara transfer',
-                              style: AppText.bodySecondary,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                  const ScreenHeader(
+                    title: 'Barang ada',
+                    subtitle: 'Kirim info harga dan cara transfer',
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 14),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
@@ -202,27 +168,39 @@ class _SendInfoScreenState extends State<SendInfoScreen> {
                                   letterSpacingEm: .08,
                                 ),
                               ),
+                              const SizedBox(height: 2),
                               Text(
                                 o.name,
-                                style: ui(16, weight: FontWeight.w800),
+                                style: ui(16, weight: FontWeight.w700),
                               ),
-                              Text(info, style: AppText.meta),
+                              const SizedBox(height: 2),
+                              Text(
+                                info,
+                                style: ui(12.5, color: AppColors.ink2),
+                              ),
                             ],
                           ),
                         ),
                         const SizedBox(width: 10),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              o.customer,
-                              style: ui(14, weight: FontWeight.w800),
-                            ),
-                            Text(
-                              formatPhone(o.wa),
-                              style: mono(12, color: AppColors.ink2),
-                            ),
-                          ],
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: MediaQuery.sizeOf(context).width * .42,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                o.customer,
+                                textAlign: TextAlign.right,
+                                style: ui(14, weight: FontWeight.w700),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                formatPhone(o.wa),
+                                style: mono(12, color: AppColors.ink2),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -275,16 +253,19 @@ class _SendInfoScreenState extends State<SendInfoScreen> {
                   DashedBorder(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
+                        horizontal: 15.33,
+                        vertical: 13.33,
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            'Total yang ditransfer',
-                            style: ui(13.5, weight: FontWeight.w700),
+                          Expanded(
+                            child: Text(
+                              'Total yang ditransfer',
+                              style: ui(13.5, weight: FontWeight.w700),
+                            ),
                           ),
+                          const SizedBox(width: 10),
                           Text(
                             rp(p + f),
                             style: mono(19, weight: FontWeight.w600),
@@ -302,12 +283,15 @@ class _SendInfoScreenState extends State<SendInfoScreen> {
                             builder: (_) => AccountsScreen(repository: _repo),
                           ),
                         ),
-                        child: SizedBox(
-                          height: 44,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 10, bottom: 4),
                           child: Center(
                             child: Text(
                               'Atur rekening',
-                              style: ui(12.5, weight: FontWeight.w800),
+                              style: ui(
+                                12.5,
+                                weight: FontWeight.w800,
+                              ).copyWith(decoration: TextDecoration.underline),
                             ),
                           ),
                         ),
@@ -327,13 +311,17 @@ class _SendInfoScreenState extends State<SendInfoScreen> {
                       ),
                       const SizedBox(height: AppSpace.x3),
                     ],
+                  const SizedBox(height: 10),
                   Row(
                     children: [
-                      const Expanded(child: SectionLabel('Pesan WhatsApp')),
+                      const Expanded(
+                        child: SectionLabel('Pesan WhatsApp', flat: true),
+                      ),
                       PressScale(
                         onTap: _copy,
-                        child: SizedBox(
-                          height: 44,
+                        child: Container(
+                          height: 32,
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
                           child: Center(
                             child: Text(
                               'Salin pesan',
@@ -347,6 +335,7 @@ class _SendInfoScreenState extends State<SendInfoScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 10),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -409,6 +398,7 @@ class _SendInfoScreenState extends State<SendInfoScreen> {
                         )
                       : BottomButton(
                           'Kirim via WhatsApp',
+                          icon: _plane,
                           onTap: _send,
                           bg: AppColors.beli,
                           fg: const Color(0xFFFFFFFF),
@@ -424,6 +414,8 @@ class _SendInfoScreenState extends State<SendInfoScreen> {
   }
 }
 
+const _plane = '<path d="M21 3 3 10.5l7 2.5 2.5 7z"/>';
+
 final _card = BoxDecoration(
   color: AppColors.tag,
   border: Border.all(color: AppColors.line),
@@ -431,12 +423,17 @@ final _card = BoxDecoration(
 );
 
 class SectionLabel extends StatelessWidget {
-  const SectionLabel(this.text, {super.key});
+  const SectionLabel(this.text, {super.key, this.flat = false});
   final String text;
+
+  /// Tanpa jarak atas dan bawah, untuk baris yang tingginya diatur tombol.
+  final bool flat;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
+    padding: flat
+        ? EdgeInsets.zero
+        : const EdgeInsets.only(top: 16, bottom: 10),
     child: Text(
       text.toUpperCase(),
       style: ui(
@@ -456,13 +453,13 @@ class _FeeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 38,
+    height: 36,
     alignment: Alignment.center,
     decoration: BoxDecoration(
       color: on ? AppColors.tag : AppColors.chip,
       border: Border.all(
         color: on ? AppColors.ink : AppColors.chip,
-        width: 1.5,
+        width: AppSize.line,
       ),
       borderRadius: BorderRadius.circular(AppRadius.chip),
     ),
@@ -483,7 +480,7 @@ class AccountPick extends StatelessWidget {
       color: AppColors.tag,
       border: Border.all(
         color: on ? AppColors.ink : AppColors.line,
-        width: on ? 1.5 : 1,
+        width: on ? AppSize.line : 1,
       ),
       borderRadius: BorderRadius.circular(14),
     ),
@@ -496,12 +493,13 @@ class AccountPick extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${a.bank} · ${a.number}',
+                a.number,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: mono(14),
+                style: mono(14, weight: FontWeight.w600),
               ),
-              Text('a.n. ${a.holder}', style: AppText.meta),
+              const SizedBox(height: 1),
+              Text('a.n. ${a.holder}', style: ui(12.5, color: AppColors.ink2)),
             ],
           ),
         ),
@@ -527,7 +525,9 @@ class BottomButton extends StatelessWidget {
     required this.bg,
     required this.fg,
     this.border = false,
+    this.icon,
   });
+  final String? icon;
   final String label;
   final VoidCallback onTap;
   final Color bg;
@@ -545,9 +545,22 @@ class BottomButton extends StatelessWidget {
         border: border ? Border.all(color: AppColors.line) : null,
         borderRadius: BorderRadius.circular(AppRadius.button),
       ),
-      child: Text(
-        label,
-        style: ui(15, weight: FontWeight.w800, color: fg),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            SvgIcon(icon!, size: 20, color: fg, strokeWidth: 2.2),
+            const SizedBox(width: 8),
+          ],
+          Text(
+            label,
+            style: ui(
+              icon == null ? 15 : 16,
+              weight: FontWeight.w800,
+              color: fg,
+            ),
+          ),
+        ],
       ),
     ),
   );

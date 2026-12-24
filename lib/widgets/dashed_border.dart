@@ -9,7 +9,7 @@ class DashedBorder extends StatelessWidget {
     required this.child,
     this.radius = AppRadius.input,
     this.color = AppColors.ink,
-    this.width = 1.5,
+    this.width = AppSize.line,
   });
 
   final Widget child;

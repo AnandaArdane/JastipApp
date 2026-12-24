@@ -24,6 +24,9 @@ abstract final class AppColors {
   /// Teks tersier, garis putus status "Belum dicek", border status Batal.
   static const ink3 = Color(0xFFA39C90);
 
+  /// Teks contoh di kolom isian.
+  static const hint = Color(0xFF757575);
+
   /// Garis/border kartu dan input.
   static const line = Color(0xFFE4DED3);
 
@@ -115,6 +118,10 @@ abstract final class AppRadius {
 abstract final class AppSize {
   static const double chip = 34;
   static const double input = 46;
+
+  /// Garis 1,5px di mockup: browser membulatkannya ke bawah ke titik layar
+  /// utuh, jadi 4/3 di HP dengan 3 titik per piksel.
+  static const double line = 4 / 3;
   static const double inputLarge = 50;
   static const double buttonPrimary = 54;
   static const double buttonSecondary = 52;

@@ -148,6 +148,8 @@ class _ShopScreenState extends State<ShopScreen> {
           slivers.add(
             SliverMainAxisGroup(
               slivers: [
+                if (slivers.isNotEmpty)
+                  const SliverToBoxAdapter(child: SizedBox(height: 4)),
                 SliverPersistentHeader(
                   pinned: true,
                   delegate: BrandHeaderDelegate(
@@ -177,6 +179,9 @@ class _ShopScreenState extends State<ShopScreen> {
                         event: widget.event,
                         contacts: widget.contacts,
                         launcher: widget.launcher,
+                        onSent: () => _toast.show(
+                          'Pesan tagihan terkirim. Menunggu transfer.',
+                        ),
                       ),
                       onToggleHidden: () => _toggleHidden(o),
                       onRedo: () => _redo(o),
@@ -187,31 +192,28 @@ class _ShopScreenState extends State<ShopScreen> {
             ),
           );
         }
-        if (unpaidCount > 0) {
-          slivers.insert(
-            0,
+        final nothingToShow = slivers.isEmpty;
+        slivers.add(
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.only(top: nothingToShow ? 10 : 14),
+              child: UnpaidToggle(
+                count: unpaidCount,
+                on: _showUnpaid,
+                onTap: () => setState(() => _showUnpaid = !_showUnpaid),
+              ),
+            ),
+          ),
+        );
+        if (nothingToShow && unpaidCount > 0) {
+          slivers.add(
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: PressScale(
-                  onTap: () => setState(() => _showUnpaid = !_showUnpaid),
-                  child: DashedBorder(
-                    child: SizedBox(
-                      height: 46,
-                      child: Center(
-                        child: Text(
-                          _showUnpaid
-                              ? 'Sembunyikan yang belum transfer'
-                              : 'Tampilkan belum transfer ($unpaidCount)',
-                          style: ui(
-                            13.5,
-                            weight: FontWeight.w800,
-                            color: AppColors.label,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+                child: Text(
+                  'Belum ada barang yang sudah transfer. Nyalakan toggle untuk melihat yang belum.',
+                  textAlign: TextAlign.center,
+                  style: ui(14, color: AppColors.ink2),
                 ),
               ),
             ),
@@ -257,20 +259,7 @@ class _ShopScreenState extends State<ShopScreen> {
               children: [
                 Column(
                   children: [
-                    ShopHeader(
-                      event: widget.event,
-                      total: orders.length,
-                      done: doneCount,
-                      onBack: () => Navigator.of(context).maybePop(),
-                      waiting: orders.where((o) => o.awaitingPayment).length,
-                      onPayment: () => openPayment(
-                        context,
-                        repository: _repo,
-                        event: widget.event,
-                        contacts: widget.contacts,
-                        launcher: widget.launcher,
-                      ),
-                    ),
+                    ShopHeader(total: orders.length, done: doneCount),
                     Expanded(
                       child: orders.isEmpty
                           ? const _Empty(

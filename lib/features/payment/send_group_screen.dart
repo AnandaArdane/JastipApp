@@ -6,28 +6,75 @@ import '../../data/jastip_repository.dart';
 import '../../theme/tokens.dart';
 import '../../theme/typography.dart';
 import '../../widgets/app_toast.dart';
+import '../../widgets/dashed_border.dart';
 import '../../widgets/press_scale.dart';
 import '../../widgets/svg_icon.dart';
 import '../orders/format.dart';
 import '../orders/order.dart';
 import 'accounts_screen.dart';
 import 'payment_message.dart';
-import 'send_info_screen.dart';
+
+typedef Launcher = Future<bool> Function(Uri uri, {LaunchMode mode});
 
 /// Barang milik satu pelanggan yang bisa ditagih sekaligus: belum dicek atau
 /// Ada, belum transfer, dan harga serta fee sudah terisi.
 List<Order> groupableFor(JastipRepository repo, Order order) {
-  final key = order.customer.trim().toLowerCase();
+  // Per customerId, sama seperti kartu pelanggan: dua orang bernama sama tidak
+  // boleh tercampur dalam satu tagihan.
   return [
     for (final o in repo.ordersOf(order.eventId))
-      if (o.billable && o.customer.trim().toLowerCase() == key) o,
+      if (o.billable && o.customerId == order.customerId) o,
   ];
 }
 
-/// Kirim satu pesan WA untuk beberapa barang (papan C4). Pelanggan otomatis
-/// dari barang yang diketuk; layar ini tidak memilih pelanggan.
-class SendGroupScreen extends StatefulWidget {
-  const SendGroupScreen({
+Future<bool> _show(BuildContext context, Widget sheet) async {
+  final ok = await Navigator.of(context).push<bool>(
+    PageRouteBuilder<bool>(
+      opaque: false,
+      barrierDismissible: true,
+      barrierLabel: 'Tutup',
+      barrierColor: AppColors.scrim,
+      transitionDuration: AppMotion.sheet,
+      reverseTransitionDuration: const Duration(milliseconds: 200),
+      pageBuilder: (_, _, _) => sheet,
+      transitionsBuilder: (_, a, _, child) => SlideTransition(
+        position: Tween(
+          begin: const Offset(0, 1),
+          end: Offset.zero,
+        ).animate(CurvedAnimation(parent: a, curve: AppMotion.sheetCurve)),
+        child: child,
+      ),
+    ),
+  );
+  return ok ?? false;
+}
+
+/// Buka lembar Tagih. Hasil true kalau pesan dibuka di WhatsApp.
+Future<bool> showBillSheet(
+  BuildContext context, {
+  required JastipRepository repository,
+  required String orderId,
+  required Launcher launcher,
+}) => _show(
+  context,
+  BillSheet(repository: repository, orderId: orderId, launcher: launcher),
+);
+
+/// Buka lembar Refund. Hasil true kalau pesan terkirim dan refund dicatat.
+Future<bool> showRefundSheet(
+  BuildContext context, {
+  required JastipRepository repository,
+  required List<Order> orders,
+  required Launcher launcher,
+}) => _show(
+  context,
+  RefundSheet(repository: repository, orders: orders, launcher: launcher),
+);
+
+/// Lembar "Tagih [pelanggan]": pilih barang, gaya pesan, dan rekening, lalu
+/// kirim total transfer lewat WA.
+class BillSheet extends StatefulWidget {
+  const BillSheet({
     super.key,
     required this.repository,
     required this.orderId,
@@ -37,25 +84,24 @@ class SendGroupScreen extends StatefulWidget {
 
   final JastipRepository repository;
   final String orderId;
-  final Future<bool> Function(Uri uri, {LaunchMode mode}) launcher;
+  final Launcher launcher;
   final DateTime Function() now;
 
   @override
-  State<SendGroupScreen> createState() => _SendGroupScreenState();
+  State<BillSheet> createState() => _BillSheetState();
 }
 
-class _SendGroupScreenState extends State<SendGroupScreen> {
+class _BillSheetState extends State<BillSheet> {
   final _toast = ToastController();
+  late final Order _tapped = widget.repository.orderById(widget.orderId)!;
   late final Set<String> _chosen = {
-    for (final o in groupableFor(widget.repository, _tapped0)) o.id,
+    for (final o in groupableFor(_repo, _tapped)) o.id,
   };
   ReceiptStyle _style = ReceiptStyle.struk;
   String? _accountId;
-  bool _sent = false;
+  bool _sending = false;
 
   JastipRepository get _repo => widget.repository;
-  Order get _tapped => _repo.orderById(widget.orderId)!;
-  Order get _tapped0 => widget.repository.orderById(widget.orderId)!;
 
   @override
   void dispose() {
@@ -70,501 +116,607 @@ class _SendGroupScreenState extends State<SendGroupScreen> {
     return _repo.defaultAccount;
   }
 
-  List<Order> _selected(List<Order> candidates) => [
-    for (final o in candidates)
-      if (_chosen.contains(o.id)) o,
-  ];
+  String? get _eventName {
+    for (final e in _repo.events) {
+      if (e.id == _tapped.eventId) return e.name;
+    }
+    return null;
+  }
 
   String _message(List<Order> chosen) => buildReceiptMessage(
     orders: chosen,
     date: widget.now(),
     account: _account,
     style: _style,
+    eventName: _eventName,
   );
 
-  /// Buka WhatsApp tanpa nomor, untuk melihat pesan dulu sebelum dikirim.
-  Future<void> _peek(List<Order> chosen) async {
-    if (chosen.isEmpty) {
-      _toast.show('Pilih minimal satu barang dulu');
-      return;
-    }
-    final ok = await widget.launcher(
-      Uri.parse('https://wa.me/?text=${Uri.encodeComponent(_message(chosen))}'),
-      mode: LaunchMode.externalApplication,
-    );
-    if (!ok) _toast.show('WhatsApp tidak bisa dibuka');
+  bool _none(List<Order> chosen) {
+    if (chosen.isEmpty) _toast.show('Pilih minimal satu barang');
+    return chosen.isEmpty;
   }
 
-  Future<void> _copy(List<Order> chosen) async {
-    if (chosen.isEmpty) {
-      _toast.show('Pilih minimal satu barang dulu');
-      return;
-    }
-    await Clipboard.setData(ClipboardData(text: _message(chosen)));
-    _toast.show('Pesan disalin, siap ditempel di WhatsApp');
-  }
-
-  Future<void> _send(List<Order> chosen) async {
-    if (chosen.isEmpty) {
-      _toast.show('Pilih minimal satu barang dulu');
-      return;
-    }
-    final number = waNumber(_tapped.wa);
-    if (number.isEmpty) {
-      _toast.show('Nomor WA ${_tapped.customer} belum ada');
-      return;
-    }
+  Future<bool> _open(String number, List<Order> chosen) async {
     final ok = await widget.launcher(
       Uri.parse(
         'https://wa.me/$number?text=${Uri.encodeComponent(_message(chosen))}',
       ),
       mode: LaunchMode.externalApplication,
     );
-    if (!ok) {
-      _toast.show('WhatsApp tidak bisa dibuka');
+    if (!ok && mounted) _toast.show('WhatsApp tidak bisa dibuka');
+    return ok;
+  }
+
+  /// Buka WhatsApp tanpa nomor, untuk melihat pesan dulu sebelum dikirim.
+  Future<void> _peek(List<Order> chosen) async {
+    if (!_none(chosen)) await _open('', chosen);
+  }
+
+  Future<void> _copy(List<Order> chosen) async {
+    if (_none(chosen)) return;
+    await Clipboard.setData(ClipboardData(text: _message(chosen)));
+    if (mounted) _toast.show('Pesan disalin, siap ditempel di WhatsApp');
+  }
+
+  Future<void> _send(List<Order> chosen) async {
+    if (_sending || _none(chosen)) return;
+    final number = waNumber(_tapped.wa);
+    if (number.isEmpty) {
+      _toast.show('Nomor WA ${_tapped.customer} belum ada');
       return;
     }
-    final at = widget.now();
-    for (final o in chosen) {
-      await _repo.saveOrder(o.copyWith(infoSentAt: at));
+    _sending = true;
+    try {
+      if (!await _open(number, chosen)) return;
+      final at = widget.now();
+      for (final o in chosen) {
+        await _repo.saveOrder(o.copyWith(infoSentAt: at));
+      }
+      if (mounted) Navigator.of(context).pop(true);
+    } finally {
+      _sending = false;
     }
-    if (!mounted) return;
-    setState(() => _sent = true);
-    _toast.show(
-      'Tagihan ${rp(chosen.fold<int>(0, (s, o) => s + o.price + o.fee))} '
-      'dikirim ke ${_tapped.customer.split(' ').first}. Status: menunggu transfer',
-    );
   }
 
   @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _repo,
-      builder: (context, _) {
-        final t = _tapped;
-        final candidates = groupableFor(_repo, t);
-        final chosen = _selected(candidates);
-        final total = chosen.fold<int>(0, (s, o) => s + o.price + o.fee);
-        final top = MediaQuery.paddingOf(context).top;
-        final bottom = MediaQuery.paddingOf(context).bottom;
-        final initials = t.customer
-            .trim()
-            .split(RegExp(r'\s+'))
-            .take(2)
-            .map((w) => w.isEmpty ? '' : w[0].toUpperCase())
-            .join();
-        return Scaffold(
-          body: Stack(
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _repo,
+    builder: (context, _) {
+      final candidates = groupableFor(_repo, _tapped);
+      final chosen = [
+        for (final o in candidates)
+          if (_chosen.contains(o.id)) o,
+      ];
+      final total = chosen.fold<int>(0, (s, o) => s + o.price + o.fee);
+      return _SheetFrame(
+        toast: _toast,
+        title: 'Tagih ${_tapped.customer}',
+        subtitle: 'Semua barang yang belum dibayar sudah tercentang. Hilangkan centang untuk melewatkan.',
+        children: [
+          _Rows([
+            for (final o in candidates)
+              _Row(
+                order: o,
+                on: _chosen.contains(o.id),
+                onTap: () => setState(() {
+                  if (!_chosen.add(o.id)) _chosen.remove(o.id);
+                }),
+              ),
+          ]),
+          _Total('Total yang ditransfer (${chosen.length} barang)', total),
+          const _Label('Gaya pesan WhatsApp'),
+          Row(
             children: [
-              ListView(
-                padding: EdgeInsets.fromLTRB(16, top + 6, 16, 150 + bottom),
-                children: [
-                  Row(
-                    children: [
-                      PressScale(
-                        onTap: () => Navigator.of(context).maybePop(),
-                        semanticLabel: 'Kembali',
-                        child: const SizedBox(
-                          width: 44,
-                          height: 44,
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: SvgIcon(
-                              Icons24.back,
-                              size: 24,
-                              color: AppColors.ink,
-                            ),
-                          ),
+              for (final st in ReceiptStyle.values) ...[
+                if (st != ReceiptStyle.values.first)
+                  const SizedBox(width: AppSpace.x3),
+                Expanded(
+                  child: PressScale(
+                    onTap: () => setState(() => _style = st),
+                    child: Container(
+                      height: 40,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: _style == st ? AppColors.ink : AppColors.tag,
+                        border: _style == st
+                            ? null
+                            : Border.all(color: AppColors.line),
+                        borderRadius: BorderRadius.circular(AppRadius.chip),
+                      ),
+                      child: Text(
+                        st.label,
+                        style: ui(
+                          13,
+                          weight: FontWeight.w700,
+                          color: _style == st
+                              ? const Color(0xFFFFFFFF)
+                              : AppColors.label,
                         ),
                       ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Tagih pelanggan',
-                              style: ui(
-                                20,
-                                weight: FontWeight.w800,
-                                letterSpacingEm: -.02,
-                              ),
-                            ),
-                            Text(
-                              'Pilih barang, kirim total transfer lewat WA',
-                              style: AppText.bodySecondary,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.tag,
-                      border: Border.all(color: AppColors.line),
-                      borderRadius: BorderRadius.circular(AppRadius.card),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 42,
-                          height: 42,
-                          alignment: Alignment.center,
-                          decoration: const BoxDecoration(
-                            color: AppColors.ink,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Text(
-                            initials,
-                            style: ui(
-                              14,
-                              weight: FontWeight.w800,
-                              color: const Color(0xFFFFFFFF),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                t.customer,
-                                style: ui(16, weight: FontWeight.w800),
-                              ),
-                              Text(
-                                formatPhone(t.wa),
-                                style: mono(12.5, color: AppColors.ink2),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
                     ),
                   ),
-                  const SectionLabel('Barang yang disertakan'),
-                  for (final o in candidates) ...[
-                    PressScale(
-                      onTap: () => setState(() {
-                        if (!_chosen.add(o.id)) _chosen.remove(o.id);
-                      }),
-                      child: _ItemRow(order: o, on: _chosen.contains(o.id)),
-                    ),
-                    const SizedBox(height: AppSpace.x3),
-                  ],
-                  const SizedBox(height: 4),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: AppColors.ink, width: 1.5),
-                      borderRadius: BorderRadius.circular(AppRadius.input),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Total yang ditransfer (${chosen.length} barang)',
-                            style: ui(13.5, weight: FontWeight.w700),
-                          ),
-                        ),
-                        Text(
-                          rp(total),
-                          style: mono(19, weight: FontWeight.w600),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Barang yang sudah transfer tidak muncul di sini. Harga dan fee diubah di detail titipan.',
-                    style: ui(12, color: AppColors.ink2),
-                  ),
-                  Row(
-                    children: [
-                      const Expanded(child: SectionLabel('Transfer ke')),
-                      PressScale(
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => AccountsScreen(repository: _repo),
-                          ),
-                        ),
-                        child: SizedBox(
-                          height: 44,
-                          child: Center(
-                            child: Text(
-                              'Atur rekening',
-                              style: ui(12.5, weight: FontWeight.w800),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (_repo.accounts.isEmpty)
-                    Text(
-                      'Belum ada rekening. Ketuk "Atur rekening" untuk menambah.',
-                      style: AppText.bodySecondary,
-                    )
-                  else
-                    SizedBox(
-                      height: 66,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: _repo.accounts.length,
-                        separatorBuilder: (_, _) =>
-                            const SizedBox(width: AppSpace.x3),
-                        itemBuilder: (_, i) {
-                          final a = _repo.accounts[i];
-                          return PressScale(
-                            onTap: () => setState(() => _accountId = a.id),
-                            child: SizedBox(
-                              width: 250,
-                              child: AccountPick(a, on: a.id == _account?.id),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  const SectionLabel('Gaya pesan'),
-                  Row(
-                    children: [
-                      for (final st in ReceiptStyle.values) ...[
-                        Expanded(
-                          child: PressScale(
-                            onTap: () => setState(() => _style = st),
-                            child: Container(
-                              height: 44,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: _style == st
-                                    ? AppColors.ink
-                                    : AppColors.tag,
-                                border: Border.all(color: AppColors.line),
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.button,
-                                ),
-                              ),
-                              child: Text(
-                                st.label,
-                                style: ui(
-                                  14,
-                                  weight: FontWeight.w800,
-                                  color: _style == st
-                                      ? const Color(0xFFFFFFFF)
-                                      : AppColors.ink,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        if (st != ReceiptStyle.values.last)
-                          const SizedBox(width: AppSpace.x3),
-                      ],
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      const Expanded(child: SectionLabel('Pesan WhatsApp')),
-                      PressScale(
-                        onTap: () => _copy(chosen),
-                        child: SizedBox(
-                          height: 44,
-                          child: Center(
-                            child: Text(
-                              'Salin pesan',
-                              style: ui(
-                                12.5,
-                                weight: FontWeight.w800,
-                              ).copyWith(decoration: TextDecoration.underline),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE7F5E1),
-                      border: Border.all(color: const Color(0xFFCFE6C6)),
-                      borderRadius: BorderRadius.circular(AppRadius.card),
-                    ),
-                    child: Text(
-                      chosen.isEmpty
-                          ? 'Pilih minimal satu barang.'
-                          : _message(chosen),
-                      style: _style == ReceiptStyle.struk && chosen.isNotEmpty
-                          ? mono(11.5, height: 1.4)
-                          : ui(13.5, height: 1.55),
-                    ),
-                  ),
-                ],
-              ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: Container(
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    12,
-                    16,
-                    bottom > 0 ? bottom + 4 : 28,
-                  ),
-                  decoration: const BoxDecoration(
-                    color: AppColors.surface,
-                    border: Border(top: BorderSide(color: AppColors.line)),
-                  ),
-                  child: _sent
-                      ? Row(
-                          children: [
-                            Expanded(
-                              flex: 10,
-                              child: BottomButton(
-                                'Kirim ulang',
-                                onTap: () => _send(chosen),
-                                bg: AppColors.tag,
-                                fg: AppColors.ink,
-                                border: true,
-                              ),
-                            ),
-                            const SizedBox(width: AppSpace.x4),
-                            Expanded(
-                              flex: 14,
-                              child: BottomButton(
-                                'Kembali belanja',
-                                onTap: () => Navigator.of(context).maybePop(),
-                                bg: AppColors.ink,
-                                fg: const Color(0xFFFFFFFF),
-                              ),
-                            ),
-                          ],
-                        )
-                      : Row(
-                          children: [
-                            Expanded(
-                              flex: 10,
-                              child: BottomButton(
-                                'Cek di WA',
-                                onTap: () => _peek(chosen),
-                                bg: AppColors.tag,
-                                fg: AppColors.ink,
-                                border: true,
-                              ),
-                            ),
-                            const SizedBox(width: AppSpace.x4),
-                            Expanded(
-                              flex: 14,
-                              child: BottomButton(
-                                chosen.isEmpty
-                                    ? 'Pilih barang dulu'
-                                    : 'Kirim WA',
-                                onTap: () => _send(chosen),
-                                bg: chosen.isEmpty
-                                    ? AppColors.grab
-                                    : AppColors.beli,
-                                fg: chosen.isEmpty
-                                    ? AppColors.ink2
-                                    : const Color(0xFFFFFFFF),
-                              ),
-                            ),
-                          ],
-                        ),
                 ),
-              ),
-              AppToast(controller: _toast),
+              ],
             ],
           ),
-        );
-      },
+          const _Label('Transfer ke rekening'),
+          if (_repo.accounts.isEmpty)
+            PressScale(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => AccountsScreen(repository: _repo),
+                ),
+              ),
+              child: DashedBorder(
+                child: SizedBox(
+                  height: 52,
+                  child: Center(
+                    child: Text(
+                      'Tambah rekening dulu',
+                      style: ui(13.5, weight: FontWeight.w800),
+                    ),
+                  ),
+                ),
+              ),
+            )
+          else
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.only(bottom: 2),
+              child: Row(
+                children: [
+                  for (final a in _repo.accounts) ...[
+                    if (a != _repo.accounts.first)
+                      const SizedBox(width: AppSpace.x3),
+                    _AccountTile(
+                      a,
+                      on: a.id == _account?.id,
+                      onTap: () => setState(() => _accountId = a.id),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          PressScale(
+            onTap: () => _peek(chosen),
+            child: Container(
+              height: 44,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppColors.waBg,
+                borderRadius: BorderRadius.circular(AppRadius.input),
+              ),
+              child: Text(
+                'Cek di WA',
+                style: ui(
+                  13.5,
+                  weight: FontWeight.w800,
+                  color: AppColors.waInk,
+                ),
+              ),
+            ),
+          ),
+          PressScale(
+            onTap: () => _copy(chosen),
+            semanticLabel: 'Salin pesan',
+            child: _Bubble(
+              chosen.isEmpty ? 'Pilih minimal satu barang.' : _message(chosen),
+            ),
+          ),
+          _Buttons(
+            label: chosen.isEmpty ? 'Pilih barang dulu' : 'Kirim WA',
+            onSend: () => _send(chosen),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+/// Lembar "Refund [pelanggan]": rincian uang yang dikembalikan dan pesannya.
+class RefundSheet extends StatefulWidget {
+  const RefundSheet({
+    super.key,
+    required this.repository,
+    required this.orders,
+    this.launcher = launchUrl,
+  });
+
+  final JastipRepository repository;
+
+  /// Barang satu pelanggan yang perlu direfund. Tidak boleh kosong.
+  final List<Order> orders;
+  final Launcher launcher;
+
+  @override
+  State<RefundSheet> createState() => _RefundSheetState();
+}
+
+class _RefundSheetState extends State<RefundSheet> {
+  final _toast = ToastController();
+  bool _sending = false;
+
+  @override
+  void dispose() {
+    _toast.dispose();
+    super.dispose();
+  }
+
+  String get _message => buildRefundMessage(
+    customer: widget.orders.first.customer,
+    orders: widget.orders,
+  );
+
+  Future<void> _send() async {
+    if (_sending) return;
+    final c = widget.orders.first;
+    final number = waNumber(c.wa);
+    if (number.isEmpty) {
+      _toast.show('Nomor WA ${c.customer} belum ada');
+      return;
+    }
+    _sending = true;
+    try {
+      final ok = await widget.launcher(
+        Uri.parse(
+          'https://wa.me/$number?text=${Uri.encodeComponent(_message)}',
+        ),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!ok) {
+        if (mounted) _toast.show('WhatsApp tidak bisa dibuka');
+        return;
+      }
+      for (final o in widget.orders) {
+        await widget.repository.saveOrder(o.copyWith(refunded: true));
+      }
+      if (mounted) Navigator.of(context).pop(true);
+    } finally {
+      _sending = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => _SheetFrame(
+    toast: _toast,
+    title: 'Refund ${widget.orders.first.customer}',
+    subtitle: 'Uang yang sudah ditransfer dikembalikan penuh: harga + fee.',
+    children: [
+      _Rows([for (final o in widget.orders) _Row(order: o)]),
+      _Total(
+        'Total refund',
+        widget.orders.fold<int>(0, (s, o) => s + o.price + o.fee),
+      ),
+      _Bubble(_message),
+      _Buttons(label: 'Kirim, tandai sudah direfund', onSend: _send),
+    ],
+  );
+}
+
+class _SheetFrame extends StatelessWidget {
+  const _SheetFrame({
+    required this.toast,
+    required this.title,
+    required this.subtitle,
+    required this.children,
+  });
+  final ToastController toast;
+  final String title;
+  final String subtitle;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final bottom = mq.padding.bottom;
+    final room = mq.size.height - mq.padding.top - 24;
+    return Material(
+      type: MaterialType.transparency,
+      child: Stack(
+        children: [
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Container(
+              width: double.infinity,
+              constraints: BoxConstraints(maxHeight: room < 678 ? room : 678),
+              clipBehavior: Clip.antiAlias,
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(AppRadius.sheet),
+                ),
+              ),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  10,
+                  20,
+                  28 + (bottom > 0 ? bottom - 12 : 0),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 10,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          color: AppColors.grab,
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
+                    ),
+                    Text(title, style: AppText.sheetTitle),
+                    Text(subtitle, style: ui(13, color: AppColors.label)),
+                    ...children,
+                  ],
+                ),
+              ),
+            ),
+          ),
+          AppToast(controller: toast),
+        ],
+      ),
     );
   }
 }
 
-class _ItemRow extends StatelessWidget {
-  const _ItemRow({required this.order, required this.on});
+class _Label extends StatelessWidget {
+  const _Label(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text.toUpperCase(),
+    style: ui(
+      12,
+      weight: FontWeight.w800,
+      color: AppColors.ink2,
+      letterSpacingEm: .08,
+    ),
+  );
+}
+
+class _Rows extends StatelessWidget {
+  const _Rows(this.rows);
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      color: AppColors.tag,
+      borderRadius: BorderRadius.circular(AppRadius.box),
+    ),
+    padding: const EdgeInsets.all(1),
+    foregroundDecoration: BoxDecoration(
+      border: Border.all(color: AppColors.line),
+      borderRadius: BorderRadius.circular(AppRadius.box),
+    ),
+    child: Column(
+      children: [
+        for (final row in rows)
+          DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: AppColors.rowLine)),
+            ),
+            child: row,
+          ),
+      ],
+    ),
+  );
+}
+
+class _Row extends StatelessWidget {
+  const _Row({required this.order, this.on, this.onTap});
   final Order order;
-  final bool on;
+
+  /// Null: tanpa kotak centang (lembar refund).
+  final bool? on;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final o = order;
-    final meta = [
-      o.brand,
-      o.variant,
-      o.size,
-    ].where((s) => s.trim().isNotEmpty).join(', ');
-    return Opacity(
-      opacity: on ? 1 : .6,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 64),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: AppColors.tag,
-          border: Border.all(
-            color: on ? AppColors.ink : AppColors.line,
-            width: on ? 1.5 : 1,
-          ),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          children: [
+    final row = Container(
+      constraints: const BoxConstraints(minHeight: 52),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      child: Row(
+        children: [
+          if (on != null) ...[
             Container(
-              width: 24,
-              height: 24,
+              width: 22,
+              height: 22,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: on ? AppColors.ink : AppColors.tag,
-                border: on ? null : Border.all(color: AppColors.grab, width: 2),
+                color: on! ? AppColors.beli : AppColors.tag,
+                border: Border.all(
+                  color: on! ? AppColors.beli : AppColors.grab,
+                  width: 2,
+                ),
                 borderRadius: BorderRadius.circular(7),
               ),
-              child: on
+              child: on!
                   ? const SvgIcon(
                       Icons24.check,
-                      size: 15,
+                      size: 13,
                       color: Color(0xFFFFFFFF),
                       strokeWidth: 3,
                     )
                   : null,
             ),
             const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(o.name, style: ui(14.5, weight: FontWeight.w800)),
-                  Text(meta, style: ui(12, color: AppColors.ink2)),
-                ],
+          ],
+          Expanded(
+            child: Text(order.name, style: ui(14, weight: FontWeight.w700)),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            rkTotal(order.price + order.fee),
+            style: mono(13.5, weight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+    if (onTap == null) return row;
+    return Semantics(
+      checked: on,
+      child: PressScale(onTap: onTap, child: row),
+    );
+  }
+}
+
+class _Total extends StatelessWidget {
+  const _Total(this.label, this.amount);
+  final String label;
+  final int amount;
+
+  @override
+  Widget build(BuildContext context) => DashedBorder(
+    radius: AppRadius.box,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(label, style: ui(14, weight: FontWeight.w700)),
+          ),
+          const SizedBox(width: 10),
+          Text(rp(amount), style: mono(17, weight: FontWeight.w600)),
+        ],
+      ),
+    ),
+  );
+}
+
+class _AccountTile extends StatelessWidget {
+  const _AccountTile(this.a, {required this.on, required this.onTap});
+  final BankAccount a;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => PressScale(
+    onTap: onTap,
+    child: Container(
+      constraints: const BoxConstraints(minWidth: 116, minHeight: 52),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: AppColors.tag,
+        border: Border.all(
+          color: on ? AppColors.ink : AppColors.line,
+          width: on ? 2 : 1,
+        ),
+        borderRadius: BorderRadius.circular(AppRadius.input),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(a.bank, style: ui(13.5, weight: FontWeight.w700)),
+          const SizedBox(height: 1),
+          Text(a.number, style: mono(10.5, color: AppColors.ink2)),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Pratinjau pesan WA. Bagian struk (di antara tiga backtick) tampil di kotak
+/// putih berhuruf mono, seperti di WhatsApp.
+class _Bubble extends StatelessWidget {
+  const _Bubble(this.message);
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    const mark = '```';
+    final end = message.lastIndexOf(mark);
+    final struk = message.startsWith(mark) && end > 0;
+    final rest = struk ? message.substring(end + 3).trim() : message;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: const BoxDecoration(
+        color: AppColors.waBg,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(14),
+          topRight: Radius.circular(14),
+          bottomRight: Radius.circular(14),
+          bottomLeft: Radius.circular(4),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: [
+          if (struk)
+            Container(
+              margin: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.tag,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Text(
+                  message.substring(3, end),
+                  softWrap: false,
+                  style: mono(11.5, height: 1.45),
+                ),
               ),
             ),
-            const SizedBox(width: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  rp(o.price + o.fee),
-                  style: mono(13.5, weight: FontWeight.w600),
-                ),
-                Text(
-                  '${rk(o.price)} + ${rk(o.fee)}',
-                  style: mono(11, color: AppColors.ink2),
-                ),
-              ],
-            ),
-          ],
-        ),
+          if (rest.isNotEmpty) Text(rest, style: ui(13, height: 1.5)),
+        ],
       ),
     );
   }
+}
+
+class _Buttons extends StatelessWidget {
+  const _Buttons({required this.label, required this.onSend});
+  final String label;
+  final VoidCallback onSend;
+
+  Widget _btn(String text, VoidCallback onTap, {required bool primary}) =>
+      PressScale(
+        onTap: onTap,
+        child: Container(
+          height: 52,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          decoration: BoxDecoration(
+            color: primary ? AppColors.beli : AppColors.tag,
+            border: primary ? null : Border.all(color: AppColors.line),
+            borderRadius: BorderRadius.circular(AppRadius.box),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              text,
+              style: ui(
+                15,
+                weight: FontWeight.w800,
+                color: primary ? const Color(0xFFFFFFFF) : AppColors.ink,
+              ),
+            ),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: _btn(
+          'Batal',
+          () => Navigator.of(context).maybePop(),
+          primary: false,
+        ),
+      ),
+      const SizedBox(width: 8),
+      Expanded(flex: 2, child: _btn(label, onSend, primary: true)),
+    ],
+  );
 }

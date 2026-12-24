@@ -108,27 +108,54 @@ class OrderDetailSheet extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpace.x6),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.box),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.tag,
-              border: Border.all(color: AppColors.line),
-              borderRadius: BorderRadius.circular(AppRadius.box),
-            ),
-            child: Column(
-              children: [
-                for (var i = 0; i < OrderStatus.values.length; i++)
-                  _StatusRow(
-                    status: OrderStatus.values[i],
-                    selected: o.status == OrderStatus.values[i],
-                    first: i == 0,
-                    onTap: () => onStatus(OrderStatus.values[i]),
-                  ),
-              ],
-            ),
+        Container(
+          clipBehavior: Clip.antiAlias,
+          padding: const EdgeInsets.all(1),
+          decoration: BoxDecoration(
+            color: AppColors.tag,
+            borderRadius: BorderRadius.circular(AppRadius.box),
+          ),
+          foregroundDecoration: BoxDecoration(
+            border: Border.all(color: AppColors.line),
+            borderRadius: BorderRadius.circular(AppRadius.box),
+          ),
+          child: Column(
+            children: [
+              for (var i = 0; i < OrderStatus.values.length; i++)
+                _StatusRow(
+                  status: OrderStatus.values[i],
+                  selected: o.status == OrderStatus.values[i],
+                  onTap: () => onStatus(OrderStatus.values[i]),
+                ),
+            ],
           ),
         ),
+        if (o.status == OrderStatus.tersedia && onSendInfo != null) ...[
+          const SizedBox(height: AppSpace.x6),
+          PressScale(
+            onTap: onSendInfo,
+            child: Container(
+              height: AppSize.buttonSecondary,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppColors.beli,
+                borderRadius: BorderRadius.circular(AppRadius.input),
+              ),
+              child: Text(
+                o.infoSentAt == null
+                    ? 'Kirim info harga dan transfer ke WA'
+                    : o.paid
+                    ? 'Kirim ulang info'
+                    : 'Menunggu transfer · kirim ulang',
+                style: ui(
+                  14.5,
+                  weight: FontWeight.w800,
+                  color: const Color(0xFFFFFFFF),
+                ),
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpace.x6),
         _PaidRow(paid: o.paid, onChanged: onPaid),
         if (showPriceHint && o.needsPrice) ...[
@@ -167,32 +194,6 @@ class OrderDetailSheet extends StatelessWidget {
             ),
           ),
         ],
-        if (o.status == OrderStatus.tersedia && onSendInfo != null) ...[
-          const SizedBox(height: AppSpace.x6),
-          PressScale(
-            onTap: onSendInfo,
-            child: Container(
-              height: AppSize.buttonSecondary,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: AppColors.ink,
-                borderRadius: BorderRadius.circular(AppRadius.button),
-              ),
-              child: Text(
-                o.infoSentAt == null
-                    ? 'Kirim info harga dan transfer'
-                    : o.paid
-                    ? 'Kirim ulang info'
-                    : 'Menunggu transfer · kirim ulang',
-                style: ui(
-                  14.5,
-                  weight: FontWeight.w800,
-                  color: const Color(0xFFFFFFFF),
-                ),
-              ),
-            ),
-          ),
-        ],
         const SizedBox(height: AppSpace.x6),
         Row(
           children: [
@@ -217,6 +218,7 @@ class OrderDetailSheet extends StatelessWidget {
             ),
             const SizedBox(width: AppSpace.x4),
             Expanded(
+              flex: 135,
               child: PressScale(
                 onTap: onEdit,
                 child: Container(
@@ -233,6 +235,7 @@ class OrderDetailSheet extends StatelessWidget {
             ),
             const SizedBox(width: AppSpace.x4),
             Expanded(
+              flex: 145,
               child: PressScale(
                 onTap: onClose,
                 child: Container(
@@ -281,13 +284,11 @@ class _StatusRow extends StatelessWidget {
   const _StatusRow({
     required this.status,
     required this.selected,
-    required this.first,
     required this.onTap,
   });
 
   final OrderStatus status;
   final bool selected;
-  final bool first;
   final VoidCallback onTap;
 
   @override
@@ -300,9 +301,7 @@ class _StatusRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
           color: AppColors.tag,
-          border: first
-              ? null
-              : const Border(top: BorderSide(color: AppColors.rowLine)),
+          border: const Border(top: BorderSide(color: AppColors.rowLine)),
         ),
         child: Row(
           children: [
@@ -320,7 +319,7 @@ class _StatusRow extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: selected ? AppColors.ink : AppColors.tag,
-                border: Border.all(color: AppColors.grab, width: 1.5),
+                border: Border.all(color: AppColors.grab, width: AppSize.line),
               ),
             ),
           ],
@@ -330,7 +329,8 @@ class _StatusRow extends StatelessWidget {
   }
 }
 
-/// Toggle "Sudah bayar": dipakai untuk menentukan refund barang Kosong/Batal.
+/// Toggle "Sudah transfer": dipakai juga untuk menentukan refund barang
+/// Kosong/Batal.
 class _PaidRow extends StatelessWidget {
   const _PaidRow({required this.paid, required this.onChanged});
 
@@ -339,46 +339,48 @@ class _PaidRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PressScale(
-      onTap: () => onChanged(!paid),
-      semanticLabel: 'Sudah bayar',
-      child: _Box(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Sudah bayar', style: ui(14, weight: FontWeight.w700)),
-                  Text(
-                    'Dipakai untuk refund kalau Kosong atau Batal',
-                    style: ui(12, color: AppColors.ink2),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpace.x4),
-            AnimatedContainer(
-              duration: AppMotion.press,
-              width: 46,
-              height: 28,
-              padding: const EdgeInsets.all(3),
-              alignment: paid ? Alignment.centerRight : Alignment.centerLeft,
-              decoration: BoxDecoration(
-                color: paid ? AppColors.beli : AppColors.chip,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Container(
-                width: 22,
-                height: 22,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFFFFFF),
-                  shape: BoxShape.circle,
+    return Semantics(
+      toggled: paid,
+      child: PressScale(
+        onTap: () => onChanged(!paid),
+        child: Container(
+          height: 52,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            color: AppColors.tag,
+            border: Border.all(color: AppColors.line),
+            borderRadius: BorderRadius.circular(AppRadius.box),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Sudah transfer',
+                  style: ui(14.5, weight: FontWeight.w700),
                 ),
               ),
-            ),
-          ],
+              const SizedBox(width: AppSpace.x6),
+              AnimatedContainer(
+                duration: AppMotion.press,
+                width: 46,
+                height: 28,
+                padding: const EdgeInsets.all(3),
+                alignment: paid ? Alignment.centerRight : Alignment.centerLeft,
+                decoration: BoxDecoration(
+                  color: paid ? AppColors.beli : AppColors.ink3,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Container(
+                  width: 22,
+                  height: 22,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFFFFFF),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
