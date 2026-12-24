@@ -61,17 +61,6 @@ Future<bool> showBillSheet(
   BillSheet(repository: repository, orderId: orderId, launcher: launcher),
 );
 
-/// Buka lembar Refund. Hasil true kalau pesan terkirim dan refund dicatat.
-Future<bool> showRefundSheet(
-  BuildContext context, {
-  required JastipRepository repository,
-  required List<Order> orders,
-  required Launcher launcher,
-}) => _show(
-  context,
-  RefundSheet(repository: repository, orders: orders, launcher: launcher),
-);
-
 /// Lembar "Tagih [pelanggan]": pilih barang, gaya pesan, dan rekening, lalu
 /// kirim total transfer lewat WA.
 class BillSheet extends StatefulWidget {
@@ -312,86 +301,6 @@ class _BillSheetState extends State<BillSheet> {
         ],
       );
     },
-  );
-}
-
-/// Lembar "Refund [pelanggan]": rincian uang yang dikembalikan dan pesannya.
-class RefundSheet extends StatefulWidget {
-  const RefundSheet({
-    super.key,
-    required this.repository,
-    required this.orders,
-    this.launcher = launchUrl,
-  });
-
-  final JastipRepository repository;
-
-  /// Barang satu pelanggan yang perlu direfund. Tidak boleh kosong.
-  final List<Order> orders;
-  final Launcher launcher;
-
-  @override
-  State<RefundSheet> createState() => _RefundSheetState();
-}
-
-class _RefundSheetState extends State<RefundSheet> {
-  final _toast = ToastController();
-  bool _sending = false;
-
-  @override
-  void dispose() {
-    _toast.dispose();
-    super.dispose();
-  }
-
-  String get _message => buildRefundMessage(
-    customer: widget.orders.first.customer,
-    orders: widget.orders,
-  );
-
-  Future<void> _send() async {
-    if (_sending) return;
-    final c = widget.orders.first;
-    final number = waNumber(c.wa);
-    if (number.isEmpty) {
-      _toast.show('Nomor WA ${c.customer} belum ada');
-      return;
-    }
-    _sending = true;
-    try {
-      final ok = await widget.launcher(
-        Uri.parse(
-          'https://wa.me/$number?text=${Uri.encodeComponent(_message)}',
-        ),
-        mode: LaunchMode.externalApplication,
-      );
-      if (!ok) {
-        if (mounted) _toast.show('WhatsApp tidak bisa dibuka');
-        return;
-      }
-      for (final o in widget.orders) {
-        await widget.repository.saveOrder(o.copyWith(refunded: true));
-      }
-      if (mounted) Navigator.of(context).pop(true);
-    } finally {
-      _sending = false;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => _SheetFrame(
-    toast: _toast,
-    title: 'Refund ${widget.orders.first.customer}',
-    subtitle: 'Uang yang sudah ditransfer dikembalikan penuh: harga + fee.',
-    children: [
-      _Rows([for (final o in widget.orders) _Row(order: o)]),
-      _Total(
-        'Total refund',
-        widget.orders.fold<int>(0, (s, o) => s + o.price + o.fee),
-      ),
-      _Bubble(_message),
-      _Buttons(label: 'Kirim, tandai sudah direfund', onSend: _send),
-    ],
   );
 }
 

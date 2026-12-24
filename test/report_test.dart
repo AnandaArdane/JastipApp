@@ -119,7 +119,7 @@ void main() {
     expect(repo.costsOf('e1'), isEmpty);
   });
 
-  testWidgets('Laporan: refund Beres', (t) async {
+  testWidgets('Laporan: refund per pelanggan, sudah transfer balik', (t) async {
     t.view.physicalSize = const Size(780, 1688);
     t.view.devicePixelRatio = 2;
     addTearDown(t.view.reset);
@@ -142,12 +142,17 @@ void main() {
     await t.pumpAndSettle();
     final before = repo.ordersOf('e1').where((o) => o.needsRefund).length;
     expect(before, greaterThan(0));
-    expect(find.textContaining('perlu diberesin'), findsOneWidget);
+    expect(find.textContaining('perlu direfund'), findsOneWidget);
     await t.tap(find.text('Lihat'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Beres').first);
+    expect(find.text('Refund'), findsWidgets);
+    expect(find.text('Rp110.000'), findsWidgets);
+    await t.tap(find.text('Sudah transfer balik').first);
     await t.pumpAndSettle();
-    expect(repo.ordersOf('e1').where((o) => o.needsRefund).length, before - 1);
+    expect(
+      repo.ordersOf('e1').where((o) => o.needsRefund).length,
+      lessThan(before),
+    );
     expect(repo.ordersOf('e1').where((o) => o.refunded), isNotEmpty);
   });
 }

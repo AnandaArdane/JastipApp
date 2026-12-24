@@ -9,6 +9,7 @@ import '../../widgets/app_sheet.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/main_tab_bar.dart';
 import '../payment/send_group_screen.dart';
+import '../report/refund_screen.dart';
 import '../shop/shop_nav.dart';
 import 'customer_groups.dart';
 import 'format.dart';
@@ -198,24 +199,11 @@ class _OrderListScreenState extends State<OrderListScreen> {
     );
   }
 
-  Future<void> _refund(CustomerGroup g) async {
-    final prev = g.refunds;
-    final sent = await showRefundSheet(
-      context,
-      repository: _repo,
-      orders: prev,
-      launcher: widget.launcher,
-    );
-    if (!sent || !mounted) return;
-    _toast.show(
-      'Refund ${g.name} dicatat. Beres.',
-      onUndo: () async {
-        for (final o in prev) {
-          await _repo.saveOrder(o);
-        }
-      },
-    );
-  }
+  void _refund() => Navigator.of(context).push<void>(
+    MaterialPageRoute(
+      builder: (_) => RefundScreen(repository: _repo, event: widget.event),
+    ),
+  );
 
   Widget _groupList(
     List<Order> orders,
@@ -244,7 +232,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
           onChatWa: () => _chatWa(g.name, g.wa),
           onBill: brand ? null : () => _bill(g),
           onPaid: brand ? null : () => _paid(g),
-          onRefund: brand ? null : () => _refund(g),
+          onRefund: brand ? null : _refund,
           onShop: brand
               ? null
               : () => switchTab(
