@@ -22,3 +22,11 @@ Butuh Mac untuk build bertanda tangan, atau pakai jalur tanpa Mac:
 ## Yang belum bisa diuji di sini
 Lingkungan ini Linux, jadi build iOS dan tampilan di iPhone belum dicoba.
 Langkah pertama: jalankan workflow "Build iOS" dan lihat apakah lolos.
+
+## Status kode iOS (setelah PR #20 dan #21)
+- Branch ini sudah digabung dengan `main` terbaru (tampilan mockup, font, Pengaturan, judul struk).
+- Nama aplikasi di iPhone: "Catatan Jastip".
+- Tidak ada kode khusus Android di `lib/`; semua plugin punya dukungan iOS.
+- Ikon aplikasi masih ikon bawaan Flutter (sama seperti Android); ganti kalau sudah ada desain ikon.
+- Belum terbukti sampai ada build di macOS: kompilasi Xcode, izin kontak di iPhone,
+  dan tampilan font di layar iPhone.
