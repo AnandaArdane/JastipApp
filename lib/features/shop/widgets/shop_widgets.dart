@@ -34,7 +34,7 @@ class ShopHeader extends StatelessWidget {
     final top = MediaQuery.paddingOf(context).top;
     return Container(
       color: AppColors.ink,
-      padding: EdgeInsets.fromLTRB(16, top + 10, 16, 18),
+      padding: EdgeInsets.fromLTRB(16, top + 10, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -92,21 +92,48 @@ class ShopHeader extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
-            left == 0 && total > 0 ? 'Semua beres' : '$left barang dicari',
+            'MODE BELANJA',
             style: ui(
-              30,
+              11,
               weight: FontWeight.w800,
-              color: const Color(0xFFFFFFFF),
+              color: const Color(0xFFBDB5A8),
+              letterSpacingEm: .1,
             ),
+          ),
+          const SizedBox(height: 2),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Text(
+                  left == 0 && total > 0
+                      ? 'Semua beres'
+                      : '$left barang dicari',
+                  style: ui(
+                    24,
+                    weight: FontWeight.w800,
+                    color: const Color(0xFFF5F1EA),
+                    letterSpacingEm: -.02,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  '$done/$total beres',
+                  style: mono(13, color: const Color(0xFFBDB5A8)),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(3),
             child: Container(
-              height: 8,
-              color: const Color(0xFF3A3731),
+              height: 6,
+              color: const Color(0xFF3A3630),
               alignment: Alignment.centerLeft,
               child: FractionallySizedBox(
                 widthFactor: total == 0 ? 0 : done / total,
@@ -114,14 +141,10 @@ class ShopHeader extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           Text(
-            '$done dari $total sudah selesai · dikelompokkan per brand',
-            style: ui(
-              12.5,
-              weight: FontWeight.w600,
-              color: const Color(0xFFBDB5A8),
-            ),
+            'Dikelompokkan per brand. Centang barang yang sudah dibeli agar hilang dari daftar.',
+            style: ui(12.5, color: const Color(0xFFBDB5A8), height: 1.4),
           ),
         ],
       ),
@@ -285,7 +308,7 @@ class ShopCard extends StatelessWidget {
     return Opacity(
       opacity: finished ? .7 : 1,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         decoration: BoxDecoration(
           color: AppColors.tag,
           border: Border.all(color: AppColors.line),
@@ -342,7 +365,7 @@ class ShopCard extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: AppSpace.x1),
+            const SizedBox(height: AppSpace.x2),
             Text(
               meta,
               maxLines: 1,
@@ -353,7 +376,7 @@ class ShopCard extends StatelessWidget {
               const SizedBox(height: AppSpace.x4),
               _PayRow(order: o, onSendInfo: onSendInfo),
             ],
-            const SizedBox(height: AppSpace.x4),
+            const SizedBox(height: AppSpace.x5),
             _actions(o, finished),
           ],
         ),

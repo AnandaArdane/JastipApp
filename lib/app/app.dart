@@ -31,6 +31,12 @@ class JastipApp extends StatelessWidget {
       title: 'Catatan Jastip',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
+      // Ukuran huruf Android ("Ukuran font" di Pengaturan) tidak ikut
+      // membesarkan teks, supaya tampilan persis sama dengan mockup.
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+        child: child!,
+      ),
       home: EventListScreen(
         repository: repository,
         contacts: contacts,

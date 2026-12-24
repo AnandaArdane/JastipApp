@@ -19,6 +19,7 @@ import 'widgets/cost_sheet.dart';
 
 const _onDark = Color(0xFFBDB5A8);
 const _white = Color(0xFFFFFFFF);
+const _onLight = Color(0xFFF5F1EA);
 
 /// Laporan satu bazaar (layar 7 opsi A): fee jastip, total belanja, biaya
 /// event, untung bersih, refund yang perlu diberesin, rekap per brand, dan fee
@@ -45,6 +46,7 @@ class _ReportScreenState extends State<ReportScreen> {
   final _toast = ToastController();
   bool _costOpen = false;
   bool _allBrands = false;
+  bool _todoOpen = false;
 
   JastipRepository get _repo => widget.repository;
 
@@ -82,8 +84,20 @@ class _ReportScreenState extends State<ReportScreen> {
           _repo.ordersOf(widget.event.id),
           _repo.costsOf(widget.event.id),
         );
-        final brands = r.brands;
+        final brands = r.brandRows;
         final shown = _allBrands ? brands : brands.take(3).toList();
+        final maxSpend = brands.fold(0, (m, b) => b.spend > m ? b.spend : m);
+        final events = _repo.events;
+        final fees = [for (final e in events) eventFee(_repo.ordersOf(e.id))];
+        final maxFee = fees.fold(0, (m, f) => f > m ? f : m);
+        final searching = _repo
+            .ordersOf(widget.event.id)
+            .where(
+              (o) =>
+                  o.status == OrderStatus.baru ||
+                  o.status == OrderStatus.tersedia,
+            )
+            .length;
         final bottomInset = MediaQuery.paddingOf(context).bottom;
         final top = MediaQuery.paddingOf(context).top;
 
@@ -115,100 +129,113 @@ class _ReportScreenState extends State<ReportScreen> {
                               alignment: Alignment.centerLeft,
                               child: SvgIcon(
                                 Icons24.back,
-                                size: 24,
+                                size: 22,
                                 color: AppColors.ink,
+                                strokeWidth: 2.6,
                               ),
                             ),
                           ),
                         ),
+                        const SizedBox(width: 4),
                         Expanded(
-                          child: Text(
-                            widget.event.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: ui(
-                              14,
-                              weight: FontWeight.w700,
-                              color: AppColors.ink2,
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Laporan',
+                                style: ui(
+                                  20,
+                                  weight: FontWeight.w800,
+                                  letterSpacingEm: -.02,
+                                ),
+                              ),
+                              Text(
+                                '${widget.event.name} · ${widget.event.dateRange}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: ui(12.5, color: AppColors.ink2),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Laporan',
-                      style: ui(
-                        32,
-                        weight: FontWeight.w800,
-                        letterSpacingEm: -.02,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 10),
                     _HeroCard(
-                      fee: r.fee,
-                      spend: r.spend,
-                      count: r.bought.length,
-                    ),
-                    const SizedBox(height: 12),
-                    _CostRow(
-                      total: r.costTotal,
-                      onTap: () => setState(() => _costOpen = true),
+                      report: r,
+                      searching: searching,
+                      onCost: () => setState(() => _costOpen = true),
                     ),
                     const SizedBox(height: 8),
-                    _NetRow(net: r.net),
-                    if (r.refunds.isNotEmpty) ...[
-                      const _Title('Perlu diberesin'),
-                      for (final o in r.refunds) ...[
-                        _RefundRow(
-                          order: o,
-                          onWa: () => _refundWa(o),
-                          onDone: () => _done(o),
-                        ),
-                        const SizedBox(height: AppSpace.x4),
-                      ],
-                    ],
-                    const _Title('Rekap per brand'),
+                    _TodoBanner(
+                      refunds: r.refunds,
+                      open: _todoOpen,
+                      onToggle: () => setState(() => _todoOpen = !_todoOpen),
+                      onWa: _refundWa,
+                      onDone: _done,
+                    ),
+                    _TitleRow(
+                      'Rekap per brand',
+                      action: brands.length > 3
+                          ? (_allBrands
+                                ? 'Ringkas'
+                                : 'Lihat ${brands.length} brand')
+                          : null,
+                      onAction: () => setState(() => _allBrands = !_allBrands),
+                    ),
+                    const SizedBox(height: 8),
                     if (brands.isEmpty)
-                      Text(
-                        'Belum ada barang yang dibeli.',
-                        style: AppText.bodySecondary,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Text(
+                          'Belum ada barang yang dibeli.',
+                          style: AppText.bodySecondary,
+                        ),
                       )
                     else
                       Container(
+                        clipBehavior: Clip.antiAlias,
                         decoration: _cardDeco,
                         child: Column(
                           children: [
-                            for (var i = 0; i < shown.length; i++)
-                              _BrandRow(shown[i], last: i == shown.length - 1),
+                            const _TableHead(),
+                            for (final b in shown)
+                              _TableRow(
+                                name: b.brand,
+                                sub: b.sub,
+                                spend: b.spend == 0 ? '-' : rkTotal(b.spend),
+                                fee: b.fee == 0 ? '-' : rkTotal(b.fee),
+                                pct: maxSpend == 0 ? 0 : b.spend / maxSpend,
+                                bar: AppColors.ink,
+                              ),
+                            _TableFoot(
+                              spend: rkTotal(r.spend),
+                              fee: rkTotal(r.fee),
+                            ),
                           ],
                         ),
                       ),
-                    if (brands.length > 3)
-                      PressScale(
-                        onTap: () => setState(() => _allBrands = !_allBrands),
-                        child: Container(
-                          height: 44,
-                          alignment: Alignment.center,
-                          child: Text(
-                            _allBrands
-                                ? 'Ringkas'
-                                : 'Lihat semua (${brands.length})',
-                            style: ui(14, weight: FontWeight.w800),
-                          ),
-                        ),
-                      ),
-                    const _Title('Fee per bazaar'),
+                    const _TitleRow('Fee per event', note: 'semua bazaar'),
+                    const SizedBox(height: 8),
                     Container(
+                      clipBehavior: Clip.antiAlias,
                       decoration: _cardDeco,
                       child: Column(
                         children: [
-                          for (var i = 0; i < _repo.events.length; i++)
-                            _EventFeeRow(
-                              name: _repo.events[i].name,
-                              fee: eventFee(_repo.ordersOf(_repo.events[i].id)),
-                              current: _repo.events[i].id == widget.event.id,
-                              last: i == _repo.events.length - 1,
+                          for (var i = 0; i < events.length; i++)
+                            _TableRow(
+                              name: events[i].name,
+                              sub: events[i].dateRange,
+                              spend: rkTotal(
+                                eventSpend(_repo.ordersOf(events[i].id)),
+                              ),
+                              fee: rkTotal(fees[i]),
+                              pct: maxFee == 0 ? 0 : fees[i] / maxFee,
+                              bar: AppColors.beli,
+                              bg: events[i].id == widget.event.id
+                                  ? const Color(0xFFF2F6FF)
+                                  : null,
+                              first: i == 0,
                             ),
                         ],
                       ),
@@ -285,39 +312,68 @@ final _cardDeco = BoxDecoration(
   borderRadius: BorderRadius.circular(AppRadius.card),
 );
 
-class _Title extends StatelessWidget {
-  const _Title(this.text);
+class _TitleRow extends StatelessWidget {
+  const _TitleRow(this.text, {this.action, this.onAction, this.note});
   final String text;
+  final String? action;
+  final VoidCallback? onAction;
+  final String? note;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 22, 4, 10),
-    child: Text(
-      text.toUpperCase(),
-      style: ui(
-        12,
-        weight: FontWeight.w800,
-        color: AppColors.ink2,
-        letterSpacingEm: .1,
-      ),
+    padding: const EdgeInsets.fromLTRB(4, 14, 4, 0),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          text.toUpperCase(),
+          style: ui(
+            11.5,
+            weight: FontWeight.w800,
+            color: AppColors.ink2,
+            letterSpacingEm: .1,
+          ),
+        ),
+        if (action != null)
+          PressScale(
+            onTap: onAction,
+            child: SizedBox(
+              height: 32,
+              child: Center(
+                child: Text(
+                  action!,
+                  style: ui(
+                    12.5,
+                    weight: FontWeight.w800,
+                  ).copyWith(decoration: TextDecoration.underline),
+                ),
+              ),
+            ),
+          )
+        else if (note != null)
+          Text(note!, style: ui(12, color: AppColors.ink2)),
+      ],
     ),
   );
 }
 
 class _HeroCard extends StatelessWidget {
   const _HeroCard({
-    required this.fee,
-    required this.spend,
-    required this.count,
+    required this.report,
+    required this.searching,
+    required this.onCost,
   });
-  final int fee;
-  final int spend;
-  final int count;
+  final EventReport report;
+  final int searching;
+  final VoidCallback onCost;
 
   @override
   Widget build(BuildContext context) {
+    final r = report;
+    final neg = r.net < 0;
+    String money(int n) => n < 0 ? '-${rkTotal(-n)}' : rkTotal(n);
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
       decoration: BoxDecoration(
         color: AppColors.ink,
         borderRadius: BorderRadius.circular(20),
@@ -326,175 +382,58 @@ class _HeroCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Fee jastip',
-            style: ui(13, weight: FontWeight.w700, color: _onDark),
+            'FEE JASTIP',
+            style: ui(
+              11,
+              weight: FontWeight.w800,
+              color: _onDark,
+              letterSpacingEm: .1,
+            ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 3),
           Text(
-            rp(fee),
+            rp(r.fee),
             style: mono(
-              32,
+              30,
               weight: FontWeight.w600,
-              color: const Color(0xFF7FE0AC),
+              color: const Color(0xFF7FE0AE),
+              letterSpacingEm: -.03,
             ),
           ),
-          const SizedBox(height: 14),
-          Container(height: 1, color: const Color(0xFF3A3731)),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Total belanja · $count barang',
-                style: ui(13, weight: FontWeight.w600, color: _onDark),
-              ),
-              Text(
-                rp(spend),
-                style: mono(15, weight: FontWeight.w600, color: _white),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CostRow extends StatelessWidget {
-  const _CostRow({required this.total, required this.onTap});
-  final int total;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return PressScale(
-      onTap: onTap,
-      child: Container(
-        height: 56,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: _cardDeco,
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Biaya event',
-                style: ui(15, weight: FontWeight.w700),
-              ),
-            ),
-            Text(
-              total == 0 ? 'Tambah' : '- ${rp(total)}',
-              style: total == 0
-                  ? ui(14, weight: FontWeight.w700, color: AppColors.ink2)
-                  : mono(15, weight: FontWeight.w600, color: AppColors.danger),
-            ),
-            const SizedBox(width: 6),
-            const SvgIcon(
-              Icons24.chevronRight,
-              size: 18,
-              color: AppColors.ink3,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _NetRow extends StatelessWidget {
-  const _NetRow({required this.net});
-  final int net;
-
-  @override
-  Widget build(BuildContext context) {
-    final neg = net < 0;
-    return Container(
-      height: 64,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: neg ? AppColors.dangerBg : const Color(0xFFE3F4EA),
-        borderRadius: BorderRadius.circular(AppRadius.card),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              'Untung bersih',
-              style: ui(15, weight: FontWeight.w800),
-            ),
-          ),
+          const SizedBox(height: 3),
           Text(
-            neg ? '- ${rp(-net)}' : rp(net),
-            style: mono(
-              22,
-              weight: FontWeight.w600,
-              color: neg ? AppColors.danger : AppColors.beli,
-            ),
+            'dari ${r.bought.length} barang dibeli · $searching masih dicari',
+            style: ui(12.5, color: _onDark),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RefundRow extends StatelessWidget {
-  const _RefundRow({
-    required this.order,
-    required this.onWa,
-    required this.onDone,
-  });
-  final Order order;
-  final VoidCallback onWa;
-  final VoidCallback onDone;
-
-  @override
-  Widget build(BuildContext context) {
-    final o = order;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.warnBg,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+          const SizedBox(height: 8),
+          const DashedLine(color: Color(0xFF4A453E)),
+          const SizedBox(height: 10),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Expanded(child: _Stat(rkTotal(r.spend), 'Total belanja')),
+              const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  'Refund ${o.customer}',
-                  style: ui(
-                    15,
-                    weight: FontWeight.w800,
-                    color: AppColors.kosongInk,
+                child: PressScale(
+                  onTap: onCost,
+                  semanticLabel: 'Biaya event',
+                  child: _Stat(
+                    r.costTotal == 0 ? 'Tambah' : rkTotal(r.costTotal),
+                    'Biaya event ›',
+                    underline: true,
                   ),
                 ),
               ),
-              Text(
-                rp(o.price + o.fee),
-                style: mono(
-                  14.5,
-                  weight: FontWeight.w600,
-                  color: AppColors.kosongInk,
+              const SizedBox(width: 8),
+              Expanded(
+                child: _Stat(
+                  money(r.net),
+                  'Untung bersih',
+                  color: neg
+                      ? const Color(0xFFFF9B80)
+                      : const Color(0xFF7FE0AE),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(
-            '${o.name} · ${o.status.label}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: ui(13, color: AppColors.warnInk),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _Btn('Chat WA', onWa, AppColors.tag, AppColors.ink),
-              ),
-              const SizedBox(width: AppSpace.x4),
-              Expanded(child: _Btn('Beres', onDone, AppColors.ink, _white)),
             ],
           ),
         ],
@@ -503,67 +442,224 @@ class _RefundRow extends StatelessWidget {
   }
 }
 
-class _Btn extends StatelessWidget {
-  const _Btn(this.label, this.onTap, this.bg, this.fg);
+class _Stat extends StatelessWidget {
+  const _Stat(this.value, this.label, {this.color, this.underline = false});
+  final String value;
+  final String label;
+  final Color? color;
+  final bool underline;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        value,
+        maxLines: 1,
+        style: mono(16, weight: FontWeight.w600, color: color ?? _onLight)
+            .copyWith(
+              decoration: underline ? TextDecoration.underline : null,
+              decorationColor: const Color(0xFF6B655C),
+            ),
+      ),
+      const SizedBox(height: 1),
+      Text(label, style: ui(11, color: _onDark)),
+    ],
+  );
+}
+
+/// Garis putus-putus 1px (tepi atas kotak statistik di kartu gelap).
+class DashedLine extends StatelessWidget {
+  const DashedLine({super.key, required this.color});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 1,
+    width: double.infinity,
+    child: CustomPaint(painter: _DashPainter(color)),
+  );
+}
+
+class _DashPainter extends CustomPainter {
+  _DashPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    for (double x = 0; x < size.width; x += 6) {
+      canvas.drawLine(Offset(x, .5), Offset(x + 3, .5), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashPainter old) => old.color != color;
+}
+
+/// Banner kuning "N perlu diberesin": ketuk untuk membuka daftar refund.
+class _TodoBanner extends StatelessWidget {
+  const _TodoBanner({
+    required this.refunds,
+    required this.open,
+    required this.onToggle,
+    required this.onWa,
+    required this.onDone,
+  });
+  final List<Order> refunds;
+  final bool open;
+  final VoidCallback onToggle;
+  final void Function(Order) onWa;
+  final void Function(Order) onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final n = refunds.length;
+    final show = open && n > 0;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.warnBg,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        children: [
+          PressScale(
+            onTap: n == 0 ? null : onToggle,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 48),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              alignment: Alignment.centerLeft,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      n == 0
+                          ? 'Semua beres, tidak ada refund'
+                          : '$n perlu diberesin: refund',
+                      style: ui(
+                        13.5,
+                        weight: FontWeight.w700,
+                        color: AppColors.kosongInk,
+                      ),
+                    ),
+                  ),
+                  if (n > 0)
+                    Text(
+                      show ? 'Tutup' : 'Lihat',
+                      style: ui(
+                        12.5,
+                        weight: FontWeight.w800,
+                        color: AppColors.kosongInk,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          if (show)
+            for (final o in refunds)
+              Container(
+                constraints: const BoxConstraints(minHeight: 56),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: const BoxDecoration(
+                  border: Border(top: BorderSide(color: Color(0xFFF0E3B5))),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Refund ke ${o.customer}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: ui(
+                              13.5,
+                              weight: FontWeight.w700,
+                              color: AppColors.kosongInk,
+                            ),
+                          ),
+                          Text(
+                            '${o.name} ${o.status.label.toLowerCase()} · ${rk(o.price + o.fee)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: ui(12, color: const Color(0xFF6B5200)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    _MiniBtn('WA', () => onWa(o), AppColors.beli),
+                    const SizedBox(width: 10),
+                    _MiniBtn('Beres', () => onDone(o), AppColors.ink),
+                  ],
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MiniBtn extends StatelessWidget {
+  const _MiniBtn(this.label, this.onTap, this.bg);
   final String label;
   final VoidCallback onTap;
   final Color bg;
-  final Color fg;
 
   @override
   Widget build(BuildContext context) => PressScale(
     onTap: onTap,
     child: Container(
-      height: 44,
+      height: 36,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(AppRadius.chip),
+        borderRadius: BorderRadius.circular(9),
       ),
       child: Text(
         label,
-        style: ui(14, weight: FontWeight.w800, color: fg),
+        style: ui(12, weight: FontWeight.w800, color: _white),
       ),
     ),
   );
 }
 
-class _BrandRow extends StatelessWidget {
-  const _BrandRow(this.b, {required this.last});
-  final BrandTotal b;
-  final bool last;
+const _colBelanja = 64.0;
+const _colFee = 52.0;
+
+class _TableHead extends StatelessWidget {
+  const _TableHead();
 
   @override
   Widget build(BuildContext context) {
+    final st = ui(
+      10.5,
+      weight: FontWeight.w800,
+      color: AppColors.ink2,
+      letterSpacingEm: .08,
+    );
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        border: last
-            ? null
-            : const Border(bottom: BorderSide(color: AppColors.rowLine)),
-      ),
+      color: const Color(0xFFFAF8F4),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       child: Row(
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  b.brand,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ui(15, weight: FontWeight.w700),
-                ),
-                Text(
-                  '${b.count} barang · belanja ${rk(b.spend)}',
-                  style: AppText.meta,
-                ),
-              ],
-            ),
+          Expanded(child: Text('BRAND', style: st)),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: _colBelanja,
+            child: Text('BELANJA', textAlign: TextAlign.right, style: st),
           ),
-          Text(
-            rk(b.fee),
-            style: mono(15, weight: FontWeight.w600, color: AppColors.beli),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: _colFee,
+            child: Text('FEE', textAlign: TextAlign.right, style: st),
           ),
         ],
       ),
@@ -571,43 +667,123 @@ class _BrandRow extends StatelessWidget {
   }
 }
 
-class _EventFeeRow extends StatelessWidget {
-  const _EventFeeRow({
+class _TableRow extends StatelessWidget {
+  const _TableRow({
     required this.name,
+    required this.sub,
+    required this.spend,
     required this.fee,
-    required this.current,
-    required this.last,
+    required this.pct,
+    required this.bar,
+    this.bg,
+    this.first = false,
   });
   final String name;
-  final int fee;
-  final bool current;
-  final bool last;
+  final String sub;
+  final String spend;
+  final String fee;
+  final double pct;
+  final Color bar;
+  final Color? bg;
+  final bool first;
 
   @override
   Widget build(BuildContext context) {
+    final num = mono(13.5, weight: FontWeight.w600);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        border: last
+        color: bg,
+        border: first
             ? null
-            : const Border(bottom: BorderSide(color: AppColors.rowLine)),
+            : const Border(top: BorderSide(color: AppColors.rowLine)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ui(14, weight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(sub, style: ui(11.5, color: AppColors.ink2)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              SizedBox(
+                width: _colBelanja,
+                child: Text(spend, textAlign: TextAlign.right, style: num),
+              ),
+              const SizedBox(width: 10),
+              SizedBox(
+                width: _colFee,
+                child: Text(
+                  fee,
+                  textAlign: TextAlign.right,
+                  style: num.copyWith(color: AppColors.beli),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: Container(
+              height: 4,
+              color: AppColors.rowLine,
+              alignment: Alignment.centerLeft,
+              child: FractionallySizedBox(
+                widthFactor: pct.clamp(0.0, 1.0),
+                child: Container(color: bar),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TableFoot extends StatelessWidget {
+  const _TableFoot({required this.spend, required this.fee});
+  final String spend;
+  final String fee;
+
+  @override
+  Widget build(BuildContext context) {
+    final num = mono(14, weight: FontWeight.w600);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: const BoxDecoration(
+        color: Color(0xFFFAF8F4),
+        border: Border(top: BorderSide(color: AppColors.rowLine)),
       ),
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: ui(
-                15,
-                weight: current ? FontWeight.w800 : FontWeight.w600,
-              ),
-            ),
+            child: Text('Total', style: ui(14, weight: FontWeight.w800)),
           ),
-          Text(
-            rp(fee),
-            style: mono(14.5, weight: FontWeight.w600, color: AppColors.beli),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: _colBelanja,
+            child: Text(spend, textAlign: TextAlign.right, style: num),
+          ),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: _colFee,
+            child: Text(
+              fee,
+              textAlign: TextAlign.right,
+              style: num.copyWith(color: AppColors.beli),
+            ),
           ),
         ],
       ),
