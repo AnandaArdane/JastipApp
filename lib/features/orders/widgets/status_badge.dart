@@ -96,7 +96,13 @@ class _StatusBadgeState extends State<StatusBadge>
       child: Container(
         width: widget.width,
         height: widget.height,
-        padding: EdgeInsets.symmetric(horizontal: widget.width == null ? 9 : 0),
+        padding: EdgeInsets.symmetric(
+          horizontal: widget.width != null
+              ? 0
+              : widget.fontSize < 11
+              ? 9.33
+              : 10.33,
+        ),
         alignment: Alignment.center,
         child: Text(
           widget.status.label.toUpperCase(),
@@ -140,7 +146,7 @@ class _BadgePainter extends CustomPainter {
     final rrect = RRect.fromRectAndRadius(Offset.zero & size, r);
     if (s.fill != null) canvas.drawRRect(rrect, Paint()..color = s.fill!);
     if (s.border == null) return;
-    const w = 1.5;
+    const w = AppSize.line;
     final p = Paint()
       ..color = s.border!
       ..style = PaintingStyle.stroke

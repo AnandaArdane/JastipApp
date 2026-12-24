@@ -140,18 +140,19 @@ Future<void> openSendInfoFor(
   required JastipEvent event,
   required ContactsSource contacts,
   required Future<bool> Function(Uri uri, {LaunchMode mode}) launcher,
-}) {
+  VoidCallback? onSent,
+}) async {
   if (groupableFor(repository, order).length > 1) {
-    return Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => SendGroupScreen(
-          repository: repository,
-          orderId: order.id,
-          launcher: launcher,
-        ),
-      ),
+    final sent = await showBillSheet(
+      context,
+      repository: repository,
+      orderId: order.id,
+      launcher: launcher,
     );
+    if (sent) onSent?.call();
+    return;
   }
+  if (!context.mounted) return;
   return openSendInfo(
     context,
     repository: repository,

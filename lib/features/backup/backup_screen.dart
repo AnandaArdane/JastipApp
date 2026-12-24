@@ -37,8 +37,13 @@ String ago(DateTime then, DateTime now) {
   return '${d.inDays} hari lalu';
 }
 
+/// Ada data tapi belum dicadangkan lebih dari 14 hari.
+bool backupDue(JastipRepository repo, DateTime? last, DateTime now) =>
+    repo.allOrders.isNotEmpty &&
+    (last == null || now.difference(last).inDays > 14);
+
 /// Cadangan data: simpan cadangan, pulihkan dari file, cadangan otomatis,
-/// dan ekspor untuk dibaca. Dibuka dari ikon gear di Daftar bazaar.
+/// dan ekspor untuk dibaca. Dibuka dari Pengaturan.
 class BackupScreen extends StatefulWidget {
   const BackupScreen({
     super.key,

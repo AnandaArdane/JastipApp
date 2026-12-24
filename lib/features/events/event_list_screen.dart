@@ -12,11 +12,12 @@ import '../../widgets/app_sheet.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/press_scale.dart';
 import '../../widgets/svg_icon.dart';
-import '../backup/backup_screen.dart';
+import '../backup/backup_screen.dart' show backupDue;
 import '../backup/restore_screen.dart';
 import '../orders/format.dart';
 import '../orders/order.dart';
 import '../orders/order_list_screen.dart';
+import '../settings/settings_screen.dart';
 import 'widgets/event_cards.dart';
 import 'widgets/new_event_sheet.dart';
 
@@ -73,14 +74,12 @@ class _EventListScreenState extends State<EventListScreen> {
   }
 
   /// Titik kuning di gear: ada data tapi belum dicadangkan lebih dari 14 hari.
-  bool _backupDue(DateTime today) =>
-      _repo.allOrders.isNotEmpty &&
-      (_lastBackup == null || today.difference(_lastBackup!).inDays > 14);
+  bool _backupDue(DateTime today) => backupDue(_repo, _lastBackup, today);
 
-  void _openBackup() => Navigator.of(context)
+  void _openSettings() => Navigator.of(context)
       .push(
         MaterialPageRoute<void>(
-          builder: (_) => BackupScreen(
+          builder: (_) => SettingsScreen(
             repository: _repo,
             platform: widget.backupPlatform,
             now: widget.now,
@@ -178,7 +177,7 @@ class _EventListScreenState extends State<EventListScreen> {
                     SafeArea(
                       bottom: false,
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                        padding: const EdgeInsets.fromLTRB(20, 18, 10, 16),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -211,11 +210,11 @@ class _EventListScreenState extends State<EventListScreen> {
                                 ),
                                 const SizedBox(width: 6),
                                 PressScale(
-                                  onTap: _openBackup,
-                                  semanticLabel: 'Cadangan data',
+                                  onTap: _openSettings,
+                                  semanticLabel: 'Pengaturan',
                                   child: SizedBox(
                                     width: 44,
-                                    height: 44,
+                                    height: 38,
                                     child: Stack(
                                       alignment: Alignment.center,
                                       children: [
@@ -227,7 +226,7 @@ class _EventListScreenState extends State<EventListScreen> {
                                         if (_backupDue(today))
                                           Positioned(
                                             right: 6,
-                                            top: 6,
+                                            top: 3,
                                             child: Container(
                                               key: const ValueKey(
                                                 'backup-reminder',
@@ -251,7 +250,10 @@ class _EventListScreenState extends State<EventListScreen> {
                               ],
                             ),
                             const SizedBox(height: 14),
-                            _SearchBox(controller: _search),
+                            Padding(
+                              padding: const EdgeInsets.only(right: 10),
+                              child: _SearchBox(controller: _search),
+                            ),
                           ],
                         ),
                       ),
@@ -273,7 +275,10 @@ class _EventListScreenState extends State<EventListScreen> {
                               ),
                               children: [
                                 if (live.isNotEmpty) ...[
-                                  const SectionTitle('Sedang berlangsung'),
+                                  const SectionTitle(
+                                    'Sedang berlangsung',
+                                    first: true,
+                                  ),
                                   for (final e in live) ...[
                                     LiveEventCard(
                                       event: e,
@@ -285,7 +290,10 @@ class _EventListScreenState extends State<EventListScreen> {
                                   ],
                                 ],
                                 if (upcoming.isNotEmpty) ...[
-                                  const SectionTitle('Akan datang'),
+                                  SectionTitle(
+                                    'Akan datang',
+                                    first: live.isEmpty,
+                                  ),
                                   for (final e in upcoming) ...[
                                     EventRowCard(
                                       event: e,
@@ -299,7 +307,10 @@ class _EventListScreenState extends State<EventListScreen> {
                                   ],
                                 ],
                                 if (done.isNotEmpty) ...[
-                                  const SectionTitle('Selesai'),
+                                  SectionTitle(
+                                    'Selesai',
+                                    first: live.isEmpty && upcoming.isEmpty,
+                                  ),
                                   for (final e in done) ...[
                                     EventRowCard(
                                       event: e,
@@ -390,7 +401,7 @@ class _SearchBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: AppSize.input,
+      height: AppSize.input + 2,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
         color: AppColors.tag,
@@ -419,9 +430,9 @@ class _SearchBox extends StatelessWidget {
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
-                  contentPadding: EdgeInsets.zero,
+                  contentPadding: const EdgeInsets.only(left: 2),
                   hintText: 'Cari bazaar atau penyelenggara',
-                  hintStyle: ui(15, color: AppColors.ink3),
+                  hintStyle: ui(15, color: AppColors.hint),
                 ),
               ),
             ),
@@ -444,7 +455,7 @@ class _RestoreButton extends StatelessWidget {
       height: AppSize.buttonSecondary,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        border: Border.all(color: AppColors.ink, width: 1.5),
+        border: Border.all(color: AppColors.ink, width: AppSize.line),
         borderRadius: BorderRadius.circular(AppRadius.button),
       ),
       child: Text(

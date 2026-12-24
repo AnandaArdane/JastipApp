@@ -36,7 +36,13 @@ class MainTabBar extends StatelessWidget {
             Expanded(
               child: PressScale(
                 onTap: onTab == null ? null : () => onTab!(tab),
-                child: _Tab(label: label, icon: icon, on: tab == current),
+                child: _Tab(
+                  label: label,
+                  icon: icon,
+                  on: tab == current,
+                  // Di mockup hanya tab Belanja yang aktif berupa pil gelap.
+                  pill: tab == MainTab.shop,
+                ),
               ),
             ),
             const SizedBox(width: AppSpace.x3),
@@ -67,17 +73,29 @@ class MainTabBar extends StatelessWidget {
 }
 
 class _Tab extends StatelessWidget {
-  const _Tab({required this.label, required this.icon, required this.on});
+  const _Tab({
+    required this.label,
+    required this.icon,
+    required this.on,
+    this.pill = false,
+  });
 
   final String label;
   final String icon;
   final bool on;
+  final bool pill;
 
   @override
   Widget build(BuildContext context) {
-    final fg = on ? AppColors.ink : AppColors.ink2;
-    return SizedBox(
+    final fg = on
+        ? (pill ? const Color(0xFFFFFFFF) : AppColors.ink)
+        : AppColors.ink2;
+    return Container(
       height: AppSize.tab,
+      decoration: BoxDecoration(
+        color: on && pill ? AppColors.ink : null,
+        borderRadius: BorderRadius.circular(14),
+      ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

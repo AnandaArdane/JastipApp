@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter/services.dart';
+
 import '../theme/tokens.dart';
 import '../theme/typography.dart' as t;
 import '../theme/typography.dart' show AppText, ui;
@@ -18,6 +20,8 @@ class AppTextField extends StatelessWidget {
     this.mono = false,
     this.onChanged,
     this.textCapitalization = TextCapitalization.sentences,
+    this.counter,
+    this.inputFormatters,
   });
 
   final String label;
@@ -30,24 +34,43 @@ class AppTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final TextCapitalization textCapitalization;
 
+  /// Teks kecil di ujung kanan label, misalnya "13/32".
+  final String? counter;
+  final List<TextInputFormatter>? inputFormatters;
+
   @override
   Widget build(BuildContext context) {
     final style = mono ? t.mono(15) : ui(15);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text.rich(
-          TextSpan(
-            text: label,
-            children: [
-              if (required)
-                const TextSpan(
-                  text: ' *',
-                  style: TextStyle(color: AppColors.danger),
+        Row(
+          children: [
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  text: label,
+                  children: [
+                    if (required)
+                      const TextSpan(
+                        text: ' *',
+                        style: TextStyle(color: AppColors.danger),
+                      ),
+                  ],
                 ),
-            ],
-          ),
-          style: AppText.fieldLabel,
+                style: AppText.fieldLabel,
+              ),
+            ),
+            if (counter != null)
+              Text(
+                counter!,
+                style: t.mono(
+                  12,
+                  weight: FontWeight.w500,
+                  color: AppColors.label,
+                ),
+              ),
+          ],
         ),
         const SizedBox(height: 5),
         Container(
@@ -58,7 +81,7 @@ class AppTextField extends StatelessWidget {
             color: AppColors.tag,
             border: Border.all(
               color: error != null ? AppColors.danger : AppColors.line,
-              width: 1.5,
+              width: AppSize.line,
             ),
             borderRadius: BorderRadius.circular(AppRadius.input),
           ),
@@ -66,6 +89,7 @@ class AppTextField extends StatelessWidget {
             controller: controller,
             keyboardType: keyboardType,
             textCapitalization: textCapitalization,
+            inputFormatters: inputFormatters,
             onChanged: onChanged,
             style: style,
             cursorColor: AppColors.ink,
@@ -77,7 +101,7 @@ class AppTextField extends StatelessWidget {
               focusedBorder: InputBorder.none,
               contentPadding: EdgeInsets.zero,
               hintText: hint,
-              hintStyle: style.copyWith(color: AppColors.ink3),
+              hintStyle: style.copyWith(color: AppColors.hint),
             ),
           ),
         ),

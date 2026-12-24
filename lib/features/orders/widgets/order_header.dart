@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../theme/tokens.dart';
 import '../../../theme/typography.dart';
+import '../../../widgets/dashed_border.dart';
 import '../../../widgets/press_scale.dart';
 import '../../../widgets/svg_icon.dart';
 import '../format.dart';
@@ -22,6 +23,7 @@ class OrderHeader extends StatelessWidget {
     required this.view,
     required this.onView,
     this.onBack,
+    this.onPayment,
   });
 
   final JastipEvent event;
@@ -31,6 +33,7 @@ class OrderHeader extends StatelessWidget {
   final OrderView view;
   final ValueChanged<OrderView> onView;
   final VoidCallback? onBack;
+  final VoidCallback? onPayment;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +55,7 @@ class OrderHeader extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.only(top: 8),
+          padding: const EdgeInsets.only(top: 14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -102,7 +105,7 @@ class OrderHeader extends StatelessWidget {
                       children: [
                         Text('Fee', style: ui(11, color: AppColors.ink2)),
                         Text(
-                          rk(fee),
+                          fee == 0 ? '0rb' : rkTotal(fee),
                           style: mono(
                             16,
                             weight: FontWeight.w600,
@@ -120,15 +123,17 @@ class OrderHeader extends StatelessWidget {
                 child: _ViewSwitch(view: view, onView: onView),
               ),
               const SizedBox(height: AppSpace.x6),
-              SizedBox(
+              Container(
                 height: AppSize.chip + 12,
+                margin: const EdgeInsets.symmetric(horizontal: 16),
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  itemCount: items.length,
+                  padding: const EdgeInsets.only(bottom: 12),
+                  itemCount: items.length + (onPayment == null ? 0 : 1),
                   separatorBuilder: (_, _) =>
                       const SizedBox(width: AppSpace.x3),
                   itemBuilder: (_, i) {
+                    if (i == items.length) return _PaymentChip(onPayment!);
                     final (s, label, n) = items[i];
                     return _Chip(
                       label: label,
@@ -155,6 +160,12 @@ class _ViewSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Lebar mengikuti panjang teks, seperti `flex: 1 1 auto` di mockup.
+    const flex = {
+      OrderView.customer: 1331,
+      OrderView.brand: 1005,
+      OrderView.item: 1084,
+    };
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
@@ -170,6 +181,7 @@ class _ViewSwitch extends StatelessWidget {
           ]) ...[
             if (v != OrderView.customer) const SizedBox(width: 4),
             Expanded(
+              flex: flex[v]!,
               child: Semantics(
                 selected: v == view,
                 child: PressScale(
@@ -198,6 +210,25 @@ class _ViewSwitch extends StatelessWidget {
       ),
     );
   }
+}
+
+class _PaymentChip extends StatelessWidget {
+  const _PaymentChip(this.onTap);
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => PressScale(
+    onTap: onTap,
+    child: DashedBorder(
+      radius: AppRadius.chip,
+      child: Container(
+        height: AppSize.chip,
+        padding: const EdgeInsets.symmetric(horizontal: 13.5),
+        alignment: Alignment.center,
+        child: Text('Pembayaran ›', style: ui(13, weight: FontWeight.w800)),
+      ),
+    ),
+  );
 }
 
 class _Chip extends StatelessWidget {
@@ -230,7 +261,7 @@ class _Chip extends StatelessWidget {
         child: Row(
           children: [
             Text(label, style: AppText.chip.copyWith(color: fg)),
-            const SizedBox(width: AppSpace.x3),
+            const SizedBox(width: 2.34),
             Text('$count', style: AppText.chipCount.copyWith(color: fg)),
           ],
         ),

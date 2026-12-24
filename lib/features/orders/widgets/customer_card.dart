@@ -19,21 +19,25 @@ class CustomerCard extends StatelessWidget {
     required this.open,
     required this.onToggle,
     required this.onOrder,
+    required this.onFillPrice,
     required this.onChatWa,
     this.onBill,
     this.onPaid,
     this.onRefund,
+    this.onShop,
   });
 
   /// Aksi pembayaran per pelanggan. Kosong (null) di tampilan per brand.
   final VoidCallback? onBill;
   final VoidCallback? onPaid;
   final VoidCallback? onRefund;
+  final VoidCallback? onShop;
 
   final CustomerGroup group;
   final bool open;
   final VoidCallback onToggle;
   final ValueChanged<Order> onOrder;
+  final ValueChanged<Order> onFillPrice;
   final VoidCallback onChatWa;
 
   bool get brandMode => group.brand != null;
@@ -43,8 +47,8 @@ class CustomerCard extends StatelessWidget {
     if (g.refunds.isNotEmpty) {
       return (
         'Refund ${rkTotal(g.refundTotal)}',
-        AppColors.warnBg,
-        AppColors.kosongInk,
+        AppColors.dangerBg,
+        AppColors.danger,
       );
     }
     if (g.billable.isNotEmpty) {
@@ -52,15 +56,15 @@ class CustomerCard extends StatelessWidget {
           ? ('Menunggu transfer', AppColors.warnBg, const Color(0xFF7A5600))
           : ('Belum ditagih', AppColors.chip, AppColors.label);
     }
-    if (g.needPrice.isNotEmpty) {
-      return ('Harga belum lengkap', AppColors.chip, AppColors.label);
-    }
     if (g.hasPaid) {
       return (
         'Sudah transfer',
         const Color(0xFFE2F4EC),
         const Color(0xFF0A6B46),
       );
+    }
+    if (g.needPrice.isNotEmpty) {
+      return ('Belum ditagih', AppColors.chip, AppColors.label);
     }
     return null;
   }
@@ -76,12 +80,12 @@ class CustomerCard extends StatelessWidget {
       child: PressScale(
         onTap: onTap ?? () {},
         child: Container(
-          height: 44,
+          height: 46,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: bg,
             border: border == null ? null : Border.all(color: border),
-            borderRadius: BorderRadius.circular(AppRadius.button),
+            borderRadius: BorderRadius.circular(AppRadius.input),
           ),
           child: Text(
             label,
@@ -100,35 +104,44 @@ class CustomerCard extends StatelessWidget {
         _btn(
           'Kirim refund ${rkTotal(g.refundTotal)}',
           onRefund,
-          AppColors.ink,
+          AppColors.brand,
           const Color(0xFFFFFFFF),
         ),
       );
     } else if (g.billable.isNotEmpty) {
-      buttons
-        ..add(
-          _btn(
-            g.allBilled ? 'Ingatkan' : 'Tagih ${rkTotal(g.billableTotal)}',
-            onBill,
-            g.allBilled ? AppColors.tag : AppColors.beli,
-            g.allBilled ? AppColors.ink : const Color(0xFFFFFFFF),
-            border: g.allBilled ? AppColors.line : null,
-          ),
-        )
-        ..add(const SizedBox(width: AppSpace.x4))
-        ..add(
-          _btn(
-            'Sudah transfer',
-            onPaid,
-            const Color(0xFFE0A800),
-            AppColors.kosongInk,
-          ),
-        );
+      final paid = _btn(
+        'Sudah transfer',
+        onPaid,
+        g.allBilled ? const Color(0xFFE0A800) : AppColors.tag,
+        g.allBilled ? AppColors.kosongInk : AppColors.ink,
+        border: g.allBilled ? null : AppColors.line,
+      );
+      final bill = _btn(
+        g.allBilled ? 'Ingatkan' : 'Tagih ${rp(g.billableTotal)}',
+        onBill,
+        g.allBilled ? AppColors.tag : AppColors.ink,
+        g.allBilled ? AppColors.ink : const Color(0xFFFFFFFF),
+        border: g.allBilled ? AppColors.line : null,
+      );
+      buttons.addAll([
+        g.allBilled ? paid : bill,
+        const SizedBox(width: AppSpace.x4),
+        g.allBilled ? bill : paid,
+      ]);
+    } else if (g.toShop) {
+      buttons.add(
+        _btn(
+          'Belanja barangnya',
+          onShop,
+          AppColors.ink,
+          const Color(0xFFFFFFFF),
+        ),
+      );
     } else if (g.needPrice.isNotEmpty) {
       buttons.add(
         _btn(
           'Isi harga ${g.needPrice.length} barang',
-          () => onOrder(g.needPrice.first),
+          () => onFillPrice(g.needPrice.first),
           AppColors.ink,
           const Color(0xFFFFFFFF),
         ),
@@ -136,16 +149,17 @@ class CustomerCard extends StatelessWidget {
     }
     if (buttons.isEmpty) return const SizedBox.shrink();
     // Sebagian barang belum ada harga: tidak ikut ditagih, jadi beri petunjuk.
-    final hint = g.billable.isNotEmpty && g.needPrice.isNotEmpty;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+    final hint = g.needPrice.isNotEmpty && (g.billable.isNotEmpty || g.toShop);
+    return Container(
+      color: AppColors.cardFoot,
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(children: buttons),
           if (hint)
             PressScale(
-              onTap: () => onOrder(g.needPrice.first),
+              onTap: () => onFillPrice(g.needPrice.first),
               child: Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
@@ -172,6 +186,7 @@ class CustomerCard extends StatelessWidget {
         color: AppColors.tag,
         borderRadius: BorderRadius.circular(18),
       ),
+      padding: const EdgeInsets.all(1),
       foregroundDecoration: BoxDecoration(
         border: Border.all(color: AppColors.line),
         borderRadius: BorderRadius.circular(18),
@@ -180,7 +195,6 @@ class CustomerCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _head(),
-          if (!brandMode) _actions(),
           if (open) ...[
             for (final o in group.shown)
               _ItemRow(
@@ -190,6 +204,7 @@ class CustomerCard extends StatelessWidget {
                 showCustomer: brandMode,
               ),
             if (!brandMode || group.bought.isNotEmpty) _foot(),
+            if (!brandMode) _actions(),
           ],
         ],
       ),
@@ -217,27 +232,6 @@ class CustomerCard extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpace.x1),
                   Text(group.summary, style: ui(13, color: AppColors.label)),
-                  if (!brandMode && _pill != null) ...[
-                    const SizedBox(height: AppSpace.x3),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _pill!.$2,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        _pill!.$1,
-                        style: ui(
-                          11.5,
-                          weight: FontWeight.w800,
-                          color: _pill!.$3,
-                        ),
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -266,6 +260,7 @@ class CustomerCard extends StatelessWidget {
   );
 
   Widget _foot() => Container(
+    constraints: const BoxConstraints(minHeight: 44),
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
     decoration: const BoxDecoration(
       color: AppColors.cardFoot,
@@ -273,11 +268,47 @@ class CustomerCard extends StatelessWidget {
     ),
     child: Row(
       children: [
+        if (!brandMode && _pill != null) ...[
+          Container(
+            height: 30,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              color: _pill!.$2,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: _pill!.$3,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  _pill!.$1,
+                  style: ui(11.5, weight: FontWeight.w800, color: _pill!.$3),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpace.x5),
+        ],
         Expanded(
           child: Text(
-            group.bought.isEmpty
+            !brandMode && group.billable.isNotEmpty
+                ? 'Total ${rkTotal(group.billableTotal)}'
+                : group.bought.isEmpty
                 ? (brandMode ? '' : formatPhone(group.wa))
-                : 'Dibeli: harga ${rkTotal(group.price)} + fee ${rkTotal(group.fee)}',
+                : brandMode
+                ? 'Dibeli: harga ${rkTotal(group.price)} + fee ${rkTotal(group.fee)}'
+                : 'Harga ${rkTotal(group.price)} + fee ${rkTotal(group.fee)}',
+            textAlign: brandMode || _pill == null
+                ? TextAlign.left
+                : TextAlign.right,
             style: ui(13, color: AppColors.label),
           ),
         ),
@@ -288,15 +319,15 @@ class CustomerCard extends StatelessWidget {
             semanticLabel: 'Chat WA ${group.name}',
             child: Container(
               width: 48,
-              height: AppSize.tapMin,
+              height: 30,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: AppColors.waBg,
-                borderRadius: BorderRadius.circular(AppRadius.input),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: const SvgIcon(
                 Icons24.whatsapp,
-                size: 22,
+                size: 18,
                 color: AppColors.waInk,
                 strokeWidth: 2.2,
               ),
@@ -328,7 +359,8 @@ class _ItemRow extends StatelessWidget {
     return PressScale(
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 62),
+        // Di mockup baris per pelanggan 81px, per brand 66px.
+        constraints: BoxConstraints(minHeight: showCustomer ? 62 : 81),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: const BoxDecoration(
           border: Border(top: BorderSide(color: AppColors.rowLine)),
@@ -375,7 +407,7 @@ class _ItemRow extends StatelessWidget {
                         style: ui(
                           12,
                           weight: FontWeight.w700,
-                          color: AppColors.warnInk,
+                          color: const Color(0xFF7A5600),
                         ),
                       ),
                 const SizedBox(height: 5),

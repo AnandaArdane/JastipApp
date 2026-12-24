@@ -86,24 +86,42 @@ List<String> _wrap(String text, int width) {
   return out;
 }
 
+/// Judul struk paling panjang selebar struknya.
+const receiptTitleMax = 32;
+
+/// Rapikan judul struk: satu baris, tanpa tanda format WhatsApp yang bisa
+/// merusak pesan, paling panjang [receiptTitleMax] huruf.
+String cleanReceiptTitle(String title) {
+  final t = title
+      .replaceAll(RegExp(r'[`*_~]'), '')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  return t.length <= receiptTitleMax
+      ? t
+      : t.substring(0, receiptTitleMax).trim();
+}
+
 /// Pesan tagihan satu pelanggan berbentuk struk, tanpa nama pelanggan dan
 /// tanpa sapaan. Format yang dipakai hanya yang didukung WhatsApp: tiga
 /// backtick (huruf berlebar sama), `*tebal*` dan `_miring_`.
 String buildReceiptMessage({
   required List<Order> orders,
   required DateTime date,
+  required String title,
   BankAccount? account,
   ReceiptStyle style = ReceiptStyle.struk,
+  String? eventName,
 }) {
   final total = orders.fold<int>(0, (s, o) => s + o.price + o.fee);
+  final heading = cleanReceiptTitle(title).toUpperCase();
   final bank = account == null
       ? null
       : '${account.bank} ${account.number}\na.n. ${account.holder}';
   if (style == ReceiptStyle.fleksibel) {
     final line = '\u2501' * 18;
-    final b = StringBuffer()
-      ..writeln(line)
-      ..writeln('*STRUK TITIPAN*')
+    final b = StringBuffer()..writeln(line);
+    if (heading.isNotEmpty) b.writeln('*$heading*');
+    b
       ..writeln('_${receiptDate(date)}_')
       ..writeln(line);
     for (var i = 0; i < orders.length; i++) {
@@ -135,10 +153,11 @@ String buildReceiptMessage({
   final eq = '=' * w, dash = '-' * w;
   String pad(String l, String r) =>
       l + ' ' * (l.length + r.length >= w ? 1 : w - l.length - r.length) + r;
-  String mid(String t) => ' ' * ((w - t.length) ~/ 2) + t;
+  String mid(String t) => ' ' * (t.length >= w ? 0 : (w - t.length) ~/ 2) + t;
   final rows = <String>[
     eq,
-    mid('TITIPAN ABAYA'),
+    if (heading.isNotEmpty) mid(heading),
+    for (final l in _wrap(eventName ?? '', w)) mid(l),
     eq,
     pad('Tanggal', receiptDate(date)),
     dash,

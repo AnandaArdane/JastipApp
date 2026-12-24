@@ -167,16 +167,19 @@ void main() {
     );
     await t.tap(wa.first); // Abaya A (Siti)
     await t.pumpAndSettle();
-    expect(find.text('Tagih pelanggan'), findsOneWidget);
+    expect(find.text('Tagih Siti'), findsOneWidget);
     // Semua barang yang belum transfer terpilih dari awal.
     expect(find.text('Total yang ditransfer (2 barang)'), findsOneWidget);
-    await t.tap(find.text('Abaya B'));
+    await t.tap(find.text('Abaya B').last);
     await t.pumpAndSettle();
     expect(find.text('Total yang ditransfer (1 barang)'), findsOneWidget);
-    await t.tap(find.text('Abaya B'));
+    await t.tap(find.text('Abaya B').last);
     await t.pumpAndSettle();
-    expect(find.text('Abaya D'), findsNothing);
+    // Barang pelanggan lain tidak ikut (yang di latar cuma satu, kartu belanja).
+    expect(find.text('Abaya D'), findsOneWidget);
 
+    await t.ensureVisible(find.text('Kirim WA'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Kirim WA'));
     await t.pumpAndSettle();
     final text = launched.single.queryParameters['text']!;

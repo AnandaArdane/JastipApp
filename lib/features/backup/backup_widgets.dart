@@ -99,7 +99,7 @@ class BigButton extends StatelessWidget {
             color: primary ? AppColors.ink : null,
             border: primary
                 ? null
-                : Border.all(color: AppColors.ink, width: 1.5),
+                : Border.all(color: AppColors.ink, width: AppSize.line),
             borderRadius: BorderRadius.circular(AppRadius.button),
           ),
           child: busy
@@ -288,7 +288,7 @@ class PasswordField extends StatelessWidget {
           color: AppColors.tag,
           border: Border.all(
             color: error == null ? AppColors.line : AppColors.danger,
-            width: 1.5,
+            width: AppSize.line,
           ),
           borderRadius: BorderRadius.circular(AppRadius.input),
         ),
