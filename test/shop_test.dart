@@ -44,6 +44,7 @@ Future<void> _openShop(
   WidgetTester t,
   JastipRepository repo, {
   Future<bool> Function(Uri, {LaunchMode mode})? launcher,
+  bool showUnpaid = true,
 }) async {
   t.view.physicalSize = const Size(780, 3200);
   t.view.devicePixelRatio = 2;
@@ -61,6 +62,12 @@ Future<void> _openShop(
   await t.pumpAndSettle();
   await t.tap(find.text('Belanja'));
   await t.pumpAndSettle();
+  // Barang yang belum transfer disembunyikan; tampilkan lewat toggle.
+  final toggle = find.textContaining('Tampilkan belum transfer');
+  if (showUnpaid && toggle.evaluate().isNotEmpty) {
+    await t.tap(toggle);
+    await t.pumpAndSettle();
+  }
 }
 
 void main() {
@@ -160,17 +167,21 @@ void main() {
     );
     await t.tap(wa.first); // Abaya A (Siti)
     await t.pumpAndSettle();
-    expect(find.text('Kirim satu pesan'), findsOneWidget);
-    expect(find.text('Kirim 1 barang via WhatsApp'), findsOneWidget);
+    expect(find.text('Tagih pelanggan'), findsOneWidget);
+    // Semua barang yang belum transfer terpilih dari awal.
+    expect(find.text('Total yang ditransfer (2 barang)'), findsOneWidget);
     await t.tap(find.text('Abaya B'));
     await t.pumpAndSettle();
-    expect(find.text('Kirim 2 barang via WhatsApp'), findsOneWidget);
-    expect(find.textContaining('Total transfer: Rp350.000'), findsOneWidget);
+    expect(find.text('Total yang ditransfer (1 barang)'), findsOneWidget);
+    await t.tap(find.text('Abaya B'));
+    await t.pumpAndSettle();
     expect(find.text('Abaya D'), findsNothing);
 
-    await t.tap(find.text('Kirim 2 barang via WhatsApp'));
+    await t.tap(find.text('Kirim WA'));
     await t.pumpAndSettle();
     final text = launched.single.queryParameters['text']!;
+    expect(text, contains('TOTAL TRANSFER'));
+    expect(text, isNot(contains('Siti')));
     expect(text, contains('1. Abaya A'));
     expect(text, contains('2. Abaya B'));
     expect(text, contains('BCA 1234567890'));

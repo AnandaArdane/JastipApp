@@ -14,17 +14,13 @@ import 'accounts_screen.dart';
 import 'payment_message.dart';
 import 'send_info_screen.dart';
 
-/// Barang Ada milik satu pelanggan yang bisa dikabari sekaligus: belum
-/// transfer, dan harga serta fee sudah terisi.
+/// Barang milik satu pelanggan yang bisa ditagih sekaligus: belum dicek atau
+/// Ada, belum transfer, dan harga serta fee sudah terisi.
 List<Order> groupableFor(JastipRepository repo, Order order) {
   final key = order.customer.trim().toLowerCase();
   return [
     for (final o in repo.ordersOf(order.eventId))
-      if (o.status == OrderStatus.tersedia &&
-          !o.paid &&
-          !o.needsPrice &&
-          o.customer.trim().toLowerCase() == key)
-        o,
+      if (o.billable && o.customer.trim().toLowerCase() == key) o,
   ];
 }
 
@@ -50,12 +46,16 @@ class SendGroupScreen extends StatefulWidget {
 
 class _SendGroupScreenState extends State<SendGroupScreen> {
   final _toast = ToastController();
-  late final Set<String> _chosen = {widget.orderId};
+  late final Set<String> _chosen = {
+    for (final o in groupableFor(widget.repository, _tapped0)) o.id,
+  };
+  ReceiptStyle _style = ReceiptStyle.struk;
   String? _accountId;
   bool _sent = false;
 
   JastipRepository get _repo => widget.repository;
   Order get _tapped => _repo.orderById(widget.orderId)!;
+  Order get _tapped0 => widget.repository.orderById(widget.orderId)!;
 
   @override
   void dispose() {
@@ -75,12 +75,25 @@ class _SendGroupScreenState extends State<SendGroupScreen> {
       if (_chosen.contains(o.id)) o,
   ];
 
-  String _message(List<Order> chosen) => buildGroupPaymentMessage(
-    customer: _tapped.customer,
+  String _message(List<Order> chosen) => buildReceiptMessage(
     orders: chosen,
+    date: widget.now(),
     account: _account,
-    note: _repo.paymentNote,
+    style: _style,
   );
+
+  /// Buka WhatsApp tanpa nomor, untuk melihat pesan dulu sebelum dikirim.
+  Future<void> _peek(List<Order> chosen) async {
+    if (chosen.isEmpty) {
+      _toast.show('Pilih minimal satu barang dulu');
+      return;
+    }
+    final ok = await widget.launcher(
+      Uri.parse('https://wa.me/?text=${Uri.encodeComponent(_message(chosen))}'),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!ok) _toast.show('WhatsApp tidak bisa dibuka');
+  }
 
   Future<void> _copy(List<Order> chosen) async {
     if (chosen.isEmpty) {
@@ -118,8 +131,8 @@ class _SendGroupScreenState extends State<SendGroupScreen> {
     if (!mounted) return;
     setState(() => _sent = true);
     _toast.show(
-      '${chosen.length} barang dikirim ke ${_tapped.customer.split(' ').first} '
-      'dalam satu pesan. Status: menunggu transfer',
+      'Tagihan ${rp(chosen.fold<int>(0, (s, o) => s + o.price + o.fee))} '
+      'dikirim ke ${_tapped.customer.split(' ').first}. Status: menunggu transfer',
     );
   }
 
@@ -169,7 +182,7 @@ class _SendGroupScreenState extends State<SendGroupScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Kirim satu pesan',
+                              'Tagih pelanggan',
                               style: ui(
                                 20,
                                 weight: FontWeight.w800,
@@ -177,7 +190,7 @@ class _SendGroupScreenState extends State<SendGroupScreen> {
                               ),
                             ),
                             Text(
-                              'Semua barang pelanggan ini, satu WA',
+                              'Pilih barang, kirim total transfer lewat WA',
                               style: AppText.bodySecondary,
                             ),
                           ],
@@ -271,7 +284,7 @@ class _SendGroupScreenState extends State<SendGroupScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Harga dan fee tiap barang diubah di detail titipan. Barang yang sudah transfer tidak muncul di sini.',
+                    'Barang yang sudah transfer tidak muncul di sini. Harga dan fee diubah di detail titipan.',
                     style: ui(12, color: AppColors.ink2),
                   ),
                   Row(
@@ -301,13 +314,62 @@ class _SendGroupScreenState extends State<SendGroupScreen> {
                       style: AppText.bodySecondary,
                     )
                   else
-                    for (final a in _repo.accounts) ...[
-                      PressScale(
-                        onTap: () => setState(() => _accountId = a.id),
-                        child: AccountPick(a, on: a.id == _account?.id),
+                    SizedBox(
+                      height: 66,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: _repo.accounts.length,
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(width: AppSpace.x3),
+                        itemBuilder: (_, i) {
+                          final a = _repo.accounts[i];
+                          return PressScale(
+                            onTap: () => setState(() => _accountId = a.id),
+                            child: SizedBox(
+                              width: 250,
+                              child: AccountPick(a, on: a.id == _account?.id),
+                            ),
+                          );
+                        },
                       ),
-                      const SizedBox(height: AppSpace.x3),
+                    ),
+                  const SectionLabel('Gaya pesan'),
+                  Row(
+                    children: [
+                      for (final st in ReceiptStyle.values) ...[
+                        Expanded(
+                          child: PressScale(
+                            onTap: () => setState(() => _style = st),
+                            child: Container(
+                              height: 44,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: _style == st
+                                    ? AppColors.ink
+                                    : AppColors.tag,
+                                border: Border.all(color: AppColors.line),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.button,
+                                ),
+                              ),
+                              child: Text(
+                                st.label,
+                                style: ui(
+                                  14,
+                                  weight: FontWeight.w800,
+                                  color: _style == st
+                                      ? const Color(0xFFFFFFFF)
+                                      : AppColors.ink,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (st != ReceiptStyle.values.last)
+                          const SizedBox(width: AppSpace.x3),
+                      ],
                     ],
+                  ),
                   Row(
                     children: [
                       const Expanded(child: SectionLabel('Pesan WhatsApp')),
@@ -342,7 +404,9 @@ class _SendGroupScreenState extends State<SendGroupScreen> {
                       chosen.isEmpty
                           ? 'Pilih minimal satu barang.'
                           : _message(chosen),
-                      style: ui(13.5, height: 1.55),
+                      style: _style == ReceiptStyle.struk && chosen.isNotEmpty
+                          ? mono(11.5, height: 1.4)
+                          : ui(13.5, height: 1.55),
                     ),
                   ),
                 ],
@@ -387,15 +451,35 @@ class _SendGroupScreenState extends State<SendGroupScreen> {
                             ),
                           ],
                         )
-                      : BottomButton(
-                          chosen.isEmpty
-                              ? 'Pilih barang dulu'
-                              : 'Kirim ${chosen.length} barang via WhatsApp',
-                          onTap: () => _send(chosen),
-                          bg: chosen.isEmpty ? AppColors.grab : AppColors.beli,
-                          fg: chosen.isEmpty
-                              ? AppColors.ink2
-                              : const Color(0xFFFFFFFF),
+                      : Row(
+                          children: [
+                            Expanded(
+                              flex: 10,
+                              child: BottomButton(
+                                'Cek di WA',
+                                onTap: () => _peek(chosen),
+                                bg: AppColors.tag,
+                                fg: AppColors.ink,
+                                border: true,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpace.x4),
+                            Expanded(
+                              flex: 14,
+                              child: BottomButton(
+                                chosen.isEmpty
+                                    ? 'Pilih barang dulu'
+                                    : 'Kirim WA',
+                                onTap: () => _send(chosen),
+                                bg: chosen.isEmpty
+                                    ? AppColors.grab
+                                    : AppColors.beli,
+                                fg: chosen.isEmpty
+                                    ? AppColors.ink2
+                                    : const Color(0xFFFFFFFF),
+                              ),
+                            ),
+                          ],
                         ),
                 ),
               ),

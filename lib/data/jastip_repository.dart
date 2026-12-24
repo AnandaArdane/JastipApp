@@ -133,6 +133,16 @@ class JastipRepository extends ChangeNotifier {
     return saved;
   }
 
+  /// Tandai beberapa barang sudah transfer (atau batalkan tandanya). Dipakai
+  /// tombol "Sudah transfer" per pelanggan.
+  Future<void> setPaid(Iterable<String> ids, bool paid) async {
+    for (final id in ids.toList()) {
+      final o = orderById(id);
+      if (o == null || o.paid == paid) continue;
+      await saveOrder(o.copyWith(paid: paid));
+    }
+  }
+
   Future<void> setStatus(String id, OrderStatus status) async {
     final o = orderById(id);
     if (o == null || o.status == status) return;

@@ -74,13 +74,19 @@ class Order {
   /// Disembunyikan dari Mode belanja (hanya tampilan, status tidak berubah).
   final bool hidden;
 
-  /// Barang Ada, info sudah dikirim, pelanggan belum transfer.
-  bool get awaitingPayment =>
-      status == OrderStatus.tersedia && infoSentAt != null && !paid;
+  /// Belum dicek atau Ada: masih berjalan, bisa ditagih dan dibelanjakan.
+  bool get inPlay =>
+      status == OrderStatus.baru || status == OrderStatus.tersedia;
 
-  /// Barang Ada tapi pelanggan belum dikabari harga dan rekening.
-  bool get infoUnsent =>
-      status == OrderStatus.tersedia && infoSentAt == null && !paid;
+  /// Bisa ditagih sekarang: masih berjalan, harga + fee terisi, belum transfer.
+  /// Pelanggan boleh ditagih sebelum barangnya dicek Ada.
+  bool get billable => inPlay && !paid && !needsPrice;
+
+  /// Sudah ditagih lewat WA, pelanggan belum transfer.
+  bool get awaitingPayment => inPlay && infoSentAt != null && !paid;
+
+  /// Belum ditagih lewat WA dan belum transfer.
+  bool get infoUnsent => inPlay && infoSentAt == null && !paid;
 
   /// Tahap pembayaran barang Ada: belum transfer, menunggu, atau sudah transfer.
   PayStage get payStage => paid
@@ -92,8 +98,9 @@ class Order {
   /// Boleh ditandai Dibeli: pelanggan sudah transfer dan harga + fee terisi.
   bool get canBuy => paid && !needsPrice;
 
-  /// Barang Ada dan pelanggan sudah transfer (tinggal dibeli).
-  bool get paidWaiting => status == OrderStatus.tersedia && paid;
+  /// Barang masih berjalan (belum dicek atau Ada) dan pelanggan sudah
+  /// transfer (tinggal dibelanjakan).
+  bool get paidWaiting => inPlay && paid;
 
   /// Barang kosong/batal tapi pelanggan sudah bayar dan belum direfund.
   bool get needsRefund =>

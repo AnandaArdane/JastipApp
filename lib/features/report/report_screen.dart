@@ -12,6 +12,7 @@ import '../../widgets/press_scale.dart';
 import '../../widgets/svg_icon.dart';
 import '../orders/format.dart';
 import '../orders/order.dart';
+import '../payment/payment_message.dart';
 import '../shop/shop_nav.dart';
 import 'report_data.dart';
 import 'widgets/cost_sheet.dart';
@@ -59,9 +60,7 @@ class _ReportScreenState extends State<ReportScreen> {
       _toast.show('Nomor WA ${o.customer} belum ada');
       return;
     }
-    final text =
-        'Halo ${o.customer}, mohon maaf ${o.name} (${o.size}) ${o.status == OrderStatus.batal ? 'dibatalkan' : 'kosong di bazaar'}. '
-        'Uang ${rp(o.price + o.fee)} akan saya kembalikan ya.';
+    final text = buildRefundMessage(customer: o.customer, orders: [o]);
     final ok = await widget.launcher(
       Uri.parse('https://wa.me/$number?text=${Uri.encodeComponent(text)}'),
       mode: LaunchMode.externalApplication,

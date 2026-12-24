@@ -8,6 +8,8 @@ import '../../theme/typography.dart';
 import '../../widgets/app_sheet.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/main_tab_bar.dart';
+import '../payment/payment_message.dart';
+import '../payment/send_group_screen.dart';
 import '../shop/shop_nav.dart';
 import 'customer_groups.dart';
 import 'format.dart';
@@ -48,7 +50,7 @@ enum _Sheet { detail, price }
 
 class _OrderListScreenState extends State<OrderListScreen> {
   final _toast = ToastController();
-  OrderView _view = OrderView.item;
+  OrderView _view = OrderView.customer;
 
   /// Pelanggan (customerId) yang kartunya ditutup.
   final _collapsed = <String>{};
@@ -161,10 +163,65 @@ class _OrderListScreenState extends State<OrderListScreen> {
     ),
   );
 
-  Widget _customerList(List<Order> orders, EdgeInsets padding) {
-    final groups = groupByCustomer(orders, _filter);
+  Future<void> _bill(CustomerGroup g) => Navigator.of(context).push<void>(
+    MaterialPageRoute(
+      builder: (_) => SendGroupScreen(
+        repository: _repo,
+        orderId: g.billable.first.id,
+        launcher: widget.launcher,
+      ),
+    ),
+  );
+
+  Future<void> _paid(CustomerGroup g) async {
+    final ids = [for (final o in g.billable) o.id];
+    await _repo.setPaid(ids, true);
+    _toast.show(
+      '${g.name}: ${ids.length} barang sudah transfer',
+      onUndo: () => _repo.setPaid(ids, false),
+    );
+  }
+
+  Future<void> _refund(CustomerGroup g) async {
+    final number = waNumber(g.wa);
+    if (number.isEmpty) {
+      _toast.show('Nomor WA ${g.name} belum ada');
+      return;
+    }
+    final ok = await widget.launcher(
+      Uri.parse(
+        'https://wa.me/$number?text=${Uri.encodeComponent(buildRefundMessage(customer: g.name, orders: g.refunds))}',
+      ),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!ok) {
+      _toast.show('WhatsApp tidak bisa dibuka');
+      return;
+    }
+    final prev = g.refunds;
+    for (final o in prev) {
+      await _repo.saveOrder(o.copyWith(refunded: true));
+    }
+    _toast.show(
+      'Refund ${rp(g.refundTotal)} ${g.name} dicatat beres',
+      onUndo: () async {
+        for (final o in prev) {
+          await _repo.saveOrder(o);
+        }
+      },
+    );
+  }
+
+  Widget _groupList(
+    List<Order> orders,
+    EdgeInsets padding, {
+    required bool brand,
+  }) {
+    final groups = brand
+        ? groupByBrand(orders, _filter)
+        : groupByCustomer(orders, _filter);
     return ListView.separated(
-      key: const ValueKey(OrderView.customer),
+      key: ValueKey(brand ? OrderView.brand : OrderView.customer),
       padding: padding,
       itemCount: groups.length,
       separatorBuilder: (_, _) => const SizedBox(height: AppSpace.x4),
@@ -179,6 +236,9 @@ class _OrderListScreenState extends State<OrderListScreen> {
           }),
           onOrder: _open,
           onChatWa: () => _chatWa(g.name, g.wa),
+          onBill: brand ? null : () => _bill(g),
+          onPaid: brand ? null : () => _paid(g),
+          onRefund: brand ? null : () => _refund(g),
         );
       },
     );
@@ -231,9 +291,13 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                   ? 'Belum ada titipan. Ketuk tombol + untuk mencatat.'
                                   : 'Tidak ada titipan dengan status ini.',
                             )
-                          : _view == OrderView.customer
-                          ? _customerList(orders, listPadding)
-                          : _itemList(rows, listPadding),
+                          : _view == OrderView.item
+                          ? _itemList(rows, listPadding)
+                          : _groupList(
+                              orders,
+                              listPadding,
+                              brand: _view == OrderView.brand,
+                            ),
                     ),
                   ],
                 ),

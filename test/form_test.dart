@@ -165,6 +165,8 @@ void main() {
       ),
     );
     await tester.pump();
+    await tester.tap(find.text('Per barang'));
+    await tester.pump();
     await tester.tap(find.text('Gamis Umroh Syari'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit'));

@@ -285,7 +285,7 @@ class ShopCard extends StatelessWidget {
     return Opacity(
       opacity: finished ? .7 : 1,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
         decoration: BoxDecoration(
           color: AppColors.tag,
           border: Border.all(color: AppColors.line),
@@ -342,7 +342,7 @@ class ShopCard extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: AppSpace.x3),
+            const SizedBox(height: AppSpace.x1),
             Text(
               meta,
               maxLines: 1,
@@ -350,10 +350,10 @@ class ShopCard extends StatelessWidget {
               style: AppText.meta,
             ),
             if (ada) ...[
-              const SizedBox(height: AppSpace.x5),
+              const SizedBox(height: AppSpace.x4),
               _PayRow(order: o, onSendInfo: onSendInfo),
             ],
-            const SizedBox(height: AppSpace.x5),
+            const SizedBox(height: AppSpace.x4),
             _actions(o, finished),
           ],
         ),
@@ -396,7 +396,7 @@ class ShopCard extends StatelessWidget {
         fg: const Color(0xFFFFFFFF),
         label: 'Isi harga dulu',
       ),
-      OrderStatus.tersedia when !o.paid => _Action(
+      OrderStatus.tersedia || OrderStatus.baru when !o.paid => _Action(
         onTap: onMarkPaid,
         bg: const Color(0xFFE0A800),
         fg: AppColors.kosongInk,
