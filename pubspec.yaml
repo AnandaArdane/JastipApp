@@ -72,6 +72,11 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  assets:
+    - assets/licenses/phosphor-icons.txt
+    - assets/fonts/OFL-JetBrainsMono.txt
+    - assets/fonts/OFL-PlusJakartaSans.txt
+
   fonts:
     - family: PlusJakartaSans
       fonts:

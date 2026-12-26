@@ -184,7 +184,7 @@ void main() {
     await t.pumpAndSettle();
     // Chip Pembayaran ada di ujung baris filter Titipan.
     await t.scrollUntilVisible(
-      find.text('Pembayaran ›'),
+      find.text('Pembayaran'),
       100,
       scrollable: find.descendant(
         of: find.byType(ListView).first,
@@ -192,7 +192,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    await t.tap(find.text('Pembayaran ›'));
+    await t.tap(find.text('Pembayaran'));
     await t.pumpAndSettle();
     await t.tap(find.text('Rekening'));
     await t.pumpAndSettle();
