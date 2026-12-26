@@ -14,9 +14,15 @@ Future<void> main() async {
   // Syarat lisensi MIT: teks hak cipta ikut dalam aplikasi (muncul di halaman
   // lisensi Flutter).
   LicenseRegistry.addLicense(() async* {
-    yield LicenseEntryWithLineBreaks([
-      'Phosphor Icons',
-    ], await rootBundle.loadString('assets/licenses/phosphor-icons.txt'));
+    for (final (name, path) in const [
+      ('Phosphor Icons', 'assets/licenses/phosphor-icons.txt'),
+      ('JetBrains Mono', 'assets/fonts/OFL-JetBrainsMono.txt'),
+      ('Plus Jakarta Sans', 'assets/fonts/OFL-PlusJakartaSans.txt'),
+    ]) {
+      yield LicenseEntryWithLineBreaks([
+        name,
+      ], await rootBundle.loadString(path));
+    }
   });
   final store = await SqliteStore.open();
   final repository = JastipRepository(store);
