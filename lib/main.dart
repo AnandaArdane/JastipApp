@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
@@ -10,6 +11,13 @@ import 'data/sqlite_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Syarat lisensi MIT: teks hak cipta ikut dalam aplikasi (muncul di halaman
+  // lisensi Flutter).
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
+      'Phosphor Icons',
+    ], await rootBundle.loadString('assets/licenses/phosphor-icons.txt'));
+  });
   final store = await SqliteStore.open();
   final repository = JastipRepository(store);
   await repository.load();

@@ -456,7 +456,7 @@ class _PayRow extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const SvgIcon(
-                        Icons24.whatsapp,
+                        Icons24.chat,
                         size: 22,
                         color: Color(0xFF0F5A2F),
                       ),

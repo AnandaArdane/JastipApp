@@ -326,7 +326,7 @@ class CustomerCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const SvgIcon(
-                Icons24.whatsapp,
+                Icons24.chat,
                 size: 18,
                 color: AppColors.waInk,
               ),
