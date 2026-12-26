@@ -106,6 +106,7 @@ class _ContactPickerScreenState extends State<ContactPickerScreen> {
                               Icons24.back,
                               size: 22,
                               color: AppColors.ink,
+                              weight: IconWeight.strong,
                             ),
                           ),
                         ),

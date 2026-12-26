@@ -492,7 +492,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                   child: Row(
                     children: [
                       const SvgIcon(
-                        '<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/>',
+                        Icons24.paste,
                         size: 16,
                         color: AppColors.ink,
                       ),
@@ -519,6 +519,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                   Icons24.close,
                   size: 18,
                   color: AppColors.ink,
+                  weight: IconWeight.strong,
                 ),
               ),
             ),
@@ -566,6 +567,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                   Icons24.chevronRight,
                   size: 16,
                   color: AppColors.ink,
+                  weight: IconWeight.strong,
                 ),
               ],
             ),

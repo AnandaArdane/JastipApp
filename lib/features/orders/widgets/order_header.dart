@@ -74,6 +74,7 @@ class OrderHeader extends StatelessWidget {
                             Icons24.back,
                             size: 22,
                             color: AppColors.ink,
+                            weight: IconWeight.strong,
                           ),
                         ),
                       ),

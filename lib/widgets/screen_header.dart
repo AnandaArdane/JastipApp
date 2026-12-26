@@ -37,7 +37,12 @@ class ScreenHeader extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Padding(
               padding: EdgeInsets.only(left: 1),
-              child: SvgIcon(Icons24.back, size: 22, color: AppColors.ink),
+              child: SvgIcon(
+                Icons24.back,
+                size: 22,
+                color: AppColors.ink,
+                weight: IconWeight.strong,
+              ),
             ),
           ),
         ),

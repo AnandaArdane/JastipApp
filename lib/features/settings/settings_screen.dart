@@ -264,7 +264,12 @@ class _Row extends StatelessWidget {
             ),
             const SizedBox(width: 12),
           ],
-          const SvgIcon(Icons24.chevronRight, size: 18, color: AppColors.ink2),
+          const SvgIcon(
+            Icons24.chevronRight,
+            size: 18,
+            color: AppColors.ink2,
+            weight: IconWeight.strong,
+          ),
         ],
       ),
     ),

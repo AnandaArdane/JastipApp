@@ -151,6 +151,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                                   Icons24.add,
                                   size: 18,
                                   color: AppColors.ink,
+                                  weight: IconWeight.strong,
                                 ),
                                 const SizedBox(width: 8),
                                 Text(

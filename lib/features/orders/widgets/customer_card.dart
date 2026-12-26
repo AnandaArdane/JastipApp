@@ -250,6 +250,7 @@ class CustomerCard extends StatelessWidget {
                 Icons24.chevronDown,
                 size: 18,
                 color: AppColors.label,
+                weight: IconWeight.strong,
               ),
             ),
           ],
