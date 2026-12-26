@@ -151,7 +151,6 @@ class _AccountsScreenState extends State<AccountsScreen> {
                                   Icons24.add,
                                   size: 18,
                                   color: AppColors.ink,
-                                  strokeWidth: 2.6,
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
@@ -316,7 +315,6 @@ class _AccountRow extends StatelessWidget {
                     child: SvgIcon(
                       Icons24.trash,
                       size: 16,
-                      strokeWidth: 2.2,
                       color: AppColors.ink2,
                     ),
                   ),

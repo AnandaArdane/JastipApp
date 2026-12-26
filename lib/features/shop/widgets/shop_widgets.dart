@@ -459,7 +459,6 @@ class _PayRow extends StatelessWidget {
                         Icons24.whatsapp,
                         size: 22,
                         color: Color(0xFF0F5A2F),
-                        strokeWidth: 2.2,
                       ),
                     ),
                     if (o.infoSentAt != null)
@@ -478,7 +477,7 @@ class _PayRow extends StatelessWidget {
                             Icons24.check,
                             size: 10,
                             color: Color(0xFFFFFFFF),
-                            strokeWidth: 4,
+                            weight: IconWeight.strong,
                           ),
                         ),
                       ),
@@ -511,7 +510,7 @@ class _Tick extends StatelessWidget {
             Icons24.check,
             size: 14,
             color: AppColors.ink,
-            strokeWidth: 3.2,
+            weight: IconWeight.strong,
           )
         : null,
   );

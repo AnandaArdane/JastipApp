@@ -275,7 +275,6 @@ class _BackupScreenState extends State<BackupScreen> {
                           Icons24.chevronRight,
                           size: 20,
                           color: AppColors.ink,
-                          strokeWidth: 2.4,
                         ),
                         onTap: () => _push(
                           ExportScreen(
@@ -293,7 +292,6 @@ class _BackupScreenState extends State<BackupScreen> {
                           Icons24.chevronRight,
                           size: 20,
                           color: AppColors.ink,
-                          strokeWidth: 2.4,
                         ),
                         onTap: () => _push(
                           ImportExcelScreen(

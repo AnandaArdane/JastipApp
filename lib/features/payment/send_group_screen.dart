@@ -544,7 +544,7 @@ class _Row extends StatelessWidget {
                       Icons24.check,
                       size: 13,
                       color: Color(0xFFFFFFFF),
-                      strokeWidth: 3,
+                      weight: IconWeight.strong,
                     )
                   : null,
             ),

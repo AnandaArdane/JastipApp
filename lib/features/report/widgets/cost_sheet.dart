@@ -107,12 +107,7 @@ class _CostSheetState extends State<CostSheet> {
             width: 36,
             height: 46,
             child: Center(
-              child: SvgIcon(
-                Icons24.close,
-                size: 14,
-                color: AppColors.ink2,
-                strokeWidth: 2.4,
-              ),
+              child: SvgIcon(Icons24.close, size: 14, color: AppColors.ink2),
             ),
           ),
         ),

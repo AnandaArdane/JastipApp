@@ -62,7 +62,7 @@ class MainTabBar extends StatelessWidget {
                 Icons24.add,
                 size: 24,
                 color: Color(0xFFFFFFFF),
-                strokeWidth: 2.8,
+                weight: IconWeight.strong,
               ),
             ),
           ),
@@ -99,7 +99,12 @@ class _Tab extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          SvgIcon(icon, size: 22, color: fg, strokeWidth: on ? 2.4 : 2),
+          SvgIcon(
+            icon,
+            size: 22,
+            color: fg,
+            weight: on ? IconWeight.strong : IconWeight.regular,
+          ),
           const SizedBox(height: 3),
           Text(
             label,

@@ -74,7 +74,6 @@ class OrderHeader extends StatelessWidget {
                             Icons24.back,
                             size: 22,
                             color: AppColors.ink,
-                            strokeWidth: 2.6,
                           ),
                         ),
                       ),
@@ -225,7 +224,19 @@ class _PaymentChip extends StatelessWidget {
         height: AppSize.chip,
         padding: const EdgeInsets.symmetric(horizontal: 13.5),
         alignment: Alignment.center,
-        child: Text('Pembayaran ›', style: ui(13, weight: FontWeight.w800)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Pembayaran', style: ui(13, weight: FontWeight.w800)),
+            const SizedBox(width: 2),
+            const SvgIcon(
+              Icons24.chevronRight,
+              size: 14,
+              color: AppColors.ink,
+              weight: IconWeight.strong,
+            ),
+          ],
+        ),
       ),
     ),
   );
