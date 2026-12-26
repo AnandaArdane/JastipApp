@@ -245,7 +245,7 @@ class _PriceSheetState extends State<PriceSheet> {
                         Icons24.check,
                         size: 18,
                         color: Color(0xFFFFFFFF),
-                        strokeWidth: 3,
+                        weight: IconWeight.strong,
                       ),
                       const SizedBox(width: AppSpace.x4),
                       Text(

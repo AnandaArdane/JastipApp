@@ -492,10 +492,9 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                   child: Row(
                     children: [
                       const SvgIcon(
-                        '<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/>',
+                        Icons24.paste,
                         size: 16,
                         color: AppColors.ink,
-                        strokeWidth: 2.2,
                       ),
                       const SizedBox(width: AppSpace.x3),
                       Text('Tempel WA', style: ui(13, weight: FontWeight.w700)),
@@ -520,7 +519,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                   Icons24.close,
                   size: 18,
                   color: AppColors.ink,
-                  strokeWidth: 2.6,
+                  weight: IconWeight.strong,
                 ),
               ),
             ),
@@ -568,7 +567,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                   Icons24.chevronRight,
                   size: 16,
                   color: AppColors.ink,
-                  strokeWidth: 2.6,
+                  weight: IconWeight.strong,
                 ),
               ],
             ),

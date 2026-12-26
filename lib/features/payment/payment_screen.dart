@@ -442,7 +442,7 @@ class _PayCard extends StatelessWidget {
                     onRemind,
                     AppColors.waBg,
                     AppColors.waInk,
-                    icon: Icons24.whatsapp,
+                    icon: Icons24.chat,
                   ),
                 ),
               ],
@@ -466,7 +466,7 @@ class _PayCard extends StatelessWidget {
                     onSend,
                     AppColors.waBg,
                     AppColors.waInk,
-                    icon: Icons24.whatsapp,
+                    icon: Icons24.chat,
                   ),
                 ),
               ],
@@ -533,7 +533,7 @@ class _Act extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            SvgIcon(icon!, size: 22, color: fg, strokeWidth: 2.2),
+            SvgIcon(icon!, size: 22, color: fg),
             const SizedBox(width: 8),
           ],
           Text(

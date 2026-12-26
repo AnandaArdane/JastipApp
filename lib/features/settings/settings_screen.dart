@@ -145,6 +145,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onTap: _openBackup,
                   ),
                 ]),
+                const SizedBox(height: 24),
+                const SettingsSection('Tentang'),
+                const SizedBox(height: 10),
+                _Card([
+                  _Row(
+                    title: 'Lisensi',
+                    value: 'Ikon dan font yang dipakai',
+                    onTap: () => showLicensePage(
+                      context: context,
+                      applicationName: 'Catatan Jastip',
+                    ),
+                  ),
+                ]),
               ],
             ),
             AppToast(controller: _toast),
@@ -268,7 +281,7 @@ class _Row extends StatelessWidget {
             Icons24.chevronRight,
             size: 18,
             color: AppColors.ink2,
-            strokeWidth: 2.4,
+            weight: IconWeight.strong,
           ),
         ],
       ),

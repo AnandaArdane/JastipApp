@@ -414,7 +414,7 @@ class _SendInfoScreenState extends State<SendInfoScreen> {
   }
 }
 
-const _plane = '<path d="M21 3 3 10.5l7 2.5 2.5 7z"/>';
+const _plane = Icons24.send;
 
 final _card = BoxDecoration(
   color: AppColors.tag,
@@ -549,7 +549,7 @@ class BottomButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            SvgIcon(icon!, size: 20, color: fg, strokeWidth: 2.2),
+            SvgIcon(icon!, size: 20, color: fg),
             const SizedBox(width: 8),
           ],
           Text(

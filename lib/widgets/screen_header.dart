@@ -41,7 +41,7 @@ class ScreenHeader extends StatelessWidget {
                 Icons24.back,
                 size: 22,
                 color: AppColors.ink,
-                strokeWidth: 2.6,
+                weight: IconWeight.strong,
               ),
             ),
           ),

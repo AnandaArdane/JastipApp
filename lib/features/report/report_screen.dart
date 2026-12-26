@@ -15,7 +15,9 @@ import '../orders/order.dart';
 import '../payment/payment_message.dart';
 import '../shop/shop_nav.dart';
 import 'report_data.dart';
+import 'today_data.dart';
 import 'widgets/cost_sheet.dart';
+import 'widgets/today_view.dart';
 
 const _onDark = Color(0xFFBDB5A8);
 const _white = Color(0xFFFFFFFF);
@@ -47,6 +49,7 @@ class _ReportScreenState extends State<ReportScreen> {
   bool _costOpen = false;
   bool _allBrands = false;
   bool _todoOpen = false;
+  bool _today = true;
 
   JastipRepository get _repo => widget.repository;
 
@@ -69,6 +72,16 @@ class _ReportScreenState extends State<ReportScreen> {
     );
     if (!ok) _toast.show('WhatsApp tidak bisa dibuka');
   }
+
+  void _go(MainTab to) => switchTab(
+    context,
+    from: MainTab.report,
+    to: to,
+    repository: _repo,
+    event: widget.event,
+    contacts: widget.contacts,
+    launcher: widget.launcher,
+  );
 
   Future<void> _done(Order o) async {
     await _repo.saveOrder(o.copyWith(refunded: true));
@@ -123,38 +136,77 @@ class _ReportScreenState extends State<ReportScreen> {
                           '${widget.event.name} · ${widget.event.dateRange}',
                     ),
                     const SizedBox(height: 10),
-                    _HeroCard(
-                      report: r,
-                      searching: searching,
-                      onCost: () => setState(() => _costOpen = true),
+                    _ViewSwitch(
+                      today: _today,
+                      onChange: (v) => setState(() => _today = v),
                     ),
-                    const SizedBox(height: 8),
-                    _TodoBanner(
-                      refunds: r.refunds,
-                      open: _todoOpen,
-                      onToggle: () => setState(() => _todoOpen = !_todoOpen),
-                      onWa: _refundWa,
-                      onDone: _done,
-                    ),
-                    _TitleRow(
-                      'Rekap per brand',
-                      action: brands.length > 3
-                          ? (_allBrands
-                                ? 'Ringkas'
-                                : 'Lihat ${brands.length} brand')
-                          : null,
-                      onAction: () => setState(() => _allBrands = !_allBrands),
-                    ),
-                    const SizedBox(height: 8),
-                    if (brands.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: Text(
-                          'Belum ada barang yang dibeli.',
-                          style: AppText.bodySecondary,
-                        ),
+                    const SizedBox(height: 12),
+                    if (_today)
+                      TodayView(
+                        report: TodayReport(_repo.ordersOf(widget.event.id)),
+                        onShop: () => _go(MainTab.shop),
+                        onOrders: () => _go(MainTab.orders),
                       )
-                    else
+                    else ...[
+                      _HeroCard(
+                        report: r,
+                        searching: searching,
+                        onCost: () => setState(() => _costOpen = true),
+                      ),
+                      const SizedBox(height: 8),
+                      _TodoBanner(
+                        refunds: r.refunds,
+                        open: _todoOpen,
+                        onToggle: () => setState(() => _todoOpen = !_todoOpen),
+                        onWa: _refundWa,
+                        onDone: _done,
+                      ),
+                      _TitleRow(
+                        'Rekap per brand',
+                        action: brands.length > 3
+                            ? (_allBrands
+                                  ? 'Ringkas'
+                                  : 'Lihat ${brands.length} brand')
+                            : null,
+                        onAction: () =>
+                            setState(() => _allBrands = !_allBrands),
+                      ),
+                      const SizedBox(height: 8),
+                      if (brands.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Text(
+                            'Belum ada barang yang dibeli.',
+                            style: AppText.bodySecondary,
+                          ),
+                        )
+                      else
+                        Container(
+                          clipBehavior: Clip.antiAlias,
+                          decoration: _cardDeco,
+                          foregroundDecoration: _cardLine,
+                          padding: const EdgeInsets.all(1),
+                          child: Column(
+                            children: [
+                              const _TableHead(),
+                              for (final b in shown)
+                                _TableRow(
+                                  name: b.brand,
+                                  sub: b.sub,
+                                  spend: b.spend == 0 ? '-' : rkTotal(b.spend),
+                                  fee: b.fee == 0 ? '-' : rkTotal(b.fee),
+                                  pct: maxSpend == 0 ? 0 : b.spend / maxSpend,
+                                  bar: AppColors.ink,
+                                ),
+                              _TableFoot(
+                                spend: rkTotal(r.spend),
+                                fee: rkTotal(r.fee),
+                              ),
+                            ],
+                          ),
+                        ),
+                      const _TitleRow('Fee per event', note: 'semua bazaar'),
+                      const SizedBox(height: 8),
                       Container(
                         clipBehavior: Clip.antiAlias,
                         decoration: _cardDeco,
@@ -162,49 +214,24 @@ class _ReportScreenState extends State<ReportScreen> {
                         padding: const EdgeInsets.all(1),
                         child: Column(
                           children: [
-                            const _TableHead(),
-                            for (final b in shown)
+                            for (var i = 0; i < events.length; i++)
                               _TableRow(
-                                name: b.brand,
-                                sub: b.sub,
-                                spend: b.spend == 0 ? '-' : rkTotal(b.spend),
-                                fee: b.fee == 0 ? '-' : rkTotal(b.fee),
-                                pct: maxSpend == 0 ? 0 : b.spend / maxSpend,
-                                bar: AppColors.ink,
+                                name: events[i].name,
+                                sub: events[i].dateRange,
+                                spend: rkTotal(
+                                  eventSpend(_repo.ordersOf(events[i].id)),
+                                ),
+                                fee: rkTotal(fees[i]),
+                                pct: maxFee == 0 ? 0 : fees[i] / maxFee,
+                                bar: AppColors.beli,
+                                bg: events[i].id == widget.event.id
+                                    ? const Color(0xFFF2F6FF)
+                                    : null,
                               ),
-                            _TableFoot(
-                              spend: rkTotal(r.spend),
-                              fee: rkTotal(r.fee),
-                            ),
                           ],
                         ),
                       ),
-                    const _TitleRow('Fee per event', note: 'semua bazaar'),
-                    const SizedBox(height: 8),
-                    Container(
-                      clipBehavior: Clip.antiAlias,
-                      decoration: _cardDeco,
-                      foregroundDecoration: _cardLine,
-                      padding: const EdgeInsets.all(1),
-                      child: Column(
-                        children: [
-                          for (var i = 0; i < events.length; i++)
-                            _TableRow(
-                              name: events[i].name,
-                              sub: events[i].dateRange,
-                              spend: rkTotal(
-                                eventSpend(_repo.ordersOf(events[i].id)),
-                              ),
-                              fee: rkTotal(fees[i]),
-                              pct: maxFee == 0 ? 0 : fees[i] / maxFee,
-                              bar: AppColors.beli,
-                              bg: events[i].id == widget.event.id
-                                  ? const Color(0xFFF2F6FF)
-                                  : null,
-                            ),
-                        ],
-                      ),
-                    ),
+                    ],
                   ],
                 ),
                 Positioned(
@@ -756,4 +783,49 @@ class _TableFoot extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Pilihan Hari ini | Hasil di bawah judul Laporan.
+class _ViewSwitch extends StatelessWidget {
+  const _ViewSwitch({required this.today, required this.onChange});
+  final bool today;
+  final ValueChanged<bool> onChange;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(3),
+    decoration: BoxDecoration(
+      color: AppColors.segment,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Row(
+      children: [
+        for (final (v, label) in const [(true, 'Hari ini'), (false, 'Hasil')])
+          Expanded(
+            child: Semantics(
+              selected: v == today,
+              child: PressScale(
+                onTap: () => onChange(v),
+                child: Container(
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: v == today ? AppColors.ink : null,
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  child: Text(
+                    label,
+                    style: ui(
+                      13,
+                      weight: FontWeight.w600,
+                      color: v == today ? _white : AppColors.ink2,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
 }

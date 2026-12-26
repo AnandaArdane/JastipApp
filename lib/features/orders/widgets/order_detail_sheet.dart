@@ -212,7 +212,6 @@ class OrderDetailSheet extends StatelessWidget {
                   Icons24.trash,
                   size: 18,
                   color: AppColors.danger,
-                  strokeWidth: 2.2,
                 ),
               ),
             ),

@@ -111,7 +111,7 @@ class _CostSheetState extends State<CostSheet> {
                 Icons24.close,
                 size: 14,
                 color: AppColors.ink2,
-                strokeWidth: 2.4,
+                weight: IconWeight.strong,
               ),
             ),
           ),

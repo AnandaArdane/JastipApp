@@ -345,7 +345,7 @@ class _EventListScreenState extends State<EventListScreen> {
                             Icons24.add,
                             size: 20,
                             color: Color(0xFFFFFFFF),
-                            strokeWidth: 2.8,
+                            weight: IconWeight.strong,
                           ),
                           const SizedBox(width: AppSpace.x5),
                           Text(
@@ -410,12 +410,7 @@ class _SearchBox extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const SvgIcon(
-            Icons24.search,
-            size: 18,
-            color: AppColors.ink2,
-            strokeWidth: 2.2,
-          ),
+          const SvgIcon(Icons24.search, size: 18, color: AppColors.ink2),
           const SizedBox(width: AppSpace.x5),
           Expanded(
             child: Semantics(
