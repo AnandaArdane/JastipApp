@@ -57,7 +57,8 @@ enum Col {
   fee(['fee', 'feejastip', 'upah', 'ongkos']),
   status(['status']),
   paid(['sudahbayar', 'bayar', 'dibayar', 'lunas', 'transfer']),
-  refunded(['refundterkirim', 'refund', 'sudahrefund']);
+  refunded(['refundterkirim', 'refund', 'sudahrefund']),
+  note(['catatan', 'note', 'keterangan']);
 
   const Col(this.names);
   final List<String> names;
@@ -481,6 +482,7 @@ class ExcelImport {
         brand: cleanName(at(Col.brand).text),
         size: cleanName(at(Col.size).text),
         variant: cleanName(at(Col.variant).text),
+        note: at(Col.note).text.trim(),
         price: price,
         fee: fee,
         customer: customer,

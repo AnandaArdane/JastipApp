@@ -94,6 +94,15 @@ class OrderCard extends StatelessWidget {
               StatusBadge(o.status),
             ],
           ),
+          if (o.note.isNotEmpty) ...[
+            const SizedBox(height: AppSpace.x3),
+            Text(
+              o.note,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.meta.copyWith(fontStyle: FontStyle.italic),
+            ),
+          ],
         ],
       ),
     );
