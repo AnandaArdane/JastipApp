@@ -91,6 +91,10 @@ void main() {
       find.byType(ListView).first,
       const Offset(0, -200),
     );
+    // Kolom Catatan menambah tinggi form: geser lagi supaya chip tidak
+    // tertutup tombol Simpan di bawah.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -150));
+    await tester.pump();
     await tester.tap(find.text('Fee 30rb'));
     await tester.pump();
     await tester.tap(find.text('Simpan titipan'));
