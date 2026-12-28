@@ -2,7 +2,7 @@ import '../features/orders/order.dart';
 
 /// Versi skema database dan format file cadangan. Naik setiap ada perubahan
 /// tabel (tambah migrasi di `SqliteStore.migrate`).
-const schemaVersion = 5;
+const schemaVersion = 6;
 
 /// Nama tabel dan kolom kunci. Urutan = urutan aman untuk menulis (induk dulu).
 const tableNames = [
@@ -61,6 +61,7 @@ Map<String, Object?> orderToRow(Order o) => {
   'brand': o.brand,
   'size': o.size,
   'variant': o.variant,
+  'note': o.note,
   'price': o.price,
   'fee': o.fee,
   'status': o.status.name,
@@ -78,6 +79,7 @@ Order orderFromRow(Map<String, Object?> r) => Order(
   brand: r['brand'] as String,
   size: r['size'] as String,
   variant: (r['variant'] as String?) ?? '',
+  note: (r['note'] as String?) ?? '',
   price: (r['price'] as int?) ?? 0,
   fee: (r['fee'] as int?) ?? 0,
   customer: '',
