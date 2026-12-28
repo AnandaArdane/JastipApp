@@ -66,6 +66,10 @@ class OrderDetailSheet extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         Text(sub, style: ui(13, color: AppColors.label)),
+        if (o.note.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.x3),
+          Text(o.note, style: ui(13, weight: FontWeight.w600)),
+        ],
         const SizedBox(height: AppSpace.x6),
         _Box(
           padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),

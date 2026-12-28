@@ -42,6 +42,7 @@ class ReportSheets {
         'Status',
         'Sudah bayar',
         'Refund terkirim',
+        'Catatan',
       ],
     ];
     final bazaar = <List<Object?>>[
@@ -84,6 +85,7 @@ class ReportSheets {
           o.status.label,
           o.paid ? 'Ya' : 'Belum',
           o.refunded ? 'Ya' : '',
+          o.note,
         ]);
         perPelanggan.update(o.customerId, (n) => n + 1, ifAbsent: () => 1);
       }

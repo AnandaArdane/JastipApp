@@ -183,6 +183,48 @@ void main() {
       await databaseFactoryFfi.deleteDatabase(path);
     });
 
+    test('migrasi v5 ke v6: kolom catatan ditambah, data lama utuh', () async {
+      final dir = await databaseFactoryFfi.getDatabasesPath();
+      final path = '$dir/jastip_migrasi_v5_test.db';
+      await databaseFactoryFfi.deleteDatabase(path);
+      // Buat database terbaru, lalu mundurkan ke bentuk v5 (tanpa note).
+      final first = await SqliteStore.open(
+        path: path,
+        factory: databaseFactoryFfi,
+      );
+      await first.saveEvent(sampleEvents.single);
+      await first.saveCustomer(
+        const Customer(id: 'c1', name: 'Siti', waNorm: '62812'),
+      );
+      await first.saveOrder(
+        const Order(
+          id: 'a',
+          eventId: 'e1',
+          customerId: 'c1',
+          name: 'Abaya a',
+          brand: 'Azane',
+          size: 'M',
+          variant: 'Hitam',
+          customer: '',
+        ),
+      );
+      await first.close();
+      final raw = await databaseFactoryFfi.openDatabase(path);
+      await raw.execute('ALTER TABLE orders DROP COLUMN note');
+      await raw.execute('PRAGMA user_version = 5');
+      await raw.close();
+
+      final n = await SqliteStore.open(path: path, factory: databaseFactoryFfi);
+      var o = (await n.loadOrders()).single;
+      expect(o.variant, 'Hitam');
+      expect(o.note, '');
+      await n.saveOrder(o.copyWith(note: 'Kalau habis, ganti warna lain'));
+      o = (await n.loadOrders()).single;
+      expect(o.note, 'Kalau habis, ganti warna lain');
+      await n.close();
+      await databaseFactoryFfi.deleteDatabase(path);
+    });
+
     test('cadangan dari SQLite bisa dipulihkan ke SQLite lain', () async {
       await s.saveEvent(sampleEvents.single);
       await s.saveCustomer(
