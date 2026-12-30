@@ -425,7 +425,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                       height: AppSize.buttonPrimary,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: AppColors.ink,
+                        color: AppColors.main,
                         borderRadius: BorderRadius.circular(AppRadius.button),
                       ),
                       child: Text(
@@ -755,7 +755,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
             height: AppSize.buttonPrimary,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.ink,
+              color: AppColors.main,
               borderRadius: BorderRadius.circular(AppRadius.button),
             ),
             child: Text(

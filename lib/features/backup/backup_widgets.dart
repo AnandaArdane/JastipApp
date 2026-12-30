@@ -96,7 +96,7 @@ class BigButton extends StatelessWidget {
           height: primary ? AppSize.buttonPrimary : AppSize.buttonSecondary,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: primary ? AppColors.ink : null,
+            color: primary ? AppColors.main : null,
             border: primary
                 ? null
                 : Border.all(color: AppColors.ink, width: AppSize.line),
@@ -207,12 +207,12 @@ class ChoiceCard extends StatelessWidget {
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.ink, width: 2),
+                border: Border.all(color: AppColors.main, width: 2),
               ),
               child: selected
                   ? const DecoratedBox(
                       decoration: BoxDecoration(
-                        color: AppColors.ink,
+                        color: AppColors.main,
                         shape: BoxShape.circle,
                       ),
                     )
@@ -244,7 +244,7 @@ class ChoiceCard extends StatelessWidget {
                               12,
                               weight: FontWeight.w800,
                               color: disabled
-                                  ? AppColors.ink
+                                  ? AppColors.main
                                   : const Color(0xFFFFFFFF),
                             ),
                           ),

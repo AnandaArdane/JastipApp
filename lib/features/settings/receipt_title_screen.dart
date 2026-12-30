@@ -157,7 +157,7 @@ class _ReceiptTitleScreenState extends State<ReceiptTitleScreen> {
                 height: AppSize.buttonPrimary,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.ink,
+                  color: AppColors.main,
                   borderRadius: BorderRadius.circular(AppRadius.button),
                 ),
                 child: Text(

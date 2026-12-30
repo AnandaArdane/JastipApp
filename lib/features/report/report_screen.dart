@@ -196,7 +196,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                   spend: b.spend == 0 ? '-' : rkTotal(b.spend),
                                   fee: b.fee == 0 ? '-' : rkTotal(b.fee),
                                   pct: maxSpend == 0 ? 0 : b.spend / maxSpend,
-                                  bar: AppColors.ink,
+                                  bar: AppColors.main,
                                 ),
                               _TableFoot(
                                 spend: rkTotal(r.spend),
@@ -594,7 +594,7 @@ class _TodoBanner extends StatelessWidget {
                     const SizedBox(width: 10),
                     _MiniBtn('WA', () => onWa(o), AppColors.beli),
                     const SizedBox(width: 10),
-                    _MiniBtn('Beres', () => onDone(o), AppColors.ink),
+                    _MiniBtn('Beres', () => onDone(o), AppColors.main),
                   ],
                 ),
               ),

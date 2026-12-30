@@ -245,7 +245,7 @@ class OrderDetailSheet extends StatelessWidget {
                   height: AppSize.buttonSecondary,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: AppColors.ink,
+                    color: AppColors.main,
                     borderRadius: BorderRadius.circular(AppRadius.box),
                   ),
                   child: Text(

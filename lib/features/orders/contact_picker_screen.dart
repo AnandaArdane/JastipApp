@@ -498,7 +498,7 @@ class _NoAccessState extends State<_NoAccess> {
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: AppColors.ink,
+                        color: AppColors.main,
                         borderRadius: BorderRadius.circular(AppRadius.input),
                       ),
                       child: Text(
@@ -556,7 +556,7 @@ class _NoAccessState extends State<_NoAccess> {
               height: AppSize.buttonPrimary,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: AppColors.ink,
+                color: AppColors.main,
                 borderRadius: BorderRadius.circular(AppRadius.button),
               ),
               child: Text(

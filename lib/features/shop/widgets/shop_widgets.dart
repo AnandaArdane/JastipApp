@@ -112,7 +112,7 @@ class BrandHeader extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: const BoxDecoration(
-          color: AppColors.main,
+          color: AppColors.mainDeep,
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppRadius.card),
           ),
