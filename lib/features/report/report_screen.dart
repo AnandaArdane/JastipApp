@@ -19,7 +19,7 @@ import 'today_data.dart';
 import 'widgets/cost_sheet.dart';
 import 'widgets/today_view.dart';
 
-const _onDark = Color(0xFFBDB5A8);
+const _onDark = AppColors.onMainDim;
 const _white = Color(0xFFFFFFFF);
 const _onLight = Color(0xFFF5F1EA);
 
@@ -196,7 +196,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                   spend: b.spend == 0 ? '-' : rkTotal(b.spend),
                                   fee: b.fee == 0 ? '-' : rkTotal(b.fee),
                                   pct: maxSpend == 0 ? 0 : b.spend / maxSpend,
-                                  bar: AppColors.ink,
+                                  bar: AppColors.main,
                                 ),
                               _TableFoot(
                                 spend: rkTotal(r.spend),
@@ -372,7 +372,7 @@ class _HeroCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
       decoration: BoxDecoration(
-        color: AppColors.ink,
+        color: AppColors.main,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -594,7 +594,7 @@ class _TodoBanner extends StatelessWidget {
                     const SizedBox(width: 10),
                     _MiniBtn('WA', () => onWa(o), AppColors.beli),
                     const SizedBox(width: 10),
-                    _MiniBtn('Beres', () => onDone(o), AppColors.ink),
+                    _MiniBtn('Beres', () => onDone(o), AppColors.main),
                   ],
                 ),
               ),
@@ -810,7 +810,7 @@ class _ViewSwitch extends StatelessWidget {
                   height: 34,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: v == today ? AppColors.ink : null,
+                    color: v == today ? AppColors.main : null,
                     borderRadius: BorderRadius.circular(9),
                   ),
                   child: Text(

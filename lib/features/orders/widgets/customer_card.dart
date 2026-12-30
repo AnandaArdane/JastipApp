@@ -105,7 +105,7 @@ class CustomerCard extends StatelessWidget {
           'Kirim refund ${rkTotal(g.refundTotal)}',
           onRefund,
           AppColors.brand,
-          const Color(0xFFFFFFFF),
+          AppColors.onBrand,
         ),
       );
     } else if (g.billable.isNotEmpty) {
@@ -217,6 +217,7 @@ class CustomerCard extends StatelessWidget {
       onTap: onToggle,
       child: Container(
         constraints: const BoxConstraints(minHeight: 68),
+        color: AppColors.main,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: Row(
           children: [
@@ -228,10 +229,15 @@ class CustomerCard extends StatelessWidget {
                     group.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.title,
+                    style: AppText.title.copyWith(
+                      color: const Color(0xFFFFFFFF),
+                    ),
                   ),
                   const SizedBox(height: AppSpace.x1),
-                  Text(group.summary, style: ui(13, color: AppColors.label)),
+                  Text(
+                    group.summary,
+                    style: ui(13, color: AppColors.onMainDim),
+                  ),
                 ],
               ),
             ),
@@ -239,7 +245,11 @@ class CustomerCard extends StatelessWidget {
               const SizedBox(width: AppSpace.x5),
               Text(
                 rkTotal(group.price + group.fee),
-                style: mono(17, weight: FontWeight.w600, color: AppColors.beli),
+                style: mono(
+                  17,
+                  weight: FontWeight.w600,
+                  color: const Color(0xFFFFFFFF),
+                ),
               ),
             ],
             const SizedBox(width: AppSpace.x5),
@@ -249,7 +259,7 @@ class CustomerCard extends StatelessWidget {
               child: const SvgIcon(
                 Icons24.chevronDown,
                 size: 18,
-                color: AppColors.label,
+                color: Color(0xFFFFFFFF),
                 weight: IconWeight.strong,
               ),
             ),

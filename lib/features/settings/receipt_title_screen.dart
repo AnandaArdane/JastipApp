@@ -157,7 +157,7 @@ class _ReceiptTitleScreenState extends State<ReceiptTitleScreen> {
                 height: AppSize.buttonPrimary,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.ink,
+                  color: AppColors.main,
                   borderRadius: BorderRadius.circular(AppRadius.button),
                 ),
                 child: Text(
@@ -194,8 +194,8 @@ class _StyleButton extends StatelessWidget {
       height: 44,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: on ? AppColors.ink : AppColors.tag,
-        border: Border.all(color: on ? AppColors.ink : AppColors.line),
+        color: on ? AppColors.main : AppColors.tag,
+        border: Border.all(color: on ? AppColors.main : AppColors.line),
         borderRadius: BorderRadius.circular(AppRadius.chip),
       ),
       child: Text(

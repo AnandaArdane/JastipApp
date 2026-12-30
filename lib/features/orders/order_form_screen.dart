@@ -247,7 +247,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                                   ),
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
-                                    color: on ? AppColors.ink : AppColors.chip,
+                                    color: on ? AppColors.main : AppColors.chip,
                                     borderRadius: BorderRadius.circular(9),
                                   ),
                                   child: Text(
@@ -425,7 +425,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                       height: AppSize.buttonPrimary,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: AppColors.ink,
+                        color: AppColors.main,
                         borderRadius: BorderRadius.circular(AppRadius.button),
                       ),
                       child: Text(
@@ -658,9 +658,9 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
         constraints: const BoxConstraints(minWidth: 44),
         padding: const EdgeInsets.symmetric(horizontal: 9.67),
         decoration: BoxDecoration(
-          color: on ? AppColors.ink : AppColors.tag,
+          color: on ? AppColors.main : AppColors.tag,
           border: Border.all(
-            color: on ? AppColors.ink : AppColors.line,
+            color: on ? AppColors.main : AppColors.line,
             width: AppSize.line,
           ),
           borderRadius: BorderRadius.circular(AppRadius.chip),
@@ -755,7 +755,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
             height: AppSize.buttonPrimary,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.ink,
+              color: AppColors.main,
               borderRadius: BorderRadius.circular(AppRadius.button),
             ),
             child: Text(

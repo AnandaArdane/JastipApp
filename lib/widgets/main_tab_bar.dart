@@ -7,7 +7,7 @@ import 'svg_icon.dart';
 
 enum MainTab { orders, shop, report }
 
-/// Bar bawah: tiga tab (Titipan, Belanja, Laporan) dan tombol + oranye.
+/// Bar bawah: tiga tab (Titipan, Belanja, Laporan) dan tombol + emas.
 class MainTabBar extends StatelessWidget {
   const MainTabBar({super.key, required this.current, this.onTab, this.onAdd});
 
@@ -27,7 +27,7 @@ class MainTabBar extends StatelessWidget {
     return Container(
       padding: EdgeInsets.fromLTRB(16, 10, 16, bottom > 0 ? bottom + 4 : 26),
       decoration: const BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.tag,
         border: Border(top: BorderSide(color: AppColors.line)),
       ),
       child: Row(
@@ -61,7 +61,7 @@ class MainTabBar extends StatelessWidget {
               child: const SvgIcon(
                 Icons24.add,
                 size: 24,
-                color: Color(0xFFFFFFFF),
+                color: AppColors.onBrand,
                 weight: IconWeight.strong,
               ),
             ),
@@ -88,12 +88,12 @@ class _Tab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = on
-        ? (pill ? const Color(0xFFFFFFFF) : AppColors.ink)
+        ? (pill ? const Color(0xFFFFFFFF) : AppColors.main)
         : AppColors.ink2;
     return Container(
       height: AppSize.tab,
       decoration: BoxDecoration(
-        color: on && pill ? AppColors.ink : null,
+        color: on && pill ? AppColors.main : null,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(

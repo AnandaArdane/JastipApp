@@ -8,7 +8,7 @@ import '../../../widgets/press_scale.dart';
 import '../../orders/format.dart';
 import '../today_data.dart';
 
-const _onDark = Color(0xFFBDB5A8);
+const _onDark = AppColors.onMainDim;
 const _mint = Color(0xFF7FE0A8);
 const _gold = Color(0xFFF4C95D);
 const _coral = Color(0xFFF08A7A);
@@ -67,7 +67,7 @@ class _Heading extends StatelessWidget {
             style: ui(
               11,
               weight: FontWeight.w700,
-              color: const Color(0xFFFFFFFF),
+              color: AppColors.onBrand,
               height: 1,
             ),
           ),
@@ -96,7 +96,7 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: dark ? AppColors.ink : AppColors.tag,
+      color: dark ? AppColors.main : AppColors.tag,
       borderRadius: BorderRadius.circular(AppRadius.card),
       border: dark ? null : Border.all(color: AppColors.line),
     ),
@@ -328,7 +328,7 @@ class _Btn extends StatelessWidget {
         height: 44,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: dark ? AppColors.ink : AppColors.chip,
+          color: dark ? AppColors.main : AppColors.chip,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
@@ -497,7 +497,7 @@ class _Success extends StatelessWidget {
                   style: mono(
                     14,
                     weight: FontWeight.w600,
-                    color: AppColors.brand,
+                    color: AppColors.warnInk,
                   ),
                 ),
               ],

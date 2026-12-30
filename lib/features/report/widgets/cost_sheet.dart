@@ -213,7 +213,7 @@ class _CostSheetState extends State<CostSheet> {
             height: AppSize.buttonSecondary,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.ink,
+              color: AppColors.main,
               borderRadius: BorderRadius.circular(AppRadius.button),
             ),
             child: Text(

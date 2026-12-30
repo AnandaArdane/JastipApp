@@ -245,7 +245,7 @@ class OrderDetailSheet extends StatelessWidget {
                   height: AppSize.buttonSecondary,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: AppColors.ink,
+                    color: AppColors.main,
                     borderRadius: BorderRadius.circular(AppRadius.box),
                   ),
                   child: Text(
@@ -321,7 +321,7 @@ class _StatusRow extends StatelessWidget {
               height: 22,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: selected ? AppColors.ink : AppColors.tag,
+                color: selected ? AppColors.main : AppColors.tag,
                 border: Border.all(color: AppColors.grab, width: AppSize.line),
               ),
             ),

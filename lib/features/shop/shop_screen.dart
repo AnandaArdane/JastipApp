@@ -149,7 +149,7 @@ class _ShopScreenState extends State<ShopScreen> {
             SliverMainAxisGroup(
               slivers: [
                 if (slivers.isNotEmpty)
-                  const SliverToBoxAdapter(child: SizedBox(height: 4)),
+                  const SliverToBoxAdapter(child: SizedBox(height: 8)),
                 SliverPersistentHeader(
                   pinned: true,
                   delegate: BrandHeaderDelegate(
@@ -158,15 +158,14 @@ class _ShopScreenState extends State<ShopScreen> {
                     percent: pct,
                   ),
                 ),
-                SliverList.separated(
+                SliverList.builder(
                   itemCount: items.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpace.x3),
                   itemBuilder: (_, i) {
                     final o = items[i];
                     return ShopCard(
                       key: ValueKey(o.id),
                       order: o,
+                      last: i == items.length - 1,
                       onAda: () => _set(o, OrderStatus.tersedia),
                       onKosong: () => _set(o, OrderStatus.kosong),
                       onFillPrice: () => setState(() => _priceFor = o.id),

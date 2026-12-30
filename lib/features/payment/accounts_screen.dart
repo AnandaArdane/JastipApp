@@ -24,7 +24,7 @@ class BankBadge extends StatelessWidget {
     height: size,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: AppColors.ink,
+      color: AppColors.main,
       borderRadius: BorderRadius.circular(size > 42 ? 12 : 10),
     ),
     child: Text(
@@ -197,7 +197,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                         height: AppSize.buttonPrimary,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: AppColors.ink,
+                          color: AppColors.main,
                           borderRadius: BorderRadius.circular(AppRadius.button),
                         ),
                         child: Text(
@@ -247,7 +247,7 @@ class _AccountRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.tag,
         border: Border.all(
-          color: isDefault ? AppColors.ink : AppColors.line,
+          color: isDefault ? AppColors.main : AppColors.line,
           width: isDefault ? AppSize.line : 1,
         ),
         borderRadius: BorderRadius.circular(AppRadius.card),
@@ -404,7 +404,7 @@ class _AddAccountSheetState extends State<_AddAccountSheet> {
             height: AppSize.buttonPrimary,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.ink,
+              color: AppColors.main,
               borderRadius: BorderRadius.circular(AppRadius.button),
             ),
             child: Text(

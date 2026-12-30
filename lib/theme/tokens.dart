@@ -7,50 +7,65 @@ import 'package:flutter/animation.dart';
 /// Warna.
 abstract final class AppColors {
   /// Latar layar dan sheet.
-  static const surface = Color(0xFFF5F1EA);
+  static const surface = Color(0xFFF4F7F5);
 
   /// Latar kartu, input, chip tidak aktif.
   static const tag = Color(0xFFFFFFFF);
 
   /// Teks utama, chip aktif, tombol utama.
-  static const ink = Color(0xFF1D1B18);
+  static const ink = Color(0xFF13241E);
 
   /// Teks sekunder.
-  static const ink2 = Color(0xFF6B655C);
+  static const ink2 = Color(0xFF5E7069);
 
   /// Label form (sedikit lebih gelap dari ink2).
-  static const label = Color(0xFF5E584F);
+  static const label = Color(0xFF4E605A);
 
   /// Teks tersier, garis putus status "Belum dicek", border status Batal.
-  static const ink3 = Color(0xFFA39C90);
+  static const ink3 = Color(0xFF9AA9A3);
 
   /// Teks contoh di kolom isian.
   static const hint = Color(0xFF757575);
 
   /// Garis/border kartu dan input.
-  static const line = Color(0xFFE4DED3);
+  static const line = Color(0xFFDCE5E0);
 
   /// Garis tipis antar baris dalam daftar.
-  static const rowLine = Color(0xFFEEE9E0);
+  static const rowLine = Color(0xFFE9EFEC);
 
   /// Latar tombol/chip netral (Ganti, chip fee, tombol tutup).
-  static const chip = Color(0xFFECE6DC);
+  static const chip = Color(0xFFE6EEEA);
 
   /// Alas pilihan tampilan (Per barang / Per pelanggan).
-  static const segment = Color(0xFFE9E3D8);
+  static const segment = Color(0xFFE3EBE7);
 
   /// Kaki kartu pelanggan.
-  static const cardFoot = Color(0xFFFBF9F5);
+  static const cardFoot = Color(0xFFF8FAF9);
 
   /// Latar dan garis ikon WhatsApp.
   static const waBg = Color(0xFFE7F5E1);
   static const waInk = Color(0xFF0F5A2F);
 
   /// Pegangan sheet.
-  static const grab = Color(0xFFCFC7B9);
+  static const grab = Color(0xFFC6D3CD);
 
-  /// Aksen oranye bata, hanya untuk tombol tambah.
-  static const brand = Color(0xFFC2410C);
+  /// Warna utama (hijau sage): header, panel gelap, chip dan tombol aktif.
+  static const main = Color(0xFF3F7261);
+
+  /// Hijau muda untuk kepala kartu dan alas ringan.
+  static const mainTint = Color(0xFFE4EEE9);
+
+  /// Hijau lebih tua untuk bilah bawah di atas [main].
+  static const mainDeep = Color(0xFF335F50);
+
+  /// Teks redup di atas [main].
+  static const onMainDim = Color(0xFFCFE3DA);
+
+  /// Teks di atas [brand].
+  static const onBrand = Color(0xFF2B2000);
+
+  /// Aksen emas (60-30-10: porsi 10%), tombol tambah dan chip aktif.
+  static const brand = Color(0xFFF0B429);
 
   /// Status Ada.
   static const ada = Color(0xFF1E56D0);
@@ -73,14 +88,14 @@ abstract final class AppColors {
   static const dangerBg = Color(0xFFFDECEA);
 
   /// Avatar kontak yang belum pernah titip.
-  static const avatar = Color(0xFFD9D2C5);
+  static const avatar = Color(0xFFD3DED9);
 
   /// Penanda "Pernah titip".
   static const knownInk = Color(0xFF1E4FBF);
   static const knownBg = Color(0xFFE3EBFD);
 
   /// Scrim di belakang sheet.
-  static const scrim = Color(0x731D1B18);
+  static const scrim = Color(0x7313241E);
 }
 
 /// Jarak.

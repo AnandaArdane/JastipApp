@@ -97,9 +97,7 @@ class AppTextField extends StatelessWidget {
           ),
           child: TextField(
             controller: controller,
-            keyboardType: maxLines > 1
-                ? TextInputType.multiline
-                : keyboardType,
+            keyboardType: maxLines > 1 ? TextInputType.multiline : keyboardType,
             minLines: 1,
             maxLines: maxLines,
             textCapitalization: textCapitalization,

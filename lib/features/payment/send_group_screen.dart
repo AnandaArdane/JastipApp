@@ -607,7 +607,7 @@ class _AccountTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.tag,
         border: Border.all(
-          color: on ? AppColors.ink : AppColors.line,
+          color: on ? AppColors.main : AppColors.line,
           width: on ? 2 : 1,
         ),
         borderRadius: BorderRadius.circular(AppRadius.input),

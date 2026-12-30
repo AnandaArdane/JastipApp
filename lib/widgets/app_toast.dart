@@ -95,7 +95,7 @@ class _Body extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 48),
         padding: EdgeInsets.fromLTRB(16, 0, t.onUndo == null ? 16 : 6, 0),
         decoration: BoxDecoration(
-          color: AppColors.ink,
+          color: AppColors.main,
           borderRadius: BorderRadius.circular(AppRadius.box),
         ),
         child: Row(
