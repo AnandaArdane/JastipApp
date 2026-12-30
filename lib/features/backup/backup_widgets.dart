@@ -12,34 +12,66 @@ class BackupHeader extends StatelessWidget {
   final String? subtitle;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      PressScale(
-        onTap: () => Navigator.of(context).maybePop(),
-        semanticLabel: 'Kembali',
-        child: const SizedBox(
-          width: 44,
-          height: 44,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: SvgIcon(Icons24.back, size: 24, color: AppColors.ink),
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top + 6;
+    final row = Row(
+      children: [
+        PressScale(
+          onTap: () => Navigator.of(context).maybePop(),
+          semanticLabel: 'Kembali',
+          child: const SizedBox(
+            width: 44,
+            height: 44,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: SvgIcon(Icons24.back, size: 24, color: Color(0xFFFFFFFF)),
+            ),
           ),
         ),
-      ),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: ui(20, weight: FontWeight.w800, letterSpacingEm: -.02),
-            ),
-            if (subtitle != null) Text(subtitle!, style: AppText.bodySecondary),
-          ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: ui(
+                  20,
+                  weight: FontWeight.w800,
+                  letterSpacingEm: -.02,
+                  color: const Color(0xFFFFFFFF),
+                ),
+              ),
+              if (subtitle != null)
+                Text(
+                  subtitle!,
+                  style: AppText.bodySecondary.copyWith(
+                    color: AppColors.onMainDim,
+                  ),
+                ),
+            ],
+          ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          left: -16,
+          right: -16,
+          top: -top,
+          bottom: 0,
+          child: const DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.main,
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
+            ),
+          ),
+        ),
+        Padding(padding: const EdgeInsets.only(bottom: 16), child: row),
+      ],
+    );
+  }
 }
 
 /// Kartu putih berbingkai.

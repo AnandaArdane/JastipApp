@@ -168,6 +168,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
   );
 }
 
+/// Penanda emas kecil di depan judul bagian.
+class _GoldTick extends StatelessWidget {
+  const _GoldTick();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 4,
+    height: 13,
+    margin: const EdgeInsets.only(right: 7),
+    decoration: BoxDecoration(
+      color: AppColors.brand,
+      borderRadius: BorderRadius.circular(2),
+    ),
+  );
+}
+
 /// Judul bagian huruf kapital kecil di layar pengaturan.
 class SettingsSection extends StatelessWidget {
   const SettingsSection(this.text, {super.key});
@@ -176,14 +192,19 @@ class SettingsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 4),
-    child: Text(
-      text.toUpperCase(),
-      style: ui(
-        12,
-        weight: FontWeight.w800,
-        color: AppColors.ink2,
-        letterSpacingEm: .1,
-      ),
+    child: Row(
+      children: [
+        const _GoldTick(),
+        Text(
+          text.toUpperCase(),
+          style: ui(
+            12,
+            weight: FontWeight.w800,
+            color: AppColors.main,
+            letterSpacingEm: .1,
+          ),
+        ),
+      ],
     ),
   );
 }

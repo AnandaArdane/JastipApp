@@ -434,14 +434,27 @@ class SectionLabel extends StatelessWidget {
     padding: flat
         ? EdgeInsets.zero
         : const EdgeInsets.only(top: 16, bottom: 10),
-    child: Text(
-      text.toUpperCase(),
-      style: ui(
-        11.5,
-        weight: FontWeight.w800,
-        color: AppColors.ink2,
-        letterSpacingEm: .1,
-      ),
+    child: Row(
+      children: [
+        Container(
+          width: 4,
+          height: 13,
+          margin: const EdgeInsets.only(right: 7),
+          decoration: BoxDecoration(
+            color: AppColors.brand,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        Text(
+          text.toUpperCase(),
+          style: ui(
+            11.5,
+            weight: FontWeight.w800,
+            color: AppColors.main,
+            letterSpacingEm: .1,
+          ),
+        ),
+      ],
     ),
   );
 }
