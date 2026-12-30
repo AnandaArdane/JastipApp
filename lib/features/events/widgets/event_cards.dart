@@ -29,7 +29,7 @@ class SectionTitle extends StatelessWidget {
   );
 }
 
-const _onDark = Color(0xFFBDB5A8);
+const _onDark = AppColors.onMainDim;
 
 /// Kartu gelap bazaar yang sedang berlangsung, dengan progres status.
 class LiveEventCard extends StatelessWidget {
@@ -80,7 +80,7 @@ class LiveEventCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: AppColors.ink,
+          color: AppColors.main,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Column(
@@ -155,7 +155,7 @@ class LiveEventCard extends StatelessWidget {
               height: 6,
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
-                color: const Color(0xFF3A3630),
+                color: const Color(0x40FFFFFF),
                 borderRadius: BorderRadius.circular(3),
               ),
               child: Row(

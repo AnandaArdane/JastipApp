@@ -292,7 +292,7 @@ class _Avatar extends StatelessWidget {
     alignment: Alignment.center,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      color: dark ? AppColors.ink : AppColors.avatar,
+      color: dark ? AppColors.main : AppColors.avatar,
     ),
     child: Text(
       initials(name),

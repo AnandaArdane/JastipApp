@@ -341,10 +341,10 @@ class _EventListScreenState extends State<EventListScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const SvgIcon(
+                          SvgIcon(
                             Icons24.add,
                             size: 20,
-                            color: Color(0xFFFFFFFF),
+                            color: AppColors.onBrand,
                             weight: IconWeight.strong,
                           ),
                           const SizedBox(width: AppSpace.x5),
@@ -353,7 +353,7 @@ class _EventListScreenState extends State<EventListScreen> {
                             style: ui(
                               16,
                               weight: FontWeight.w800,
-                              color: const Color(0xFFFFFFFF),
+                              color: AppColors.onBrand,
                             ),
                           ),
                         ],

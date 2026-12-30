@@ -379,7 +379,7 @@ class _Pill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: on ? AppColors.ink : null,
+        color: on ? AppColors.main : null,
         border: Border.all(color: AppColors.ink, width: AppSize.line),
         borderRadius: BorderRadius.circular(20),
       ),

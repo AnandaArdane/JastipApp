@@ -390,7 +390,7 @@ class _SendInfoScreenState extends State<SendInfoScreen> {
                                     Navigator.of(context).maybePop();
                                   }
                                 },
-                                bg: AppColors.ink,
+                                bg: AppColors.main,
                                 fg: const Color(0xFFFFFFFF),
                               ),
                             ),
@@ -458,7 +458,7 @@ class _FeeChip extends StatelessWidget {
     decoration: BoxDecoration(
       color: on ? AppColors.tag : AppColors.chip,
       border: Border.all(
-        color: on ? AppColors.ink : AppColors.chip,
+        color: on ? AppColors.main : AppColors.chip,
         width: AppSize.line,
       ),
       borderRadius: BorderRadius.circular(AppRadius.chip),
@@ -479,7 +479,7 @@ class AccountPick extends StatelessWidget {
     decoration: BoxDecoration(
       color: AppColors.tag,
       border: Border.all(
-        color: on ? AppColors.ink : AppColors.line,
+        color: on ? AppColors.main : AppColors.line,
         width: on ? AppSize.line : 1,
       ),
       borderRadius: BorderRadius.circular(14),
@@ -508,7 +508,7 @@ class AccountPick extends StatelessWidget {
           height: 22,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: on ? AppColors.ink : AppColors.tag,
+            color: on ? AppColors.main : AppColors.tag,
             border: Border.all(color: AppColors.ink, width: 2),
           ),
         ),

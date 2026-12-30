@@ -19,7 +19,7 @@ import 'today_data.dart';
 import 'widgets/cost_sheet.dart';
 import 'widgets/today_view.dart';
 
-const _onDark = Color(0xFFBDB5A8);
+const _onDark = AppColors.onMainDim;
 const _white = Color(0xFFFFFFFF);
 const _onLight = Color(0xFFF5F1EA);
 
@@ -372,7 +372,7 @@ class _HeroCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
       decoration: BoxDecoration(
-        color: AppColors.ink,
+        color: AppColors.main,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -810,7 +810,7 @@ class _ViewSwitch extends StatelessWidget {
                   height: 34,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: v == today ? AppColors.ink : null,
+                    color: v == today ? AppColors.main : null,
                     borderRadius: BorderRadius.circular(9),
                   ),
                   child: Text(

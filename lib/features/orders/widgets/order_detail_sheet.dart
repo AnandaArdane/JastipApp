@@ -321,7 +321,7 @@ class _StatusRow extends StatelessWidget {
               height: 22,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: selected ? AppColors.ink : AppColors.tag,
+                color: selected ? AppColors.main : AppColors.tag,
                 border: Border.all(color: AppColors.grab, width: AppSize.line),
               ),
             ),

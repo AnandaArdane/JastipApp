@@ -192,7 +192,7 @@ class ChoiceCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.tag,
           border: Border.all(
-            color: selected ? AppColors.ink : AppColors.line,
+            color: selected ? AppColors.main : AppColors.line,
             width: selected ? 2 : 1,
           ),
           borderRadius: BorderRadius.circular(AppRadius.card + 4),

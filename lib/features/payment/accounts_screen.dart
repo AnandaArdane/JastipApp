@@ -247,7 +247,7 @@ class _AccountRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.tag,
         border: Border.all(
-          color: isDefault ? AppColors.ink : AppColors.line,
+          color: isDefault ? AppColors.main : AppColors.line,
           width: isDefault ? AppSize.line : 1,
         ),
         borderRadius: BorderRadius.circular(AppRadius.card),
