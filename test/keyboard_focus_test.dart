@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jastip_app/app/app.dart';
 import 'package:jastip_app/data/jastip_repository.dart';
 import 'package:jastip_app/data/jastip_store.dart';
+import 'package:jastip_app/widgets/keyboard_guard.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'sample_data.dart';
@@ -75,5 +76,62 @@ void main() {
     await t.tapAt(const Offset(200, 30));
     await t.pump();
     expect(_typing(t), isFalse);
+  });
+
+  group('ketuk di luar isian', () {
+    Future<void> pumpForm(WidgetTester t) => t.pumpWidget(
+      MaterialApp(
+        home: TapOutsideToDismiss(
+          child: Scaffold(
+            body: ListView(
+              children: [
+                const TextField(key: Key('a')),
+                const TextField(key: Key('b')),
+                GestureDetector(
+                  onTap: () {},
+                  child: const SizedBox(
+                    key: Key('tombol'),
+                    height: 48,
+                    child: Text('Simpan'),
+                  ),
+                ),
+                const SizedBox(height: 1500),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('mengetuk tombol menutup keyboard', (t) async {
+      await pumpForm(t);
+      await t.tap(find.byKey(const Key('a')));
+      await t.pump();
+      expect(_typing(t), isTrue);
+      await t.tap(find.byKey(const Key('tombol')));
+      await t.pump();
+      await t.pump();
+      expect(_typing(t), isFalse);
+    });
+
+    testWidgets('pindah ke isian lain tidak menutup keyboard', (t) async {
+      await pumpForm(t);
+      await t.tap(find.byKey(const Key('a')));
+      await t.pump();
+      await t.tap(find.byKey(const Key('b')));
+      await t.pump();
+      await t.pump();
+      expect(_typing(t), isTrue);
+    });
+
+    testWidgets('menggulir daftar tidak menutup keyboard', (t) async {
+      await pumpForm(t);
+      await t.tap(find.byKey(const Key('a')));
+      await t.pump();
+      await t.drag(find.byKey(const Key('tombol')), const Offset(0, -200));
+      await t.pump();
+      await t.pump();
+      expect(_typing(t), isTrue);
+    });
   });
 }

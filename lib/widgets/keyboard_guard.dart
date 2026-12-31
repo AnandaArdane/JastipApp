@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
 /// Tutup keyboard dan lepas fokus isian yang sedang aktif.
@@ -34,15 +35,49 @@ class KeyboardDismissObserver extends NavigatorObserver {
       _release();
 }
 
-/// Ketuk di luar isian menutup keyboard (kebiasaan umum di iOS).
-class TapOutsideToDismiss extends StatelessWidget {
+/// Ketuk di mana pun di luar isian yang sedang aktif menutup keyboard,
+/// termasuk saat yang diketuk tombol (Simpan, Edit, Batal, dan sebagainya).
+///
+/// Memakai Listener, bukan GestureDetector, karena tombol memenangkan
+/// gestur ketuk sehingga GestureDetector di atasnya tidak pernah terpanggil.
+/// Menggeser (scroll) tidak dihitung, jadi keyboard tidak turun saat daftar
+/// digulir.
+class TapOutsideToDismiss extends StatefulWidget {
   const TapOutsideToDismiss({super.key, required this.child});
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  State<TapOutsideToDismiss> createState() => _TapOutsideToDismissState();
+}
+
+class _TapOutsideToDismissState extends State<TapOutsideToDismiss> {
+  Offset? _down;
+
+  void _onUp(PointerUpEvent e) {
+    final down = _down;
+    _down = null;
+    if (down == null || (e.position - down).distance > kTouchSlop) return;
+    final tap = e.position;
+    // Tunggu ketukan diproses dulu: kalau yang diketuk isian lain, fokus
+    // sudah pindah ke sana dan area isian itu memuat titik ketukan.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final focus = FocusManager.instance.primaryFocus;
+      if (focus == null || !_isTextInput(focus)) return;
+      if (!focus.rect.contains(tap)) focus.unfocus();
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  bool _isTextInput(FocusNode node) =>
+      node.context?.findAncestorWidgetOfExactType<EditableText>() != null ||
+      node.context?.widget is EditableText;
+
+  @override
+  Widget build(BuildContext context) => Listener(
     behavior: HitTestBehavior.translucent,
-    onTap: dismissKeyboard,
-    child: child,
+    onPointerDown: (e) => _down = e.position,
+    onPointerUp: _onUp,
+    onPointerCancel: (_) => _down = null,
+    child: widget.child,
   );
 }
