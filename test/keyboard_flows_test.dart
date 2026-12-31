@@ -216,4 +216,52 @@ void main() {
     expect(repo.receiptTitle, 'Jastip Nan 2');
     expect(_typing(), isFalse);
   });
+
+  testWidgets('Edit titipan: ubah nama lalu Simpan perubahan', (t) async {
+    final repo = await _app(t, height: 3200);
+    await _openEvent(t);
+    await t.tap(find.text('Per barang'));
+    await _settle(t);
+    final target = repo.allOrders.first;
+    await t.tap(find.text(target.name).first);
+    await _settle(t);
+    await t.tap(find.text('Edit'));
+    await _settle(t);
+    expect(find.text('Ubah titipan'), findsOneWidget);
+    await _type(t, find.widgetWithText(TextField, target.name), 'Nama Baru');
+    await t.tap(find.text('Simpan perubahan'));
+    await _settle(t);
+    expect(repo.allOrders.any((o) => o.name == 'Nama Baru'), isTrue);
+    expect(_typing(), isFalse);
+  });
+
+  testWidgets('Tempel WA: baca chat menutup keyboard', (t) async {
+    await _app(t, height: 3200);
+    await _openEvent(t);
+    await t.tap(find.bySemanticsLabel('Tambah titipan'));
+    await _settle(t);
+    await t.tap(find.text('Tempel WA'));
+    await _settle(t);
+    await _type(t, find.byType(TextField).last, 'Nama barang: Abaya Tes');
+    await t.tap(find.text('Baca chat'));
+    await _settle(t);
+    expect(_typing(), isFalse);
+  });
+
+  testWidgets('Cadangan: kata sandi tidak sama, keyboard turun', (t) async {
+    await _app(t, height: 3200);
+    await t.tap(find.bySemanticsLabel('Pengaturan'));
+    await _settle(t);
+    await t.tap(find.text('Cadangan data'));
+    await _settle(t);
+    await t.tap(find.text('Simpan cadangan').first);
+    await _settle(t);
+    await t.tap(find.text('Kunci dengan kata sandi').first);
+    await _settle(t);
+    await _type(t, find.byType(TextField).first, 'rahasia1');
+    await _type(t, find.byType(TextField).last, 'beda');
+    await t.tap(find.text('Buat cadangan'));
+    await _settle(t);
+    expect(_typing(), isFalse);
+  });
 }
