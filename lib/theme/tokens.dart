@@ -56,6 +56,7 @@ abstract final class AppColors {
   static const mainTint = Color(0xFFE4EEE9);
 
   /// Hijau lebih tua untuk bilah bawah di atas [main].
+  static const slate = Color(0xFF3E6A8E);
   static const mainDeep = Color(0xFF335F50);
 
   /// Teks redup di atas [main].

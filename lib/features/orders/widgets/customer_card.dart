@@ -119,7 +119,7 @@ class CustomerCard extends StatelessWidget {
       final bill = _btn(
         g.allBilled ? 'Ingatkan' : 'Tagih ${rp(g.billableTotal)}',
         onBill,
-        g.allBilled ? AppColors.tag : AppColors.ink,
+        g.allBilled ? AppColors.tag : AppColors.main,
         g.allBilled ? AppColors.ink : const Color(0xFFFFFFFF),
         border: g.allBilled ? AppColors.line : null,
       );
@@ -133,7 +133,7 @@ class CustomerCard extends StatelessWidget {
         _btn(
           'Belanja barangnya',
           onShop,
-          AppColors.ink,
+          AppColors.mainDeep,
           const Color(0xFFFFFFFF),
         ),
       );
@@ -142,7 +142,7 @@ class CustomerCard extends StatelessWidget {
         _btn(
           'Isi harga ${g.needPrice.length} barang',
           () => onFillPrice(g.needPrice.first),
-          AppColors.ink,
+          AppColors.slate,
           const Color(0xFFFFFFFF),
         ),
       );
