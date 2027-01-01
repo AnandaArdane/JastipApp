@@ -544,7 +544,7 @@ class _Row extends StatelessWidget {
                       Icons24.check,
                       size: 13,
                       color: Color(0xFFFFFFFF),
-                      strokeWidth: 3,
+                      weight: IconWeight.strong,
                     )
                   : null,
             ),
@@ -607,7 +607,7 @@ class _AccountTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.tag,
         border: Border.all(
-          color: on ? AppColors.ink : AppColors.line,
+          color: on ? AppColors.main : AppColors.line,
           width: on ? 2 : 1,
         ),
         borderRadius: BorderRadius.circular(AppRadius.input),

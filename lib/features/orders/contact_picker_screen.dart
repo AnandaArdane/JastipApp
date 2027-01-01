@@ -86,46 +86,57 @@ class _ContactPickerScreenState extends State<ContactPickerScreen> {
     return Scaffold(
       body: Column(
         children: [
-          SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(6, 10, 16, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      PressScale(
-                        onTap: () => Navigator.of(context).maybePop(),
-                        semanticLabel: 'Kembali ke form',
-                        child: const SizedBox(
-                          width: AppSize.tapMin,
-                          height: AppSize.tapMin,
-                          child: Center(
-                            child: SvgIcon(
-                              Icons24.back,
-                              size: 22,
-                              color: AppColors.ink,
-                              strokeWidth: 2.6,
+          Container(
+            decoration: const BoxDecoration(
+              color: AppColors.main,
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
+            ),
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(6, 10, 16, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        PressScale(
+                          onTap: () => Navigator.of(context).maybePop(),
+                          semanticLabel: 'Kembali ke form',
+                          child: const SizedBox(
+                            width: AppSize.tapMin,
+                            height: AppSize.tapMin,
+                            child: Center(
+                              child: SvgIcon(
+                                Icons24.back,
+                                size: 22,
+                                color: Color(0xFFFFFFFF),
+                                weight: IconWeight.strong,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: AppSpace.x2),
-                      Text('Pilih pelanggan', style: AppText.sheetTitle),
-                    ],
-                  ),
-                  if (!noAccess) ...[
-                    const SizedBox(height: AppSpace.x6),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 10),
-                      child: _SearchBox(
-                        controller: _query,
-                        onChanged: (_) => setState(() {}),
-                      ),
+                        const SizedBox(width: AppSpace.x2),
+                        Text(
+                          'Pilih pelanggan',
+                          style: AppText.sheetTitle.copyWith(
+                            color: const Color(0xFFFFFFFF),
+                          ),
+                        ),
+                      ],
                     ),
+                    if (!noAccess) ...[
+                      const SizedBox(height: AppSpace.x6),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 10),
+                        child: _SearchBox(
+                          controller: _query,
+                          onChanged: (_) => setState(() {}),
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -244,17 +255,11 @@ class _SearchBox extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
         color: AppColors.tag,
-        border: Border.all(color: AppColors.ink, width: AppSize.line),
         borderRadius: BorderRadius.circular(AppRadius.box),
       ),
       child: Row(
         children: [
-          const SvgIcon(
-            Icons24.search,
-            size: 18,
-            color: AppColors.ink2,
-            strokeWidth: 2.2,
-          ),
+          const SvgIcon(Icons24.search, size: 18, color: AppColors.ink2),
           const SizedBox(width: AppSpace.x5),
           Expanded(
             child: Semantics(
@@ -297,7 +302,7 @@ class _Avatar extends StatelessWidget {
     alignment: Alignment.center,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      color: dark ? AppColors.ink : AppColors.avatar,
+      color: dark ? AppColors.main : AppColors.avatar,
     ),
     child: Text(
       initials(name),
@@ -503,7 +508,7 @@ class _NoAccessState extends State<_NoAccess> {
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: AppColors.ink,
+                        color: AppColors.main,
                         borderRadius: BorderRadius.circular(AppRadius.input),
                       ),
                       child: Text(
@@ -561,7 +566,7 @@ class _NoAccessState extends State<_NoAccess> {
               height: AppSize.buttonPrimary,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: AppColors.ink,
+                color: AppColors.main,
                 borderRadius: BorderRadius.circular(AppRadius.button),
               ),
               child: Text(

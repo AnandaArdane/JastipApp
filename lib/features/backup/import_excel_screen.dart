@@ -162,8 +162,8 @@ class _ImportExcelScreenState extends State<ImportExcelScreen> {
             const SizedBox(height: 4),
             Text(
               'Wajib: Pelanggan dan Nama barang.\n'
-              'Boleh: Bazaar, Nomor WA, Brand, Ukuran, Variasi, Harga, Fee, '
-              'Status, Sudah bayar.\n'
+              'Boleh: Bazaar, Nomor WA, Brand, Ukuran, Variasi, Catatan, Harga, '
+              'Fee, Status, Sudah bayar.\n'
               'Sheet "Bazaar" (tanggal, lokasi) dan "Biaya" ikut dibaca kalau ada.',
               style: AppText.bodySecondary,
             ),
@@ -398,7 +398,7 @@ class _ImportExcelScreenState extends State<ImportExcelScreen> {
               Icons24.check,
               size: 36,
               color: Color(0xFFFFFFFF),
-              strokeWidth: 3,
+              weight: IconWeight.strong,
             ),
           ),
         ),

@@ -49,8 +49,8 @@ class OrderHeader extends StatelessWidget {
 
     return Container(
       decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(bottom: BorderSide(color: AppColors.line)),
+        color: AppColors.main,
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
       ),
       child: SafeArea(
         bottom: false,
@@ -73,8 +73,8 @@ class OrderHeader extends StatelessWidget {
                           child: SvgIcon(
                             Icons24.back,
                             size: 22,
-                            color: AppColors.ink,
-                            strokeWidth: 2.6,
+                            color: Color(0xFFFFFFFF),
+                            weight: IconWeight.strong,
                           ),
                         ),
                       ),
@@ -88,14 +88,16 @@ class OrderHeader extends StatelessWidget {
                             event.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppText.title,
+                            style: AppText.title.copyWith(
+                              color: const Color(0xFFFFFFFF),
+                            ),
                           ),
                           Text(
                             '${event.dateRange} · ${orders.length} titipan'
                             '${customers == 0 ? '' : ' · $customers pelanggan'}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: ui(12.5, color: AppColors.ink2),
+                            style: ui(12.5, color: AppColors.onMainDim),
                           ),
                         ],
                       ),
@@ -103,13 +105,13 @@ class OrderHeader extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text('Fee', style: ui(11, color: AppColors.ink2)),
+                        Text('Fee', style: ui(11, color: AppColors.onMainDim)),
                         Text(
                           fee == 0 ? '0rb' : rkTotal(fee),
                           style: mono(
                             16,
                             weight: FontWeight.w600,
-                            color: AppColors.beli,
+                            color: const Color(0xFFFFFFFF),
                           ),
                         ),
                       ],
@@ -169,7 +171,7 @@ class _ViewSwitch extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.segment,
+        color: const Color(0x26FFFFFF),
         borderRadius: BorderRadius.circular(AppRadius.box),
       ),
       child: Row(
@@ -198,7 +200,7 @@ class _ViewSwitch extends StatelessWidget {
                       style: ui(
                         14,
                         weight: v == view ? FontWeight.w800 : FontWeight.w700,
-                        color: v == view ? AppColors.ink : AppColors.label,
+                        color: v == view ? AppColors.main : AppColors.mainTint,
                       ),
                     ),
                   ),
@@ -221,11 +223,31 @@ class _PaymentChip extends StatelessWidget {
     onTap: onTap,
     child: DashedBorder(
       radius: AppRadius.chip,
+      color: const Color(0xFFFFFFFF),
       child: Container(
         height: AppSize.chip,
         padding: const EdgeInsets.symmetric(horizontal: 13.5),
         alignment: Alignment.center,
-        child: Text('Pembayaran ›', style: ui(13, weight: FontWeight.w800)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Pembayaran',
+              style: ui(
+                13,
+                weight: FontWeight.w800,
+                color: const Color(0xFFFFFFFF),
+              ),
+            ),
+            const SizedBox(width: 2),
+            const SvgIcon(
+              Icons24.chevronRight,
+              size: 14,
+              color: Color(0xFFFFFFFF),
+              weight: IconWeight.strong,
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -246,14 +268,14 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = on ? const Color(0xFFFFFFFF) : AppColors.label;
+    final fg = on ? AppColors.onBrand : AppColors.label;
     return PressScale(
       onTap: onTap,
       child: Container(
         height: AppSize.chip,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: on ? AppColors.ink : AppColors.tag,
+          color: on ? AppColors.brand : AppColors.tag,
           border: on ? null : Border.all(color: AppColors.line),
           borderRadius: BorderRadius.circular(AppRadius.chip),
         ),

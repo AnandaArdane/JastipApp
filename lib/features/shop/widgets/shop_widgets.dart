@@ -7,7 +7,7 @@ import '../../../widgets/svg_icon.dart';
 import '../../orders/format.dart';
 import '../../orders/order.dart';
 
-/// Header gelap: "N barang dicari" dan progres.
+/// Header berwarna: "N barang dicari" dan progres.
 class ShopHeader extends StatelessWidget {
   const ShopHeader({super.key, required this.total, required this.done});
 
@@ -19,8 +19,11 @@ class ShopHeader extends StatelessWidget {
     final left = total - done;
     final top = MediaQuery.paddingOf(context).top;
     return Container(
-      color: AppColors.ink,
-      padding: EdgeInsets.fromLTRB(16, top + 10, 16, 16),
+      decoration: const BoxDecoration(
+        color: AppColors.main,
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
+      ),
+      padding: EdgeInsets.fromLTRB(16, top + 10, 16, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -29,7 +32,7 @@ class ShopHeader extends StatelessWidget {
             style: ui(
               11,
               weight: FontWeight.w800,
-              color: const Color(0xFFBDB5A8),
+              color: AppColors.onMainDim,
               letterSpacingEm: .1,
             ),
           ),
@@ -54,7 +57,7 @@ class ShopHeader extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 child: Text(
                   '$done/$total beres',
-                  style: mono(13, color: const Color(0xFFBDB5A8)),
+                  style: mono(13, color: AppColors.onMainDim),
                 ),
               ),
             ],
@@ -64,18 +67,18 @@ class ShopHeader extends StatelessWidget {
             borderRadius: BorderRadius.circular(3),
             child: Container(
               height: 6,
-              color: const Color(0xFF3A3630),
+              color: const Color(0x40FFFFFF),
               alignment: Alignment.centerLeft,
               child: FractionallySizedBox(
                 widthFactor: total == 0 ? 0 : done / total,
-                child: Container(color: const Color(0xFF3FBF7F)),
+                child: Container(color: AppColors.brand),
               ),
             ),
           ),
           const SizedBox(height: 12),
           Text(
             'Dikelompokkan per brand. Barang yang belum transfer disembunyikan, bisa ditampilkan lewat toggle di bawah.',
-            style: ui(12.5, color: const Color(0xFFBDB5A8)),
+            style: ui(12.5, color: AppColors.onMainDim),
           ),
         ],
       ),
@@ -98,19 +101,21 @@ class BrandHeader extends StatelessWidget {
   final int percent;
 
   /// Tinggi total (termasuk jarak atas dan bawah) untuk header yang menempel.
-  static const extent = 83.0;
+  static const extent = 72.0;
 
   @override
   Widget build(BuildContext context) {
+    // Kepala menempel ke atas daftar barangnya: satu kelompok, tanpa jeda.
     return Container(
       color: AppColors.surface,
-      padding: const EdgeInsets.fromLTRB(0, 10, 0, 6),
+      padding: const EdgeInsets.fromLTRB(0, 10, 0, 0),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(
-          color: AppColors.tag,
-          border: Border.all(color: AppColors.ink, width: AppSize.line),
-          borderRadius: BorderRadius.circular(AppRadius.card),
+        decoration: const BoxDecoration(
+          color: AppColors.mainDeep,
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.card),
+          ),
         ),
         child: Row(
           children: [
@@ -127,6 +132,7 @@ class BrandHeader extends StatelessWidget {
                       20,
                       weight: FontWeight.w800,
                       letterSpacingEm: -.01,
+                      color: const Color(0xFFFFFFFF),
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -135,7 +141,7 @@ class BrandHeader extends StatelessWidget {
                     style: ui(
                       14,
                       weight: FontWeight.w600,
-                      color: AppColors.label,
+                      color: AppColors.onMainDim,
                     ),
                   ),
                 ],
@@ -147,17 +153,24 @@ class BrandHeader extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text('$percent%', style: mono(13, weight: FontWeight.w600)),
+                  Text(
+                    '$percent%',
+                    style: mono(
+                      13,
+                      weight: FontWeight.w600,
+                      color: const Color(0xFFFFFFFF),
+                    ),
+                  ),
                   const SizedBox(height: 5),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(3),
                     child: Container(
                       height: 6,
-                      color: AppColors.line,
+                      color: const Color(0x40FFFFFF),
                       alignment: Alignment.centerLeft,
                       child: FractionallySizedBox(
                         widthFactor: percent / 100,
-                        child: Container(color: AppColors.beli),
+                        child: Container(color: AppColors.brand),
                       ),
                     ),
                   ),
@@ -214,8 +227,11 @@ class ShopCard extends StatelessWidget {
     required this.onSendInfo,
     required this.onToggleHidden,
     required this.onRedo,
+    this.last = true,
   });
 
+  /// Barang terakhir di kelompok brand: menutup kartu dengan sudut bawah.
+  final bool last;
   final Order order;
   final VoidCallback onAda;
   final VoidCallback onKosong;
@@ -240,11 +256,22 @@ class ShopCard extends StatelessWidget {
       opacity: finished ? .7 : 1,
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-        decoration: BoxDecoration(
-          color: AppColors.tag,
-          border: Border.all(color: AppColors.line),
-          borderRadius: BorderRadius.circular(AppRadius.card),
-        ),
+        decoration: last
+            ? BoxDecoration(
+                color: AppColors.tag,
+                border: Border.all(color: AppColors.line),
+                borderRadius: const BorderRadius.vertical(
+                  bottom: Radius.circular(AppRadius.card),
+                ),
+              )
+            : const BoxDecoration(
+                color: AppColors.tag,
+                border: Border(
+                  left: BorderSide(color: AppColors.line),
+                  right: BorderSide(color: AppColors.line),
+                  bottom: BorderSide(color: AppColors.rowLine),
+                ),
+              ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -336,7 +363,7 @@ class ShopCard extends StatelessWidget {
     final primary = switch (o.status) {
       _ when o.needsPrice => _Action(
         onTap: onFillPrice,
-        bg: AppColors.ink,
+        bg: AppColors.main,
         fg: const Color(0xFFFFFFFF),
         label: 'Isi harga dulu',
       ),
@@ -456,10 +483,9 @@ class _PayRow extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const SvgIcon(
-                        Icons24.whatsapp,
+                        Icons24.chat,
                         size: 22,
                         color: Color(0xFF0F5A2F),
-                        strokeWidth: 2.2,
                       ),
                     ),
                     if (o.infoSentAt != null)
@@ -478,7 +504,7 @@ class _PayRow extends StatelessWidget {
                             Icons24.check,
                             size: 10,
                             color: Color(0xFFFFFFFF),
-                            strokeWidth: 4,
+                            weight: IconWeight.strong,
                           ),
                         ),
                       ),
@@ -511,7 +537,7 @@ class _Tick extends StatelessWidget {
             Icons24.check,
             size: 14,
             color: AppColors.ink,
-            strokeWidth: 3.2,
+            weight: IconWeight.strong,
           )
         : null,
   );

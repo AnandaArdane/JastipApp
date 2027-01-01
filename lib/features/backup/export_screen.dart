@@ -11,6 +11,7 @@ import '../../theme/tokens.dart';
 import '../../theme/typography.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/press_scale.dart';
+import '../../widgets/svg_icon.dart';
 import 'backup_screen.dart';
 import 'backup_widgets.dart';
 import 'sheets_setup_screen.dart';
@@ -307,10 +308,11 @@ class _ExportScreenState extends State<ExportScreen> {
                                     style: ui(15, weight: FontWeight.w700),
                                   ),
                                 ),
-                                Icon(
+                                SvgIcon(
                                   _chosen.contains(e.id)
-                                      ? Icons.check_box
-                                      : Icons.check_box_outline_blank,
+                                      ? Icons24.checkboxOn
+                                      : Icons24.checkboxOff,
+                                  size: 24,
                                   color: AppColors.ink,
                                 ),
                               ],
@@ -377,7 +379,7 @@ class _Pill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: on ? AppColors.ink : null,
+        color: on ? AppColors.main : null,
         border: Border.all(color: AppColors.ink, width: AppSize.line),
         borderRadius: BorderRadius.circular(20),
       ),

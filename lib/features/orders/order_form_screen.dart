@@ -47,6 +47,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
   final _brand = TextEditingController();
   final _name = TextEditingController();
   final _variant = TextEditingController();
+  final _note = TextEditingController();
   final _price = TextEditingController();
   final _fee = TextEditingController();
   final _paste = TextEditingController();
@@ -68,6 +69,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
       _brand.text = o.brand;
       _name.text = o.name;
       _variant.text = o.variant;
+      _note.text = o.note;
       _size = o.size;
       if (o.price > 0) _price.text = groupThousands(o.price);
       if (o.fee > 0) _fee.text = groupThousands(o.fee);
@@ -77,7 +79,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
 
   @override
   void dispose() {
-    for (final c in [_brand, _name, _variant, _price, _fee, _paste]) {
+    for (final c in [_brand, _name, _variant, _note, _price, _fee, _paste]) {
       c.dispose();
     }
     _toast.dispose();
@@ -181,6 +183,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
         brand: _brand.text.trim(),
         size: _size,
         variant: _variant.text.trim(),
+        note: _note.text.trim(),
         price: parseMoney(_price.text),
         fee: parseMoney(_fee.text),
         customer: c.name,
@@ -244,7 +247,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                                   ),
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
-                                    color: on ? AppColors.ink : AppColors.chip,
+                                    color: on ? AppColors.main : AppColors.chip,
                                     borderRadius: BorderRadius.circular(9),
                                   ),
                                   child: Text(
@@ -285,6 +288,13 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                         label: 'Variasi',
                         controller: _variant,
                         hint: 'Warna, motif, atau model',
+                      ),
+                      const SizedBox(height: AppSpace.x5),
+                      AppTextField(
+                        label: 'Catatan',
+                        controller: _note,
+                        hint: 'Mis. kalau habis, ganti warna lain',
+                        maxLines: 4,
                       ),
                       SizedBox(height: _priceOpen ? 10 : 12),
                       if (!_priceOpen)
@@ -415,7 +425,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                       height: AppSize.buttonPrimary,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: AppColors.ink,
+                        color: AppColors.main,
                         borderRadius: BorderRadius.circular(AppRadius.button),
                       ),
                       child: Text(
@@ -492,10 +502,9 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                   child: Row(
                     children: [
                       const SvgIcon(
-                        '<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/>',
+                        Icons24.paste,
                         size: 16,
                         color: AppColors.ink,
-                        strokeWidth: 2.2,
                       ),
                       const SizedBox(width: AppSpace.x3),
                       Text('Tempel WA', style: ui(13, weight: FontWeight.w700)),
@@ -520,7 +529,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                   Icons24.close,
                   size: 18,
                   color: AppColors.ink,
-                  strokeWidth: 2.6,
+                  weight: IconWeight.strong,
                 ),
               ),
             ),
@@ -568,7 +577,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                   Icons24.chevronRight,
                   size: 16,
                   color: AppColors.ink,
-                  strokeWidth: 2.6,
+                  weight: IconWeight.strong,
                 ),
               ],
             ),
@@ -649,9 +658,9 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
         constraints: const BoxConstraints(minWidth: 44),
         padding: const EdgeInsets.symmetric(horizontal: 9.67),
         decoration: BoxDecoration(
-          color: on ? AppColors.ink : AppColors.tag,
+          color: on ? AppColors.main : AppColors.tag,
           border: Border.all(
-            color: on ? AppColors.ink : AppColors.line,
+            color: on ? AppColors.main : AppColors.line,
             width: AppSize.line,
           ),
           borderRadius: BorderRadius.circular(AppRadius.chip),
@@ -746,7 +755,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
             height: AppSize.buttonPrimary,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.ink,
+              color: AppColors.main,
               borderRadius: BorderRadius.circular(AppRadius.button),
             ),
             child: Text(

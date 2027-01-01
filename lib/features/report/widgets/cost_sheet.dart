@@ -111,7 +111,7 @@ class _CostSheetState extends State<CostSheet> {
                 Icons24.close,
                 size: 14,
                 color: AppColors.ink2,
-                strokeWidth: 2.4,
+                weight: IconWeight.strong,
               ),
             ),
           ),
@@ -213,7 +213,7 @@ class _CostSheetState extends State<CostSheet> {
             height: AppSize.buttonSecondary,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.ink,
+              color: AppColors.main,
               borderRadius: BorderRadius.circular(AppRadius.button),
             ),
             child: Text(

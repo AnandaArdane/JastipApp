@@ -22,6 +22,7 @@ class AppTextField extends StatelessWidget {
     this.textCapitalization = TextCapitalization.sentences,
     this.counter,
     this.inputFormatters,
+    this.maxLines = 1,
   });
 
   final String label;
@@ -37,6 +38,9 @@ class AppTextField extends StatelessWidget {
   /// Teks kecil di ujung kanan label, misalnya "13/32".
   final String? counter;
   final List<TextInputFormatter>? inputFormatters;
+
+  /// Lebih dari 1 = kolom beberapa baris yang tumbuh ke bawah.
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -74,8 +78,14 @@ class AppTextField extends StatelessWidget {
         ),
         const SizedBox(height: 5),
         Container(
-          height: AppSize.input,
-          padding: const EdgeInsets.symmetric(horizontal: 13),
+          height: maxLines > 1 ? null : AppSize.input,
+          constraints: maxLines > 1
+              ? const BoxConstraints(minHeight: AppSize.input)
+              : null,
+          padding: EdgeInsets.symmetric(
+            horizontal: 13,
+            vertical: maxLines > 1 ? 12 : 0,
+          ),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: AppColors.tag,
@@ -87,7 +97,9 @@ class AppTextField extends StatelessWidget {
           ),
           child: TextField(
             controller: controller,
-            keyboardType: keyboardType,
+            keyboardType: maxLines > 1 ? TextInputType.multiline : keyboardType,
+            minLines: 1,
+            maxLines: maxLines,
             textCapitalization: textCapitalization,
             inputFormatters: inputFormatters,
             onChanged: onChanged,

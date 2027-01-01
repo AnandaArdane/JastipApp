@@ -341,11 +341,11 @@ class _EventListScreenState extends State<EventListScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const SvgIcon(
+                          SvgIcon(
                             Icons24.add,
                             size: 20,
-                            color: Color(0xFFFFFFFF),
-                            strokeWidth: 2.8,
+                            color: AppColors.onBrand,
+                            weight: IconWeight.strong,
                           ),
                           const SizedBox(width: AppSpace.x5),
                           Text(
@@ -353,7 +353,7 @@ class _EventListScreenState extends State<EventListScreen> {
                             style: ui(
                               16,
                               weight: FontWeight.w800,
-                              color: const Color(0xFFFFFFFF),
+                              color: AppColors.onBrand,
                             ),
                           ),
                         ],
@@ -410,12 +410,7 @@ class _SearchBox extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const SvgIcon(
-            Icons24.search,
-            size: 18,
-            color: AppColors.ink2,
-            strokeWidth: 2.2,
-          ),
+          const SvgIcon(Icons24.search, size: 18, color: AppColors.ink2),
           const SizedBox(width: AppSpace.x5),
           Expanded(
             child: Semantics(

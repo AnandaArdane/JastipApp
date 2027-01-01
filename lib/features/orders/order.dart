@@ -34,6 +34,7 @@ class Order {
     required this.brand,
     required this.size,
     this.variant = '',
+    this.note = '',
     this.price = 0,
     this.fee = 0,
     required this.customer,
@@ -56,6 +57,9 @@ class Order {
   final String brand;
   final String size;
   final String variant;
+
+  /// Catatan bebas untuk barang ini (mis. "kalau habis ganti warna lain").
+  final String note;
   final int price;
   final int fee;
   final String customer;
@@ -124,6 +128,7 @@ class Order {
     String? brand,
     String? size,
     String? variant,
+    String? note,
     int? price,
     int? fee,
     String? customer,
@@ -141,6 +146,7 @@ class Order {
     brand: brand ?? this.brand,
     size: size ?? this.size,
     variant: variant ?? this.variant,
+    note: note ?? this.note,
     price: price ?? this.price,
     fee: fee ?? this.fee,
     customer: customer ?? this.customer,

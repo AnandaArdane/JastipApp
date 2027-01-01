@@ -358,7 +358,7 @@ class _RestoreScreenState extends State<RestoreScreen> {
               Icons24.check,
               size: 36,
               color: Color(0xFFFFFFFF),
-              strokeWidth: 3,
+              weight: IconWeight.strong,
             ),
           ),
         ),

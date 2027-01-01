@@ -42,6 +42,7 @@ CREATE TABLE orders (
   brand TEXT NOT NULL,
   size TEXT NOT NULL,
   variant TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',
   price INTEGER NOT NULL DEFAULT 0,
   fee INTEGER NOT NULL DEFAULT 0,
   status TEXT NOT NULL,
@@ -101,6 +102,12 @@ CREATE TABLE settings (
     if (from < 5) {
       await _dropAll(db);
       await _create(db);
+      return;
+    }
+    if (from < 6) {
+      await db.execute(
+        "ALTER TABLE orders ADD COLUMN note TEXT NOT NULL DEFAULT ''",
+      );
     }
   }
 

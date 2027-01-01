@@ -66,6 +66,10 @@ class OrderDetailSheet extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         Text(sub, style: ui(13, color: AppColors.label)),
+        if (o.note.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.x3),
+          Text(o.note, style: ui(13, weight: FontWeight.w600)),
+        ],
         const SizedBox(height: AppSpace.x6),
         _Box(
           padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
@@ -212,7 +216,6 @@ class OrderDetailSheet extends StatelessWidget {
                   Icons24.trash,
                   size: 18,
                   color: AppColors.danger,
-                  strokeWidth: 2.2,
                 ),
               ),
             ),
@@ -242,7 +245,7 @@ class OrderDetailSheet extends StatelessWidget {
                   height: AppSize.buttonSecondary,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: AppColors.ink,
+                    color: AppColors.main,
                     borderRadius: BorderRadius.circular(AppRadius.box),
                   ),
                   child: Text(
@@ -318,7 +321,7 @@ class _StatusRow extends StatelessWidget {
               height: 22,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: selected ? AppColors.ink : AppColors.tag,
+                color: selected ? AppColors.main : AppColors.tag,
                 border: Border.all(color: AppColors.grab, width: AppSize.line),
               ),
             ),

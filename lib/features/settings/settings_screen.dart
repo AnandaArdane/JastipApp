@@ -145,6 +145,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onTap: _openBackup,
                   ),
                 ]),
+                const SizedBox(height: 24),
+                const SettingsSection('Tentang'),
+                const SizedBox(height: 10),
+                _Card([
+                  _Row(
+                    title: 'Lisensi',
+                    value: 'Ikon dan font yang dipakai',
+                    onTap: () => showLicensePage(
+                      context: context,
+                      applicationName: 'Catatan Jastip',
+                    ),
+                  ),
+                ]),
               ],
             ),
             AppToast(controller: _toast),
@@ -152,6 +165,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       );
     },
+  );
+}
+
+/// Penanda emas kecil di depan judul bagian.
+class _GoldTick extends StatelessWidget {
+  const _GoldTick();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 4,
+    height: 13,
+    margin: const EdgeInsets.only(right: 7),
+    decoration: BoxDecoration(
+      color: AppColors.brand,
+      borderRadius: BorderRadius.circular(2),
+    ),
   );
 }
 
@@ -163,14 +192,19 @@ class SettingsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 4),
-    child: Text(
-      text.toUpperCase(),
-      style: ui(
-        12,
-        weight: FontWeight.w800,
-        color: AppColors.ink2,
-        letterSpacingEm: .1,
-      ),
+    child: Row(
+      children: [
+        const _GoldTick(),
+        Text(
+          text.toUpperCase(),
+          style: ui(
+            12,
+            weight: FontWeight.w800,
+            color: AppColors.main,
+            letterSpacingEm: .1,
+          ),
+        ),
+      ],
     ),
   );
 }
@@ -268,7 +302,7 @@ class _Row extends StatelessWidget {
             Icons24.chevronRight,
             size: 18,
             color: AppColors.ink2,
-            strokeWidth: 2.4,
+            weight: IconWeight.strong,
           ),
         ],
       ),

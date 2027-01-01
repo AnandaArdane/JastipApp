@@ -112,7 +112,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   Container(
                     padding: EdgeInsets.fromLTRB(16, top + 10, 16, 12),
                     decoration: const BoxDecoration(
-                      border: Border(bottom: BorderSide(color: AppColors.line)),
+                      color: AppColors.main,
+                      borderRadius: BorderRadius.vertical(
+                        bottom: Radius.circular(26),
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,6 +124,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                           title: 'Pembayaran',
                           subtitle: 'Barang yang ada, sebelum dibeli',
                           gap: 6,
+                          band: false,
                           trailing: PressScale(
                             onTap: () => Navigator.of(context).push(
                               MaterialPageRoute<void>(
@@ -135,12 +139,16 @@ class _PaymentScreenState extends State<PaymentScreen> {
                               ),
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                color: AppColors.chip,
+                                color: const Color(0x26FFFFFF),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
                                 'Rekening',
-                                style: ui(12.5, weight: FontWeight.w800),
+                                style: ui(
+                                  12.5,
+                                  weight: FontWeight.w800,
+                                  color: const Color(0xFFFFFFFF),
+                                ),
                               ),
                             ),
                           ),
@@ -442,7 +450,7 @@ class _PayCard extends StatelessWidget {
                     onRemind,
                     AppColors.waBg,
                     AppColors.waInk,
-                    icon: Icons24.whatsapp,
+                    icon: Icons24.chat,
                   ),
                 ),
               ],
@@ -466,7 +474,7 @@ class _PayCard extends StatelessWidget {
                     onSend,
                     AppColors.waBg,
                     AppColors.waInk,
-                    icon: Icons24.whatsapp,
+                    icon: Icons24.chat,
                   ),
                 ),
               ],
@@ -533,7 +541,7 @@ class _Act extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            SvgIcon(icon!, size: 22, color: fg, strokeWidth: 2.2),
+            SvgIcon(icon!, size: 22, color: fg),
             const SizedBox(width: 8),
           ],
           Text(

@@ -12,34 +12,66 @@ class BackupHeader extends StatelessWidget {
   final String? subtitle;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      PressScale(
-        onTap: () => Navigator.of(context).maybePop(),
-        semanticLabel: 'Kembali',
-        child: const SizedBox(
-          width: 44,
-          height: 44,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: SvgIcon(Icons24.back, size: 24, color: AppColors.ink),
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top + 6;
+    final row = Row(
+      children: [
+        PressScale(
+          onTap: () => Navigator.of(context).maybePop(),
+          semanticLabel: 'Kembali',
+          child: const SizedBox(
+            width: 44,
+            height: 44,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: SvgIcon(Icons24.back, size: 24, color: Color(0xFFFFFFFF)),
+            ),
           ),
         ),
-      ),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: ui(20, weight: FontWeight.w800, letterSpacingEm: -.02),
-            ),
-            if (subtitle != null) Text(subtitle!, style: AppText.bodySecondary),
-          ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: ui(
+                  20,
+                  weight: FontWeight.w800,
+                  letterSpacingEm: -.02,
+                  color: const Color(0xFFFFFFFF),
+                ),
+              ),
+              if (subtitle != null)
+                Text(
+                  subtitle!,
+                  style: AppText.bodySecondary.copyWith(
+                    color: AppColors.onMainDim,
+                  ),
+                ),
+            ],
+          ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          left: -16,
+          right: -16,
+          top: -top,
+          bottom: 0,
+          child: const DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.main,
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
+            ),
+          ),
+        ),
+        Padding(padding: const EdgeInsets.only(bottom: 16), child: row),
+      ],
+    );
+  }
 }
 
 /// Kartu putih berbingkai.
@@ -96,7 +128,7 @@ class BigButton extends StatelessWidget {
           height: primary ? AppSize.buttonPrimary : AppSize.buttonSecondary,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: primary ? AppColors.ink : null,
+            color: primary ? AppColors.main : null,
             border: primary
                 ? null
                 : Border.all(color: AppColors.ink, width: AppSize.line),
@@ -192,7 +224,7 @@ class ChoiceCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.tag,
           border: Border.all(
-            color: selected ? AppColors.ink : AppColors.line,
+            color: selected ? AppColors.main : AppColors.line,
             width: selected ? 2 : 1,
           ),
           borderRadius: BorderRadius.circular(AppRadius.card + 4),
@@ -207,12 +239,12 @@ class ChoiceCard extends StatelessWidget {
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.ink, width: 2),
+                border: Border.all(color: AppColors.main, width: 2),
               ),
               child: selected
                   ? const DecoratedBox(
                       decoration: BoxDecoration(
-                        color: AppColors.ink,
+                        color: AppColors.main,
                         shape: BoxShape.circle,
                       ),
                     )
@@ -244,7 +276,7 @@ class ChoiceCard extends StatelessWidget {
                               12,
                               weight: FontWeight.w800,
                               color: disabled
-                                  ? AppColors.ink
+                                  ? AppColors.main
                                   : const Color(0xFFFFFFFF),
                             ),
                           ),

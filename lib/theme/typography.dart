@@ -74,7 +74,7 @@ abstract final class AppText {
   static final section = ui(
     11.5,
     weight: FontWeight.w800,
-    color: AppColors.ink2,
+    color: AppColors.main,
     letterSpacingEm: .1,
   );
 
